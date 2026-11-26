@@ -110,8 +110,8 @@ Grouped by area. Items marked **(M1)** etc. match PLAN §14.
 - Replace `Texture2D` reallocation on visual switch with a pool, if profiling shows it matters.
 
 **Content and licensing**
-- Choose demo tracks with a clear licence. Record the licence for each file next to it.
-- Decide on a project licence before the first public release. Until then the repository stays private (PLAN D10).
+- Demo music is licensed under PolyForm Noncommercial 1.0.0 (owner decision, 2026-11-26). Put the licence text beside each bundled track and record the source and author in [LICENSING.md](LICENSING.md). Only the rights holder can license a track, so keep proof of rights.
+- The project code licence is still open. Decide it before the first public release. The repository is private (owner decision, 2026-11-26; PLAN D10).
 - Keep the CristianQiu music and font licences separate from our code. We do not ship their assets.
 
 **Docs**
@@ -124,7 +124,7 @@ Grouped by area. Items marked **(M1)** etc. match PLAN §14.
 
 - **AR Foundation, ARKit and ARCore packages.** Not in the manifest yet. The code detects Augmented mode by loader name (`ARKitLoader`, `ARCoreLoader`) so it compiles without them. Add the packages in the Phase 1 change, along with the AR setup code and tap placement.
 - **Quest passthrough.** Not implemented. The Meta OpenXR package provides passthrough through its OpenXR features. Confirm the exact feature name in the installed package before writing code, because we have not checked it.
-- **URP.** Not used. Revisit at M1 (PLAN D3).
+- **URP.** Not used yet. The owner approved moving to URP at M1 if the effects need it (PLAN D3). Check the URP package version for Unity 6000.3 in the registry at that point.
 - **Store assets** (icons, splash, screenshots). Not created.
 - **Music.** No tracks are bundled. Demo clips are assigned in the Inspector.
 - **Analytics.** None, by design.
