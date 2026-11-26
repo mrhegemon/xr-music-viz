@@ -1,0 +1,87 @@
+# XR Music Viz
+
+A 3D music visualization suite for XR that reacts to live audio. Targets Meta Quest 3, iPhone and Android phones, with a flat fallback everywhere.
+
+**Status: Phase 0 scaffold (M0).** Runs in flat mode in the editor with the microphone or a demo signal. Two visualizations, six palettes and two backgrounds are in place. XR mode detection and Quest controller input are wired up. AR placement and Quest passthrough are planned, not built. The full plan is in [docs/PLAN.md](docs/PLAN.md).
+
+---
+
+## What works today
+
+- **Audio sources:** live microphone (read directly from the capture buffer, no playback involved), a deterministic demo signal, and looped audio clips you assign in the Inspector.
+- **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, onset strength, bass, mid and treble, and an energy-based beat detector with a decaying pulse.
+- **Visualizations:** Radial Bars (a ring of bars that pulses on beats) and Spectrogram Panel (a scrolling spectrogram on one quad).
+- **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, and a Gradient dome.
+- **Input:** keyboard in the editor, tap on phones, and Quest controllers (table below).
+- **XR modes:** Flat, Immersive (OpenXR loader active) and Augmented (ARKit or ARCore loader; detection only).
+
+## Controls
+
+| Action | Keyboard | Touch | Quest controllers |
+|---|---|---|---|
+| Next audio source | `S` | | Right primary (A) |
+| Next visualization | `V` | Tap | Right secondary (B) |
+| Next palette | `P` | | Left primary (X) |
+| Toggle background | `B` | | Left secondary (Y) |
+| Recentre the visualizer | `R` | | Planned |
+
+The visualizer is placed 2.5 m in front of the viewer after startup. Recentre if you move.
+
+## Requirements
+
+- **Unity 6000.3.14f1** (Unity 6.3). Use the same minor version so the packages in `Packages/manifest.json` resolve as tested.
+- **Android Build Support** for Quest and Android builds. **iOS Build Support** for iPhone builds (install both from Unity Hub).
+- For Quest: a Meta developer account with developer mode enabled on the headset.
+
+## Getting started
+
+1. Open the project folder in Unity Hub with Unity 6000.3.14f1. Packages import on first open.
+2. Open `Assets/Scenes/Main.unity` and press Play. The demo signal plays until microphone access is granted.
+3. Use the keys in the table above.
+4. To recreate the scene, materials and player settings from scratch, run **XR Music Viz > Apply Project Setup** from the menu. It is safe to run again.
+5. For Quest and iPhone builds, do the one-time XR setup in [docs/NOTES.md §3](docs/NOTES.md). The repository does not yet include XR Plug-in Management settings.
+
+## Tests
+
+The EditMode tests cover the FFT, the analyzer, the beat detector and the audio readers. The PlayMode smoke test runs the real app on the demo signal. Run them headless from the repository root:
+
+```bash
+/Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile tests.log
+/Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults play.xml -logFile play.log
+```
+
+Results are written to the XML files. Do not add `-quit` to test runs: it exits before the test runner starts. The latest recorded results are in [docs/NOTES.md §1](docs/NOTES.md).
+
+## Repository layout
+
+```
+Assets/
+  XrMusicViz/
+    Core/              engine-free DSP: FFT, analyzer, beat detector, features
+    Runtime/
+      Audio/           IAudioInput: microphone, demo signal, audio clip
+      Visuals/         VisualBase and the visualizations
+      Look/            palettes and backgrounds
+      App/             MusicVizApp (entry point) and XR mode detection
+    Editor/            one-time project setup (player settings, scene, materials)
+    Tests/EditMode/    DSP and audio-reader tests
+  Plugins/Android/     RECORD_AUDIO permission for Quest and Android
+  Scenes/              Main.unity
+docs/
+  PLAN.md              the detailed plan: platforms, visuals, colour, XR UX, milestones
+  REFERENCES.md        review of the reference projects and their licences
+  NOTES.md             expansion backlog, device verification checklist, limitations
+Packages/manifest.json the packages this project uses
+```
+
+## Privacy
+
+Microphone audio is analysed on the device. It is not recorded, stored or uploaded. The app asks for microphone access on Android and Quest and states the same purpose in the iOS usage string.
+
+## Credits and references
+
+The approach was informed by public projects, listed with their licences in [docs/REFERENCES.md](docs/REFERENCES.md). No code is copied from them.
+
+## Licence
+
+Not chosen yet. The repository is private and should not be redistributed until a licence is added (see [docs/PLAN.md §15](docs/PLAN.md), decision D10).

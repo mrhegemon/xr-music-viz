@@ -1,0 +1,18 @@
+{
+    "name": "XrMusicViz.Runtime",
+    "rootNamespace": "XrMusicViz",
+    "references": [
+        "XrMusicViz.Core",
+        "Unity.InputSystem",
+        "Unity.XR.Management"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

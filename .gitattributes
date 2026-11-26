@@ -1,0 +1,16 @@
+# Normalise line endings for source and text assets
+* text=auto eol=lf
+
+# Binary media
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.psd binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.aif binary
+*.fbx binary
+*.blend binary
+*.tga binary
+*.exr binary

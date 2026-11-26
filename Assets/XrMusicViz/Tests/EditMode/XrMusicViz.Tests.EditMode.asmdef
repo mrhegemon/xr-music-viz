@@ -1,0 +1,24 @@
+{
+    "name": "XrMusicViz.Tests.EditMode",
+    "rootNamespace": "XrMusicViz.Tests",
+    "references": [
+        "XrMusicViz.Core",
+        "XrMusicViz.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

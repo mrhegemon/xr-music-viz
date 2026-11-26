@@ -1,0 +1,22 @@
+{
+    "name": "XrMusicViz.Tests.PlayMode",
+    "rootNamespace": "XrMusicViz.Tests",
+    "references": [
+        "XrMusicViz.Core",
+        "XrMusicViz.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}
