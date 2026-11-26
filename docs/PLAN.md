@@ -146,7 +146,7 @@ Roadmap (M1–M3):
 
 ## 6. Visualizations (10+)
 
-Fourteen are planned. Two are shipped in v0.1. Ten are reached by M2, which is the requirement.
+Fourteen are planned. Two are shipped in v0.1, six more are in M1, and five in M2, which makes 13 by M2. The fourteenth, feedback trails, is M3. The requirement is 10 or more, so M2 clears it.
 
 | ID | Name | What it shows | Features used | Rendering | Cost | Phase | Inspiration |
 |---|---|---|---|---|---|---|---|
@@ -330,7 +330,7 @@ Fourteen are planned. Two are shipped in v0.1. Ten are reached by M2, which is t
 |---|---|---|
 | **M0: scaffold** | Repository, Unity project and packages, DSP core and tests, microphone, demo and clip sources, two visualizations, palettes, backgrounds, controller input, XR mode detection, docs | **Complete in the repository.** Device and build verification pending (NOTES §1) |
 | **M1: MVP** | Quest 3 immersive build with microphone on device. Phones in flat mode. Six visualizations (V03, V04, V05, V06, V07, V08). In-headset panel for sources, visuals, palettes and backgrounds. Synthwave background. Settings saved. PlayMode smoke tests. | Planned |
-| **M2: XR complete** | ARKit and ARCore modes with tap placement. Quest passthrough and hand tracking. Five more visualizations (V09, V10, V12, V13 and the chroma-based V08 if deferred). Instancing. Palette editor. Presets. Local file import on phones. | Planned |
+| **M2: XR complete** | ARKit and ARCore modes with tap placement. Quest passthrough and hand tracking. Five more visualizations (V09 to V13). Instancing. Palette editor. Presets. Local file import on phones. | Planned |
 | **M3: advanced** | Feedback trails (V14). Android system audio spike. Chroma and tempo. Calibration. Recording of screenshots and short video. JSON palettes and presets. | Planned |
 | **M4: release** | Store listings, privacy and age-rating work, QA matrix, accessibility review, beta builds through Meta Developer Hub, TestFlight and Play internal testing. | Planned |
 
