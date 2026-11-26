@@ -29,6 +29,8 @@ The visualizer is placed 2.5 m in front of the viewer after startup. Recentre if
 
 ## Requirements
 
+- **Device targets:** Meta Quest 3; iPhone 12 or later on iOS 15 or later; Pixel 7 or later and Galaxy S22 or later for AR (AR is planned).
+
 - **Unity 6000.3.14f1** (Unity 6.3). Use the same minor version so the packages in `Packages/manifest.json` resolve as tested.
 - **Android Build Support** for Quest and Android builds. **iOS Build Support** for iPhone builds (install both from Unity Hub).
 - For Quest: a Meta developer account with developer mode enabled on the headset.
@@ -84,4 +86,4 @@ The approach was informed by public projects, listed with their licences in [doc
 
 ## Licence
 
-Not chosen yet. The repository is private and should not be redistributed until a licence is added (see [docs/PLAN.md §15](docs/PLAN.md), decision D10).
+The repository is private and should not be redistributed. Demo music, when added, is licensed under PolyForm Noncommercial 1.0.0. The code licence has not been chosen yet. See [docs/LICENSING.md](docs/LICENSING.md).

@@ -38,12 +38,14 @@ Build a 3D music visualization suite for XR that reacts to live audio. It must:
 | Frame target | 72 Hz minimum, 90 Hz target (Quest 3 also offers 120 Hz; not planned) | 60 fps | 60 fps | 60 fps |
 | Main constraints | Draw calls, fill rate, thermal limits, comfort | Thermal throttling, AR tracking quality, iOS version | Thermal throttling, ARCore device list, Android API levels | None |
 
+**Confirmed device targets (2026-11-26):** Meta Quest 3; iPhone 12 or later on iOS 15 or later; Pixel 7 or later and Galaxy S22 or later for ARCore.
+
 **Decisions**
 
 - **One app, several XR modes.** A single scene chooses its mode at runtime from the active XR loader (`XrModeDetector`). The visuals do not know which mode is active.
 - **Quest first.** Quest 3 has the most demanding constraints, so the visuals are designed for it first. Phones then get the same visuals with fewer draw calls or lower quality.
 - **Android is one build target for two products.** Quest and Android phones share a build target but use different loaders (OpenXR and ARCore). Use separate Unity build profiles so each has the right loader set.
-- **Render pipeline: built-in for v0.1.** It has fewer moving parts for the first scaffold. Revisit URP at M1 if bloom or feedback effects need it. URP is the usual choice for XR templates, so the switch is expected.
+- **Render pipeline: built-in for v0.1.** It has fewer moving parts for the first scaffold. Approved by the owner on 2026-11-26: move to URP at M1 if bloom or feedback effects need it. URP is the usual choice for XR templates, so the switch is expected.
 
 ---
 
@@ -103,10 +105,10 @@ Build a 3D music visualization suite for XR that reacts to live audio. It must:
 | **Microphone** (live capture) | All | v0.1, shipped | Reads the capture ring buffer directly with its own FFT. Measure end-to-end latency per device (§12). |
 | **Demo signal** (synthetic) | All | v0.1, shipped | Deterministic kick, hats, pad and sweep. Used when the microphone is unavailable, in the editor and in tests. |
 | **Audio clip** (looped playback) | All | v0.1, shipped via Inspector | Analyses the samples at the playhead. Set Load Type to Decompress On Load. Compressed streaming clips cannot be read. |
-| **Local files chosen by the user** | iPhone (Files app), Android (document picker). Quest: a browser of sideloaded files. | M1 (phones), M2 (Quest) | Needs a small native picker per platform. Decode with Unity runtime loading where supported. |
+| **Local files chosen by the user** | iPhone (Files app), Android (document picker). Quest: a browser of sideloaded files. | M1 (phones), M2 (Quest) | Needs a small native picker per platform. Decode with Unity runtime loading where supported. Owner decision (2026-11-26): this is the route for music on iPhone. |
 | **System audio capture** (what other apps play) | Android 10+ (AudioPlaybackCapture with MediaProjection) | Spike in M3 | The user must consent and must be on Android 10 or later. Apps can opt out of capture. Not planned for Quest. |
 | **System audio capture on iOS** | None for third-party apps | Out of scope | iOS does not let apps read other apps' audio. |
-| **Apple Music library** | iPhone | Out of scope | DRM-protected tracks cannot be read by third-party apps. Only user-chosen non-DRM files would work (see Local files). |
+| **Apple Music library** | iPhone | Out of scope (owner decision, 2026-11-26) | DRM-protected tracks cannot be read by third-party apps. Only user-chosen non-DRM files would work (see Local files). |
 | **Network streams** (HTTP and Icecast) | All | M3 or later | Needs buffering, reconnect and licence review for the stream. |
 | **Line-in and USB audio interfaces** | Phones and Quest with adapters | Spike in M2 | Depends on how each OS routes the device. Measure which inputs Unity lists per platform. |
 
@@ -370,18 +372,24 @@ Fourteen are planned. Two are shipped in v0.1, six more are in M1, and five in M
 |---|---|---|---|
 | D1 | Read the microphone buffer directly and run our own FFT | `AudioSource.GetSpectrumData` on a muted mic source | Avoids `AudioSource` quirks (mute, compressed clips, background focus) and feedback risk. RealtimeMicSpectrum and milkstain's README support it. |
 | D2 | Own radix-2 FFT in the Core assembly | Engine spectrum APIs | Testable without the engine, deterministic, and independent of playback. |
-| D3 | Built-in render pipeline for v0.1 | URP now | Fewer moving parts for the first scaffold. Revisit at M1 (§2). |
+| D3 | Built-in render pipeline for v0.1 | URP now | Fewer moving parts for the first scaffold. Owner approved the move to URP at M1 when the effects need it (2026-11-26). |
 | D4 | OpenXR with Meta OpenXR features for Quest | Meta XR Core SDK (Oculus Integration) | OpenXR is Unity's standard path. Meta features cover the Quest-specific pieces. Verify passthrough in the installed package before relying on it. |
 | D5 | AR Foundation with ARKit and ARCore | Native plugins per platform | One API for both phone platforms, and the Unity AR ecosystem. |
 | D6 | New Input System (`Keyboard`, `Touchscreen`, `XRController`) | Legacy Input Manager | The XR input path and the new system go together. Legacy input is deprecated for new work. |
 | D7 | GameObjects for v0.1 visuals, then instancing | Instancing from day one | Simpler to debug. Instancing added where measurements require it. |
 | D8 | Visuals as plain classes behind `VisualBase`; features as a shared bus | MonoBehaviour per visual | Visuals are easy to add, test and switch. Engine-free core is easy to test. |
 | D9 | In-headset UI: world-space canvas with ray input (UI Toolkit or uGUI) | Floating hand menus, voice | To be decided in M1 after a prototype on Quest. |
-| D10 | Repository is private until licensing of music and references is reviewed | Public from day one | Keeps unlicensed material out of public history. |
+| D10 | Repository is private until licensing of music and references is reviewed | Public from day one | Confirmed by the owner (2026-11-26). |
+| D11 | Demo music is licensed under PolyForm Noncommercial 1.0.0 | Other licences; no bundled music | Owner decision (2026-11-26). The licence text travels with each bundled track. The code licence is a separate, open decision. |
+| D12 | iPhone music comes from user-chosen files; Apple Music is not supported | Apple Music through other means | Owner asked for best judgment (2026-11-26). Third-party apps cannot analyse DRM-protected tracks. |
 
 ---
 
 ## 16. Open questions
+
+**Answered by the owner on 2026-11-26.** Items 1 to 5 below are decided. The repository stays private. Device targets are confirmed as in §2. Demo music is licensed under PolyForm Noncommercial 1.0.0. The move to URP at M1 is approved. iPhone music comes from user-chosen files, and Apple Music is not supported. Still open: whether the project code uses the same licence (see [LICENSING.md](LICENSING.md)), and the name (item 6).
+
+The original questions follow for the record.
 
 1. **Visibility:** keep the repository private, or make it public later?
 2. **Device targets:** the plan assumes Quest 3, iPhone 12 or later on iOS 15 or later, and Pixel 7 or later or Galaxy S22 or later for ARCore. Confirm or change.
