@@ -72,9 +72,10 @@ namespace XrMusicViz.EditorTools
             ConfigurePlayerSettings();
             ConfigureAndroidProfile(AndroidXrProfile.Quest);
             ConfigureIosArKit();
-            ConfigureOpenXr(BuildTargetGroup.Standalone, includeMetaQuestFeature: false, enableAndroidXrFeatures: false);
+            // Meta Quest Support on Standalone so Meta XR Simulator gets Quest profiles + passthrough.
+            ConfigureOpenXr(BuildTargetGroup.Standalone, includeMetaQuestFeature: true, enableAndroidXrFeatures: false);
             EnsureContentAssets();
-            Debug.Log("XR Music Viz: project setup applied (Quest OpenXR, iOS ARKit, Standalone OpenXR).");
+            Debug.Log("XR Music Viz: project setup applied (Quest OpenXR, iOS ARKit, Standalone Meta OpenXR).");
         }
 
         public static void ApplyForAndroidProfile(AndroidXrProfile profile)
@@ -110,6 +111,8 @@ namespace XrMusicViz.EditorTools
             EnsureFolder("Assets", "XR");
             EnsureFolder("Assets/XR", "Loaders");
             EnsureFolder("Assets/XR", "Settings");
+            EnsureFolder("Assets", "StreamingAssets");
+            EnsureFolder("Assets/StreamingAssets", "Audio");
             EnsureFolder("Assets/XrMusicViz", "Materials");
         }
 
@@ -118,8 +121,59 @@ namespace XrMusicViz.EditorTools
             Material bar = EnsureMaterial("Bar", "Unlit/Color");
             Material textured = EnsureMaterial("TexturedUnlit", "Unlit/Texture");
             Material dome = EnsureMaterial("BackgroundDome", "Unlit/Texture");
-            EnsureScene(bar, textured, dome);
+            AudioClip[] demoClips = EnsureDemoAudioClips();
+            EnsureScene(bar, textured, dome, demoClips);
             AssetDatabase.SaveAssets();
+        }
+
+        static readonly string[] DemoAudioFiles =
+        {
+            "dopamine-by-kv.mp3",
+            "elevation-by-damtaro.mp3",
+            "fading-horizon-by-mehul-choudhary.mp3",
+            "lose-you-by-hotham.mp3",
+            "sunfade-by-roa-music.mp3",
+            "te-quiero-by-peyruis.mp3",
+            "teddy-bear-by-sakura-girl.mp3"
+        };
+
+        static AudioClip[] EnsureDemoAudioClips()
+        {
+            EnsureFolder("Assets/XrMusicViz", "Audio");
+            string audioFolder = "Assets/XrMusicViz/Audio";
+            var clips = new List<AudioClip>();
+
+            foreach (string fileName in DemoAudioFiles)
+            {
+                string assetPath = $"{audioFolder}/{fileName}";
+                if (!File.Exists(assetPath))
+                {
+                    string streaming = Path.Combine("Assets/StreamingAssets/Audio", fileName);
+                    if (File.Exists(streaming))
+                    {
+                        File.Copy(streaming, assetPath, overwrite: true);
+                    }
+                }
+
+                if (!File.Exists(assetPath)) continue;
+
+                AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+                if (AssetImporter.GetAtPath(assetPath) is AudioImporter importer)
+                {
+                    AudioImporterSampleSettings sample = importer.defaultSampleSettings;
+                    sample.loadType = AudioClipLoadType.DecompressOnLoad;
+                    sample.compressionFormat = AudioCompressionFormat.PCM;
+                    importer.defaultSampleSettings = sample;
+                    importer.forceToMono = false;
+                    importer.SaveAndReimport();
+                }
+
+                AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(assetPath);
+                if (clip != null) clips.Add(clip);
+            }
+
+            Debug.Log($"XR Music Viz: demo audio clips ready ({clips.Count}).");
+            return clips.ToArray();
         }
 
         static void ConfigurePlayerSettings()
@@ -223,6 +277,12 @@ namespace XrMusicViz.EditorTools
             EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, perTarget, true);
         }
 
+        // Meta OpenXR feature ids (string constants avoid a hard Editor asmdef dependency on MetaOpenXR).
+        const string MetaCameraFeatureId = "com.unity.openxr.feature.arfoundation-meta-camera";
+        const string MetaSessionFeatureId = "com.unity.openxr.feature.arfoundation-meta-session";
+        const string CompositionLayersFeatureId = "com.unity.openxr.feature.compositionlayers";
+        const string MetaLifeCycleFeatureId = "MetaOpenXR-OpenXRLifeCycle";
+
         /// <summary>
         /// Enables OpenXR as the XR loader for a build target.
         /// </summary>
@@ -252,10 +312,24 @@ namespace XrMusicViz.EditorTools
             if (includeMetaQuestFeature)
             {
                 EnableOpenXrFeature(group, MetaQuestFeature.featureId);
+                // Passthrough + MR synthetic env in Meta XR Simulator need these.
+                EnableOpenXrFeature(group, MetaCameraFeatureId);
+                EnableOpenXrFeature(group, MetaSessionFeatureId);
+                EnableOpenXrFeature(group, CompositionLayersFeatureId);
+                EnableOpenXrFeature(group, MetaLifeCycleFeatureId);
+                DisableAndroidXrOpenXrFeatures(group);
+                if (group == BuildTargetGroup.Android)
+                {
+                    // Meta ARCameraFeature validation requires API 32+.
+                    PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel32;
+                }
             }
             else
             {
                 DisableOpenXrFeature(group, MetaQuestFeature.featureId);
+                DisableOpenXrFeature(group, MetaCameraFeatureId);
+                DisableOpenXrFeature(group, MetaSessionFeatureId);
+                DisableOpenXrFeature(group, MetaLifeCycleFeatureId);
             }
 
             EnableOpenXrFeature(group, OculusTouchControllerProfile.featureId);
@@ -272,36 +346,58 @@ namespace XrMusicViz.EditorTools
 
         static void EnableAndroidXrOpenXrFeatures(BuildTargetGroup group)
         {
+            SetAndroidXrOpenXrFeatures(group, enable: true);
+        }
+
+        static void DisableAndroidXrOpenXrFeatures(BuildTargetGroup group)
+        {
+            SetAndroidXrOpenXrFeatures(group, enable: false);
+        }
+
+        static void SetAndroidXrOpenXrFeatures(BuildTargetGroup group, bool enable)
+        {
             FeatureHelpers.RefreshFeatures(group);
             OpenXRSettings settings = OpenXRSettings.GetSettingsForBuildTargetGroup(group);
             if (settings == null)
             {
-                Debug.LogWarning("XR Music Viz: OpenXR settings missing; cannot enable Android XR features.");
+                Debug.LogWarning("XR Music Viz: OpenXR settings missing; cannot change Android XR features.");
                 return;
             }
 
-            int enabled = 0;
+            int touched = 0;
             foreach (OpenXRFeature feature in settings.GetFeatures<OpenXRFeature>())
             {
                 if (feature == null) continue;
                 string typeName = feature.GetType().FullName ?? string.Empty;
                 string displayName = feature.name ?? string.Empty;
-                if (typeName.IndexOf("AndroidXR", System.StringComparison.OrdinalIgnoreCase) < 0
-                    && displayName.IndexOf("Android XR", System.StringComparison.OrdinalIgnoreCase) < 0)
+                string featureIdValue = string.Empty;
+                var idField = feature.GetType().GetField("featureId",
+                    System.Reflection.BindingFlags.Public
+                    | System.Reflection.BindingFlags.Static
+                    | System.Reflection.BindingFlags.FlattenHierarchy);
+                if (idField != null)
                 {
-                    continue;
+                    featureIdValue = idField.GetValue(null) as string ?? string.Empty;
                 }
 
-                if (!feature.enabled)
+                bool isAndroidXr =
+                    typeName.IndexOf("AndroidXR", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || typeName.IndexOf("UnityEngine.XR.OpenXR.Features.Android", System.StringComparison.Ordinal) >= 0
+                    || displayName.IndexOf("Android XR", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || featureIdValue.IndexOf("androidxr", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+                if (!isAndroidXr) continue;
+
+                if (feature.enabled != enable)
                 {
-                    feature.enabled = true;
+                    feature.enabled = enable;
                     EditorUtility.SetDirty(feature);
                 }
 
-                enabled++;
+                touched++;
             }
 
-            Debug.Log($"XR Music Viz: enabled {enabled} Android XR OpenXR feature(s) for {group}.");
+            Debug.Log($"XR Music Viz: {(enable ? "enabled" : "disabled")} {touched} Android XR OpenXR feature(s) for {group}.");
         }
 
         static void EnsureManager(XRGeneralSettingsPerBuildTarget perTarget, BuildTargetGroup group)
@@ -424,7 +520,7 @@ namespace XrMusicViz.EditorTools
             return material;
         }
 
-        static void EnsureScene(Material bar, Material textured, Material dome)
+        static void EnsureScene(Material bar, Material textured, Material dome, AudioClip[] demoClips)
         {
             Scene scene = File.Exists(ScenePath)
                 ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single)
@@ -433,8 +529,9 @@ namespace XrMusicViz.EditorTools
             Camera cam = Camera.main;
             if (cam != null)
             {
+                // Alpha 0 so Meta passthrough / XR Simulator synthetic MR can show through.
                 cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = new Color(0.02f, 0.02f, 0.04f);
+                cam.backgroundColor = new Color(0.02f, 0.02f, 0.04f, 0f);
                 cam.nearClipPlane = 0.1f;
                 cam.stereoTargetEye = StereoTargetEyeMask.Both;
                 cam.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
@@ -457,6 +554,19 @@ namespace XrMusicViz.EditorTools
             so.FindProperty("barMaterial").objectReferenceValue = bar;
             so.FindProperty("texturedMaterial").objectReferenceValue = textured;
             so.FindProperty("backgroundMaterial").objectReferenceValue = dome;
+            so.FindProperty("preferMicrophone").boolValue = false;
+            // Inspector clips are authoritative when Project Setup imported them.
+            so.FindProperty("loadStreamingAssetsClips").boolValue = demoClips == null || demoClips.Length == 0;
+            so.FindProperty("defaultPassthroughInImmersive").boolValue = true;
+            SerializedProperty clipsProp = so.FindProperty("demoClips");
+            if (clipsProp != null && demoClips != null)
+            {
+                clipsProp.arraySize = demoClips.Length;
+                for (int i = 0; i < demoClips.Length; i++)
+                {
+                    clipsProp.GetArrayElementAtIndex(i).objectReferenceValue = demoClips[i];
+                }
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);

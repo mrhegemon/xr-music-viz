@@ -4,7 +4,9 @@
     "references": [
         "XrMusicViz.Core",
         "Unity.InputSystem",
-        "Unity.XR.Management"
+        "Unity.XR.Management",
+        "Unity.XR.ARFoundation",
+        "Unity.XR.ARSubsystems"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

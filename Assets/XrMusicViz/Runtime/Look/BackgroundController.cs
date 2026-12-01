@@ -3,12 +3,12 @@ using UnityEngine;
 namespace XrMusicViz.Look
 {
     /// <summary>
-    /// Background look. Solid mode clears to the palette background. Gradient mode adds a dome
-    /// (a large inverted sphere parented to the camera) painted with a vertical palette gradient.
+    /// Background look. Solid clears to the palette. Gradient adds a camera-parented dome.
+    /// Passthrough clears the camera to transparent alpha so Meta / synthetic MR shows through.
     /// </summary>
     public sealed class BackgroundController
     {
-        public enum BackgroundMode { Solid, Gradient }
+        public enum BackgroundMode { Solid, Gradient, Passthrough }
 
         const int GradientRows = 64;
 
@@ -16,6 +16,7 @@ namespace XrMusicViz.Look
         Material _domeMaterial;
         Texture2D _gradient;
         GameObject _dome;
+        Color _opaqueBackground = new Color(0.02f, 0.02f, 0.04f, 1f);
 
         public BackgroundMode Mode { get; private set; } = BackgroundMode.Solid;
 
@@ -35,11 +36,13 @@ namespace XrMusicViz.Look
         public void SetPalette(Palette palette)
         {
             if (palette == null) return;
-            if (_camera != null)
+            _opaqueBackground = palette.Background;
+            if (_opaqueBackground.a < 0.99f)
             {
-                _camera.clearFlags = CameraClearFlags.SolidColor;
-                _camera.backgroundColor = palette.Background;
+                _opaqueBackground.a = 1f;
             }
+
+            ApplyCameraClear();
             PaintGradient(palette);
         }
 
@@ -47,12 +50,30 @@ namespace XrMusicViz.Look
         {
             if (mode == BackgroundMode.Gradient && (_domeMaterial == null || _camera == null))
             {
-                mode = BackgroundMode.Solid;   // not configured: stay on the solid background
+                mode = BackgroundMode.Solid;
             }
 
             Mode = mode;
             if (mode == BackgroundMode.Gradient) EnsureDome();
             if (_dome != null) _dome.SetActive(mode == BackgroundMode.Gradient);
+            ApplyCameraClear();
+        }
+
+        void ApplyCameraClear()
+        {
+            if (_camera == null) return;
+
+            _camera.clearFlags = CameraClearFlags.SolidColor;
+            if (Mode == BackgroundMode.Passthrough)
+            {
+                Color clear = _opaqueBackground;
+                clear.a = 0f;
+                _camera.backgroundColor = clear;
+            }
+            else
+            {
+                _camera.backgroundColor = _opaqueBackground;
+            }
         }
 
         void EnsureDome()
@@ -66,7 +87,7 @@ namespace XrMusicViz.Look
             Transform t = _dome.transform;
             t.SetParent(_camera.transform, false);
             t.localPosition = Vector3.zero;
-            t.localScale = new Vector3(-90f, 90f, 90f);   // negative X flips the winding so the inside is drawn
+            t.localScale = new Vector3(-90f, 90f, 90f);
 
             Renderer r = _dome.GetComponent<Renderer>();
             r.sharedMaterial = _domeMaterial;

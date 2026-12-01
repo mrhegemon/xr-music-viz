@@ -20,6 +20,10 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+                <!-- Required for Quest VR launcher. On Android XR Emulator this triggers
+                     "This app requires controllers" until simulated controllers are present;
+                     for panel Flat testing on XR_Glasses AVD, temporarily omit this category
+                     or install the ARCore-profile APK (AndroidArBuild). -->
                 <category android:name="com.oculus.intent.category.VR" />
             </intent-filter>
         </activity>

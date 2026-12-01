@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -12,7 +13,7 @@ namespace XrMusicViz.App
 {
     /// <summary>
     /// Scene entry point. Owns the audio sources, the analyzer, the visuals and the look (palette and background).
-    /// Keys (editor and desktop): S source, V visual, P palette, B background, R recentre.
+    /// Keys (editor and desktop): S source, V visual, P palette, B background, R recentre, T passthrough.
     /// Touch: tap cycles visuals.
     /// </summary>
     public sealed class MusicVizApp : MonoBehaviour
@@ -24,11 +25,13 @@ namespace XrMusicViz.App
 
         [Header("Audio sources")]
         [SerializeField] private AudioClip[] demoClips = Array.Empty<AudioClip>();
-        [SerializeField] private bool preferMicrophone = true;
+        [SerializeField] private bool preferMicrophone = false;
+        [SerializeField] private bool loadStreamingAssetsClips = true;
 
         [Header("Look and placement")]
         [SerializeField] private Palette[] palettes = Array.Empty<Palette>();
         [SerializeField, Min(0.5f)] private float visualDistance = 2.5f;
+        [SerializeField] private bool defaultPassthroughInImmersive = true;
 
         readonly List<IAudioInput> _sources = new List<IAudioInput>();
         readonly BackgroundController _background = new BackgroundController();
@@ -36,6 +39,7 @@ namespace XrMusicViz.App
         readonly XrButton _rightSecondary = new XrButton(XRNode.RightHand, secondary: true);
         readonly XrButton _leftPrimary = new XrButton(XRNode.LeftHand, secondary: false);
         readonly XrButton _leftSecondary = new XrButton(XRNode.LeftHand, secondary: true);
+        PassthroughBootstrap _passthrough;
         Palette[] _palettes;
         VisualBase[] _visuals;
         VisualContext _context;
@@ -50,10 +54,16 @@ namespace XrMusicViz.App
         int _paletteIndex;
         float _placementTimer;
         bool _micPending;
+        bool _ready;
         XrMode _xrMode;
         GUIStyle _hudStyle;
 
         void Start()
+        {
+            StartCoroutine(Boot());
+        }
+
+        IEnumerator Boot()
         {
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             _xrMode = XrModeDetector.Detect();
@@ -68,6 +78,13 @@ namespace XrMusicViz.App
                 BandCount = _analyzer.BandCount
             };
 
+            if (_xrMode == XrMode.Immersive)
+            {
+                _passthrough = gameObject.GetComponent<PassthroughBootstrap>()
+                    ?? gameObject.AddComponent<PassthroughBootstrap>();
+                _passthrough.ConfigureForImmersive();
+            }
+
             _background.Attach(Camera.main, backgroundMaterial);
             _visuals = new VisualBase[] { new RadialBarsVisual(), new SpectrogramPanelVisual() };
 
@@ -80,7 +97,26 @@ namespace XrMusicViz.App
                 if (clip != null) _sources.Add(new ClipInput(clip));
             }
 
-            _sourceIndex = 1;   // demo signal unless the microphone is ready
+            if (loadStreamingAssetsClips)
+            {
+                AudioClip[] streamed = null;
+                yield return StreamingAssetsClipLoader.LoadDemoClips(loaded => streamed = loaded);
+                if (streamed != null)
+                {
+                    foreach (AudioClip clip in streamed)
+                    {
+                        if (clip != null) _sources.Add(new ClipInput(clip));
+                    }
+                }
+            }
+
+            _sourceIndex = 1;   // demo signal unless a clip or mic is preferred
+            int firstClipIndex = FindFirstClipSourceIndex();
+            if (firstClipIndex >= 0)
+            {
+                _sourceIndex = firstClipIndex;
+            }
+
             if (preferMicrophone)
             {
                 if (MicrophoneInput.PermissionGranted)
@@ -94,17 +130,50 @@ namespace XrMusicViz.App
                 }
             }
 
-            ApplyLook();
-            ActivateVisual(0);
-            SelectSource(_sources[_sourceIndex]);
-            _placementTimer = 1.5f;   // head pose can settle after startup in XR
-            PlaceStage();
+            if (_xrMode == XrMode.Immersive && defaultPassthroughInImmersive)
+            {
+                _background.SetMode(BackgroundController.BackgroundMode.Passthrough);
+                _passthrough?.SetPassthroughEnabled(true);
+            }
 
-            Debug.Log($"XR Music Viz: mode={_xrMode}, source={_source?.DisplayName ?? "none"}");
+            ApplyLook();
+            ActivateVisual(ParseArgInt("-demoVisual", 0));
+            SelectSource(_sources[_sourceIndex]);
+
+            string demoClip = GetArg("-demoClip");
+            if (!string.IsNullOrEmpty(demoClip))
+            {
+                if (!SelectClipByName(demoClip))
+                {
+                    Debug.LogWarning($"XR Music Viz: -demoClip '{demoClip}' not found among loaded clips.");
+                }
+            }
+
+            _placementTimer = 1.5f;
+            PlaceStage();
+            _ready = true;
+
+            Debug.Log($"XR Music Viz: mode={_xrMode}, source={_source?.DisplayName ?? "none"}, sources={_sources.Count}, visual={_visual?.Name}");
+
+            string captureDir = GetArg("-captureDir");
+            if (!string.IsNullOrEmpty(captureDir))
+            {
+                float seconds = ParseArgFloat("-captureSeconds", 8f);
+                float fps = ParseArgFloat("-captureFps", 12f);
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return SessionCapture.Ensure().CapturePngSequence(captureDir, seconds, fps);
+                Debug.Log($"XR Music Viz: capture complete → {captureDir}");
+                if (HasArg("-captureQuit"))
+                {
+                    Application.Quit();
+                }
+            }
         }
 
         void Update()
         {
+            if (!_ready) return;
+
             HandleInput();
 
             if (_micPending && MicrophoneInput.PermissionGranted)
@@ -126,7 +195,7 @@ namespace XrMusicViz.App
             }
 
             bool ready = _source != null && _source.ReadLatest(_window);
-            if (!ready) Array.Clear(_window, 0, _window.Length);   // silence lets the visuals settle
+            if (!ready) Array.Clear(_window, 0, _window.Length);
 
             _analyzer.Process(_window, dt);
             if (_visual != null) _visual.Tick(_analyzer.Features, _palettes[_paletteIndex], dt);
@@ -147,6 +216,7 @@ namespace XrMusicViz.App
                 if (keyboard.pKey.wasPressedThisFrame) CyclePalette();
                 if (keyboard.bKey.wasPressedThisFrame) ToggleBackground();
                 if (keyboard.rKey.wasPressedThisFrame) PlaceStage();
+                if (keyboard.tKey.wasPressedThisFrame) TogglePassthrough();
             }
 
             Touchscreen touch = Touchscreen.current;
@@ -199,6 +269,24 @@ namespace XrMusicViz.App
             }
         }
 
+        /// <summary>Used by automation / recording scripts.</summary>
+        public void SelectVisualByIndex(int index) => ActivateVisual(index);
+
+        /// <summary>Used by automation / recording scripts. Matches clip name substring (case-insensitive).</summary>
+        public bool SelectClipByName(string nameSubstring)
+        {
+            if (string.IsNullOrEmpty(nameSubstring)) return false;
+            for (int i = 0; i < _sources.Count; i++)
+            {
+                if (_sources[i] is not ClipInput clip || !clip.IsAvailable) continue;
+                if (clip.DisplayName.IndexOf(nameSubstring, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                SelectSource(clip);
+                return true;
+            }
+
+            return false;
+        }
+
         void ActivateVisual(int index)
         {
             int count = _visuals.Length;
@@ -219,7 +307,7 @@ namespace XrMusicViz.App
             if (cam == null || _stage == null) return;
 
             Vector3 forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
-            if (forward.sqrMagnitude < 1e-4f) forward = Vector3.forward;   // looking straight up or down
+            if (forward.sqrMagnitude < 1e-4f) forward = Vector3.forward;
             forward.Normalize();
 
             _stage.position = cam.transform.position + forward * visualDistance;
@@ -230,26 +318,62 @@ namespace XrMusicViz.App
         {
             _background.SetPalette(_palettes[_paletteIndex]);
             _background.SetMode(_background.Mode);
+            SyncPassthroughWithBackground();
         }
 
         void ToggleBackground()
         {
-            BackgroundController.BackgroundMode next = _background.Mode == BackgroundController.BackgroundMode.Solid
-                ? BackgroundController.BackgroundMode.Gradient
-                : BackgroundController.BackgroundMode.Solid;
+            BackgroundController.BackgroundMode next = _background.Mode switch
+            {
+                BackgroundController.BackgroundMode.Solid => BackgroundController.BackgroundMode.Gradient,
+                BackgroundController.BackgroundMode.Gradient => BackgroundController.BackgroundMode.Passthrough,
+                _ => BackgroundController.BackgroundMode.Solid
+            };
             _background.SetMode(next);
+            SyncPassthroughWithBackground();
+        }
+
+        void TogglePassthrough()
+        {
+            if (_background.Mode == BackgroundController.BackgroundMode.Passthrough)
+            {
+                _background.SetMode(BackgroundController.BackgroundMode.Solid);
+            }
+            else
+            {
+                _background.SetMode(BackgroundController.BackgroundMode.Passthrough);
+            }
+
+            SyncPassthroughWithBackground();
+        }
+
+        void SyncPassthroughWithBackground()
+        {
+            bool want = _background.Mode == BackgroundController.BackgroundMode.Passthrough;
+            _passthrough?.SetPassthroughEnabled(want);
+        }
+
+        int FindFirstClipSourceIndex()
+        {
+            for (int i = 0; i < _sources.Count; i++)
+            {
+                if (_sources[i] is ClipInput clip && clip.IsAvailable) return i;
+            }
+
+            return -1;
         }
 
         void OnGUI()
         {
+            if (!_ready) return;
             _hudStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
 
             GUI.Label(new Rect(12, 10, 1000, 20),
                 $"Mode: {_xrMode}    Source: {_source?.DisplayName ?? "none"}   [S] change", _hudStyle);
             GUI.Label(new Rect(12, 32, 1000, 20),
                 $"Visual: {_visual?.Name}   [V or tap] change    Palette: {_palettes[_paletteIndex].Name}   [P] change", _hudStyle);
-            GUI.Label(new Rect(12, 54, 1000, 20),
-                $"Background: {_background.Mode}   [B] change    Recentre [R]", _hudStyle);
+            GUI.Label(new Rect(12, 54, 1200, 20),
+                $"Background: {_background.Mode}   [B] cycle / [T] passthrough    Recentre [R]", _hudStyle);
         }
 
         static Material FallbackMaterial(string shaderName)
@@ -261,6 +385,43 @@ namespace XrMusicViz.App
                 return null;
             }
             return new Material(shader);
+        }
+
+        static string GetArg(string name)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (string.Equals(args[i], name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return args[i + 1];
+                }
+            }
+
+            return null;
+        }
+
+        static int ParseArgInt(string name, int fallback)
+        {
+            string value = GetArg(name);
+            return int.TryParse(value, out int parsed) ? parsed : fallback;
+        }
+
+        static float ParseArgFloat(string name, float fallback)
+        {
+            string value = GetArg(name);
+            return float.TryParse(value, out float parsed) ? parsed : fallback;
+        }
+
+        static bool HasArg(string name)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (string.Equals(args[i], name, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+
+            return false;
         }
     }
 }
