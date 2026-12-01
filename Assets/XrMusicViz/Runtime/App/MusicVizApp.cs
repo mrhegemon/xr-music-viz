@@ -31,10 +31,14 @@ namespace XrMusicViz.App
         [Header("Look and placement")]
         [SerializeField] private Palette[] palettes = Array.Empty<Palette>();
         [SerializeField, Min(0.5f)] private float visualDistance = 2.5f;
+        [SerializeField, Min(0.5f)] private float chandelierHeight = 1.75f;
+        [SerializeField] private float chandelierForward = 0.85f;
+        [SerializeField] private bool overheadChandeliers = true;
         [SerializeField] private bool defaultPassthroughInImmersive = true;
 
         readonly List<IAudioInput> _sources = new List<IAudioInput>();
         readonly BackgroundController _background = new BackgroundController();
+        readonly VrRoomCue _vrRoom = new VrRoomCue();
         readonly XrButton _rightPrimary = new XrButton(XRNode.RightHand, secondary: false);
         readonly XrButton _rightSecondary = new XrButton(XRNode.RightHand, secondary: true);
         readonly XrButton _leftPrimary = new XrButton(XRNode.LeftHand, secondary: false);
@@ -86,10 +90,11 @@ namespace XrMusicViz.App
             }
 
             _background.Attach(Camera.main, backgroundMaterial);
-            _visuals = new VisualBase[] { new RadialBarsVisual(), new SpectrogramPanelVisual() };
+            _visuals = BuildVisualCatalog();
 
             _stage = new GameObject("Stage").transform;
             _stage.SetParent(transform, false);
+            _vrRoom.Attach(transform, _context.BarMaterial);
             _sources.Add(new MicrophoneInput());
             _sources.Add(new SyntheticInput(MicrophoneInput.PreferredSampleRate));
             foreach (AudioClip clip in demoClips)
@@ -130,10 +135,26 @@ namespace XrMusicViz.App
                 }
             }
 
-            if (_xrMode == XrMode.Immersive && defaultPassthroughInImmersive)
+            if (_xrMode == XrMode.Augmented || (_xrMode == XrMode.Immersive && defaultPassthroughInImmersive))
             {
                 _background.SetMode(BackgroundController.BackgroundMode.Passthrough);
                 _passthrough?.SetPassthroughEnabled(true);
+            }
+            else if (_xrMode == XrMode.Immersive)
+            {
+                // VR void with floor cue — same chandelier set overhead.
+                _background.SetMode(BackgroundController.BackgroundMode.Solid);
+            }
+
+            string bgArg = GetArg("-demoBackground");
+            if (!string.IsNullOrEmpty(bgArg))
+            {
+                if (bgArg.Equals("solid", StringComparison.OrdinalIgnoreCase))
+                    _background.SetMode(BackgroundController.BackgroundMode.Solid);
+                else if (bgArg.Equals("gradient", StringComparison.OrdinalIgnoreCase))
+                    _background.SetMode(BackgroundController.BackgroundMode.Gradient);
+                else if (bgArg.Equals("passthrough", StringComparison.OrdinalIgnoreCase))
+                    _background.SetMode(BackgroundController.BackgroundMode.Passthrough);
             }
 
             ApplyLook();
@@ -188,6 +209,9 @@ namespace XrMusicViz.App
                 _placementTimer -= dt;
                 PlaceStage();
             }
+
+            Camera head = Camera.main;
+            if (head != null) _vrRoom.FollowHead(head.transform);
 
             if (_source != null && _source.SampleRate != _analyzer.SampleRate)
             {
@@ -310,8 +334,32 @@ namespace XrMusicViz.App
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.forward;
             forward.Normalize();
 
-            _stage.position = cam.transform.position + forward * visualDistance;
-            _stage.rotation = Quaternion.LookRotation(forward, Vector3.up);
+            if (overheadChandeliers)
+            {
+                // Above + slightly forward so looking ahead still sees the lower chandelier in FOV;
+                // look up / walk around for full 6DoF. Capture mode can force a face-on pose.
+                float height = chandelierHeight;
+                float ahead = chandelierForward;
+                if (HasArg("-captureLookUp"))
+                {
+                    // Face-on for documentation captures (same geometry, camera-relative).
+                    _stage.position = cam.transform.position
+                        + cam.transform.forward * 1.7f
+                        + cam.transform.up * 0.35f;
+                    _stage.rotation = Quaternion.LookRotation(cam.transform.forward, cam.transform.up);
+                    return;
+                }
+
+                _stage.position = cam.transform.position
+                    + Vector3.up * height
+                    + forward * ahead;
+                _stage.rotation = Quaternion.LookRotation(forward, Vector3.up);
+            }
+            else
+            {
+                _stage.position = cam.transform.position + forward * visualDistance;
+                _stage.rotation = Quaternion.LookRotation(forward, Vector3.up);
+            }
         }
 
         void ApplyLook()
@@ -349,8 +397,30 @@ namespace XrMusicViz.App
 
         void SyncPassthroughWithBackground()
         {
-            bool want = _background.Mode == BackgroundController.BackgroundMode.Passthrough;
-            _passthrough?.SetPassthroughEnabled(want);
+            bool passthrough = _background.Mode == BackgroundController.BackgroundMode.Passthrough;
+            _passthrough?.SetPassthroughEnabled(passthrough);
+            // VR room cue only when we are intentionally in a virtual void (not AR/passthrough).
+            bool showVrRoom = _xrMode == XrMode.Immersive && !passthrough;
+            _vrRoom.SetVisible(showVrRoom);
+        }
+
+        static VisualBase[] BuildVisualCatalog()
+        {
+            return new VisualBase[]
+            {
+                new CrownBarsVisual(),
+                new MultiRingSpectrumVisual(),
+                new RippleTerrainVisual(),
+                new DualHubWaveBridgeVisual(),
+                new OrbitalParticleOrbVisual(),
+                new JaggedNeonRibbonVisual(),
+                new SpiralRibbonVisual(),
+                new TieredHaloVisual(),
+                new PulseStarburstVisual(),
+                new SpectrogramCanopyVisual(),
+                new RadialBarsVisual(),
+                new SpectrogramPanelVisual()
+            };
         }
 
         int FindFirstClipSourceIndex()
@@ -373,7 +443,7 @@ namespace XrMusicViz.App
             GUI.Label(new Rect(12, 32, 1000, 20),
                 $"Visual: {_visual?.Name}   [V or tap] change    Palette: {_palettes[_paletteIndex].Name}   [P] change", _hudStyle);
             GUI.Label(new Rect(12, 54, 1200, 20),
-                $"Background: {_background.Mode}   [B] cycle / [T] passthrough    Recentre [R]", _hudStyle);
+                $"Background: {_background.Mode}   [B] cycle / [T] passthrough    Recentre [R]    Chandeliers ↑", _hudStyle);
         }
 
         static Material FallbackMaterial(string shaderName)

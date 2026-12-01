@@ -163,6 +163,9 @@ MonoBehaviour:
   loadStreamingAssetsClips: 0
   palettes: []
   visualDistance: 2.5
+  chandelierHeight: 2
+  chandelierForward: 0.25
+  overheadChandeliers: 1
   defaultPassthroughInImmersive: 1
 --- !u!4 &1304173322
 Transform:

@@ -32,7 +32,8 @@ namespace XrMusicViz.Visuals
             _spin = 0f;
             _ring = new GameObject("Ring").transform;
             _ring.SetParent(Root, false);
-            _ring.localPosition = new Vector3(0f, -0.7f, 0f);
+            // Hang below the overhead stage so looking up reads as a chandelier.
+            _ring.localPosition = new Vector3(0f, -0.15f, 0f);
 
             _bars = new Transform[count];
             _renderers = new Renderer[count];
