@@ -2,7 +2,7 @@
 
 A 3D music visualization suite for XR that reacts to live audio. Targets Meta Quest 3, iPhone and Android phones, with a flat fallback everywhere.
 
-**Status: Phase 0 scaffold (M0).** Runs in flat mode in the editor with the microphone or a demo signal. Two visualizations, six palettes and two backgrounds are in place. XR mode detection and Quest controller input are wired up. AR placement and Quest passthrough are planned, not built. The full plan is in [docs/PLAN.md](docs/PLAN.md).
+**Status: Phase 0 scaffold (M0) with a first Quest 3 deploy.** Runs in the editor with the microphone or a demo signal. Two visualizations, six palettes and two backgrounds are in place. OpenXR + Meta Quest Support are configured for Android; a development APK has been built and launched on a Quest 3. AR placement and Quest passthrough are planned, not built. The full plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ---
 
@@ -41,7 +41,7 @@ The visualizer is placed 2.5 m in front of the viewer after startup. Recentre if
 2. Open `Assets/Scenes/Main.unity` and press Play. The demo signal plays until microphone access is granted.
 3. Use the keys in the table above.
 4. To recreate the scene, materials and player settings from scratch, run **XR Music Viz > Apply Project Setup** from the menu. It is safe to run again.
-5. For Quest and iPhone builds, do the one-time XR setup in [docs/NOTES.md §3](docs/NOTES.md). The repository does not yet include XR Plug-in Management settings.
+5. For Quest: run **XR Music Viz > Apply Project Setup**, then **XR Music Viz > Build Quest APK** (or `QuestBuild.BuildFromBatch`). Install with `metavr app install Builds/Quest/XRMusicViz.apk`. Other targets: **Build Android AR APK**, **Build Android XR APK**, **Build iOS…**, **Build visionOS…**. Details in [docs/NOTES.md](docs/NOTES.md).
 
 ## Tests
 

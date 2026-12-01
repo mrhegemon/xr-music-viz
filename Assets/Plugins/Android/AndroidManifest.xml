@@ -4,7 +4,24 @@
   Declares microphone access. The runtime permission prompt is handled in MicrophoneInput.RequestPermission().
   After the first Gradle export, confirm android.permission.RECORD_AUDIO is present in the merged manifest.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- required=false so Quest and non-AR Android builds still install. -->
+    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
+    <uses-feature android:name="com.google.ar.core" android:required="false" />
+    <!-- Merge VR launcher category into Unity's GameActivity (Meta Quest Support injects a nameless activity otherwise). -->
+    <application>
+        <activity android:name="com.unity3d.player.UnityPlayerGameActivity"
+            android:theme="@style/BaseUnityGameActivityTheme"
+            tools:node="merge">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="com.oculus.intent.category.VR" />
+            </intent-filter>
+        </activity>
+    </application>
 </manifest>
