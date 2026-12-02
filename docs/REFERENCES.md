@@ -26,6 +26,8 @@ The Asset Store pages were read from their listing data only: title, publisher, 
 | 7 | [CristianQiu/Unity-AudioSpectrum-Synthwave](https://github.com/CristianQiu/Unity-AudioSpectrum-Synthwave) | URP, shaders, Jobs | MIT | 27 | 2021-07 | Synthwave terrain, sky and sun, mobile tricks |
 | 8 | SimpleSpectrum, Asset Store 85294 | Asset Store package | Asset Store EULA | n/a | n/a | Benchmark for a simple spectrum and WebGL support |
 | 9 | Audio Visualize Anything, Asset Store 190384 | Asset Store package | Asset Store EULA | n/a | n/a | Benchmark for breadth of visual styles |
+| 10 | [OfficialIncubo/BeatDrop-Music-Visualizer](https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer) | MilkDrop2 standalone (C++) | BSD-3-Clause (engine) | n/a | active | Hard cuts / waveforms ideas only |
+| 11 | Audio Visualizer, Asset Store 47866 | Asset Store package | Asset Store EULA | n/a | n/a | Multi-range beats + waveform shape benchmark |
 
 ## Per-reference review
 
@@ -102,6 +104,18 @@ The Asset Store pages were read from their listing data only: title, publisher, 
 - **Take:** a benchmark for the number and variety of styles a generic visualizer offers, which helps scope the 10+ visualization catalogue.
 - **Avoid:** redistributing it. Do not add it as a dependency.
 - **Next step:** same as 8. Import into a scratch project to count visuals and check whether their audio path is `AudioSource`-based.
+
+### 10. BeatDrop Music Visualizer (OfficialIncubo)
+
+- **What it is:** a standalone Windows MilkDrop2-based visualizer (BSD-3-Clause engine; presets separately licensed). Rich beat reaction, many waveforms, hard cuts, mic/loopback, Spout, and thousands of presets.
+- **Take (ideas only):** hard-cut transitions, circular/spherical waveform language, stronger multi-band beat cues for chandelier visuals. See Project store `docs/visualizer-parity.md`.
+- **Avoid:** vendoring the MilkDrop engine, preset packs, Spout/desktop features, or any non-original binaries.
+
+### 11. Audio Visualizer (Asset Store 47866)
+
+- **Listing data:** "Audio Visualizer" by Dog Eat Dog Games (~$35). Beat detection (bass/mid/high), mic + multi sources, line/circular/spherical waveforms, beat-driven transform/colour/light events, example scenes.
+- **Take:** benchmark for multi-range beats and waveform shape variety. Parity implemented as original analyzer + chandelier visuals (no package import).
+- **Avoid:** Asset Store EULA redistribution.
 
 ## Patterns across the references
 

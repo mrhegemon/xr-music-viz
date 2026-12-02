@@ -43,6 +43,15 @@ namespace XrMusicViz.Visuals
             return c;
         }
 
+        /// <summary>
+        /// SimpleSpectrum-style colouring: sample the palette by level (value), then boost brightness.
+        /// </summary>
+        public static Color GlowByLevel(Palette palette, float level)
+        {
+            float t = Mathf.Clamp01(level);
+            return Glow(palette, t, 0.35f + 0.65f * t);
+        }
+
         static Material _lineMaterial;
 
         public static Material LineMaterial(Material fallback)
