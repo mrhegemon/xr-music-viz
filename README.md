@@ -10,10 +10,37 @@ A 3D music visualization suite for XR that reacts to live audio. Targets Meta Qu
 
 - **Audio sources:** live microphone (read directly from the capture buffer, no playback involved), a deterministic demo signal, and looped audio clips you assign in the Inspector.
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
-- **Visualizations:** Overhead chandelier set (crown/multi-ring/terrain/waveforms/particles/parity visuals) plus legacy Radial Bars and Spectrogram Panel. See Project store `docs/visualizer-parity.md`.
+- **Visualizations:** Overhead chandelier set with rich FX (particles, bloom proxies, trails, stem/band layers) plus legacy Radial Bars and Spectrogram Panel. See [Visualizations](#visualizations) below and Project store `docs/viz-fx-upgrade.md`.
 - **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough.
 - **Input:** keyboard in the editor, tap on phones, and Quest controllers (table below).
 - **XR modes:** Flat, Immersive (OpenXR loader active) and Augmented (ARKit or ARCore loader; detection only).
+
+## Visualizations
+
+Overhead chandeliers hang above the head (AR passthrough or VR void). Cycle with **[V]** / tap / right B. Palettes **[P]**, sources **[S]** are unchanged.
+
+| Cluster | Modes |
+|---|---|
+| Spectrum fixtures | Crown Bars, Multi-Ring Spectrum, Pillar Field, Radial Bars |
+| Waves / terrain | Ripple Terrain, Dual-Hub Wave Bridge, Circular Wave Halo, Sphere Wave Cage, Synthwave Canopy, Spectrogram Canopy / Panel |
+| Particles / bloom / trails | Orbital Particle Orb, Jagged Neon Ribbons, Pulse Starburst, Hard-Cut Burst, **Bloom Nova**, **Particle Cascade Canopy**, **Aurora Ribbon Bloom** |
+| Stem / feedback layers | Spiral Ribbons, Tiered Halos, **Stem Band Layers**, **Feedback Trail Vortex** |
+
+FX helpers live in `VisualUtil` (rich particles with trails, motion trails, additive bloom shells, feedback afterimage buffers). Clears stay black/transparent for passthrough — viz draws only emissive geometry.
+
+Review stills (concept previews; swap for Editor captures when available):
+
+![Crown Bars FX](docs/asap-viz/crown-bars-fx-preview.jpg)
+
+![Bloom Nova](docs/asap-viz/bloom-nova-preview.jpg)
+
+![Stem Band Layers](docs/asap-viz/stem-band-layers-preview.jpg)
+
+![Feedback Trail Vortex](docs/asap-viz/feedback-trail-vortex-preview.jpg)
+
+![Particle Cascade Canopy](docs/asap-viz/particle-cascade-canopy-preview.jpg)
+
+![Aurora Ribbon Bloom](docs/asap-viz/aurora-ribbon-bloom-preview.jpg)
 
 ## Controls
 

@@ -427,6 +427,12 @@ namespace XrMusicViz.App
                 new CircularWaveHaloVisual(),
                 new SphereWaveCageVisual(),
                 new HardCutBurstVisual(),
+                // Richer FX upgrade (particles / bloom proxies / feedback trails / stem layers)
+                new BloomNovaVisual(),
+                new StemBandLayersVisual(),
+                new FeedbackTrailVortexVisual(),
+                new ParticleCascadeCanopyVisual(),
+                new AuroraRibbonBloomVisual(),
                 new RadialBarsVisual(),
                 new SpectrogramPanelVisual()
             };
