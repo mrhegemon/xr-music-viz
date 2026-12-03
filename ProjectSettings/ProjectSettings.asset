@@ -531,8 +531,9 @@ PlayerSettings:
   cameraUsageDescription: XR Music Viz uses the camera for AR placement of the music
     visualizer in your space.
   locationUsageDescription: 
-  microphoneUsageDescription: XR Music Viz analyses microphone audio on the device
-    to draw visuals. Audio is not recorded or uploaded.
+  microphoneUsageDescription: XR Music Viz analyses live audio on the device (microphone,
+    and system audio when you allow capture) to draw visuals. Audio is not recorded
+    or uploaded.
   bluetoothUsageDescription: 
   macOSTargetOSVersion: 12.0
   switchNMETAOverride: 

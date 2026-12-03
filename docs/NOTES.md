@@ -29,11 +29,14 @@ Unity editor used for M0: **6000.3.14f1**. The package versions in `Packages/man
 
 Things that are plausible from the documentation but not yet confirmed on hardware.
 
-**Microphone**
-- [ ] `android.permission.RECORD_AUDIO` appears in the merged Android manifest after a Gradle export. The plugin manifest lives in `Assets/Plugins/Android/AndroidManifest.xml`.
+**Microphone / future loopback plumbing**
+- [ ] `android.permission.RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS` appear in the merged Android manifest after a Gradle export. Plugin manifest: `Assets/Plugins/Android/AndroidManifest.xml`.
+- [ ] iOS / visionOS Info.plist contain `NSMicrophoneUsageDescription` (and camera string for AR). Post-process: `ApplePlatformCapabilities`.
+- [ ] macOS simulator app Info.plist has the mic usage string; `Contents/XRMusicViz.entitlements` includes `com.apple.security.device.audio-input`.
 - [ ] `MicrophoneInput.PermissionGranted` flips to true after the system prompt, and the app switches from the demo signal to the microphone without a restart (`_micPending`).
 - [ ] The microphone's reported sample rate (`clip.frequency`) is used by the analyzer. Check whether 48 kHz is granted on Quest 3 and the test phones.
 - [ ] Measured audio-to-visual latency on Quest 3 (clap test in PLAN §12).
+- [ ] When the loopback stream lands: MediaProjection consent on Android 10+ phones; do **not** add unused `FOREGROUND_SERVICE_MEDIA_PROJECTION` until a real FGS exists.
 
 **XR**
 - [ ] `XrModeDetector.Detect()` returns `Immersive` on Quest 3 once XR Plug-in Management is set up. It should not return `Flat`.

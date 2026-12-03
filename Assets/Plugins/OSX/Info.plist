@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Reference usage strings for the macOS Standalone / Meta XR Simulator player.
+  ApplePlatformCapabilities merges these into Builds/Simulator/.../Info.plist after build.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>XR Music Viz analyses live audio on the device (microphone, and system audio when you allow capture) to draw visuals. Audio is not recorded or uploaded.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>XR Music Viz uses the camera for AR placement of the music visualizer in your space.</string>
+</dict>
+</plist>

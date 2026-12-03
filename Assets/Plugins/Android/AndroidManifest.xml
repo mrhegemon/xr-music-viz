@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Merged into the generated Android manifest for Quest 3 and Android phones.
-  Declares microphone access. The runtime permission prompt is handled in MicrophoneInput.RequestPermission().
-  After the first Gradle export, confirm android.permission.RECORD_AUDIO is present in the merged manifest.
+  Merged into the generated Android manifest for Quest 3, Android AR, and Android XR.
+  Microphone: RECORD_AUDIO (runtime prompt in MicrophoneInput.RequestPermission).
+  Future loopback / system-audio capture (AudioPlaybackCapture + MediaProjection on
+  Android 10+ phones): RECORD_AUDIO + MODIFY_AUDIO_SETTINGS are declared here.
+  Do NOT declare privileged CAPTURE_AUDIO_OUTPUT. FOREGROUND_SERVICE_MEDIA_PROJECTION
+  is intentionally omitted until the loopback stream ships a real MediaProjection service
+  (Play policy rejects unused FGS types).
+  After the first Gradle export, confirm RECORD_AUDIO is present in the merged manifest.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- required=false so Quest and non-AR Android builds still install. -->
