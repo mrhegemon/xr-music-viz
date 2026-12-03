@@ -82,6 +82,22 @@ The grove is the scene-sized mode: a meadow about 6.5 m across, a wire sheet abo
 
 The three touch creatures are **Lumen Trail**, **Wire Terrain**, and **Neural Veil**. On desktop the mouse is mapped into the chandelier volume (a level gaze never hits the overhead plane). Hold the left button to pinch or draw. In XR the same path uses the hands pointer, with controllers when hands are not tracked. The chandelier does not spin the camera.
 
+Gallery (sim renders of the shipped geometry — the same positions the ribbons use — not headset captures; Unity 6000.3.14f1 was not available to record the player):
+
+![Tónandi Grove](docs/tonandi/media/tonandi-grove.gif)
+
+| Clip | Still (hand in frame) | Doc |
+|---|---|---|
+| [Filament Meadow](docs/tonandi/media/filament-meadow.mp4) | ![meadow](docs/tonandi/media/filament-meadow-hand.png) | [creatures](docs/tonandi/creatures.md) |
+| [Crimson Branch](docs/tonandi/media/crimson-branch.mp4) | ![branch](docs/tonandi/media/crimson-branch-hand.png) | [creatures](docs/tonandi/creatures.md) |
+| [Tendril Quartet](docs/tonandi/media/tendril-quartet.mp4) | ![quartet](docs/tonandi/media/tendril-quartet-hand.png) | [creatures](docs/tonandi/creatures.md) |
+| [Lumen Trail](docs/tonandi/media/lumen-trail.mp4) | ![trail](docs/tonandi/media/lumen-trail-hand.png) | [hands](docs/tonandi/hands.md) |
+| [Wire Terrain](docs/tonandi/media/wire-terrain.mp4) | ![wire](docs/tonandi/media/wire-terrain-hand.png) | [hands](docs/tonandi/hands.md) |
+| [Neural Veil](docs/tonandi/media/neural-veil.mp4) | ![veil](docs/tonandi/media/neural-veil-hand.png) | [hands](docs/tonandi/hands.md) |
+| [Tónandi Grove](docs/tonandi/media/tonandi-grove.mp4) | ![grove](docs/tonandi/media/tonandi-grove-hand.png) | [devices](docs/tonandi/devices.md) |
+
+Full write-up, tables, and embedded clips: [docs/tonandi/README.md](docs/tonandi/README.md).
+
 Review stills (concept previews; swap for Editor captures when available):
 
 ![Crown Bars FX](docs/asap-viz/crown-bars-fx-preview.jpg)

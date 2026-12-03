@@ -14,6 +14,8 @@
 !tools/**/*.csproj
 /tools/EngineFreeChecks/bin/
 /tools/EngineFreeChecks/obj/
+/tools/SimGallery/bin/
+/tools/SimGallery/obj/
 *.unityproj
 *.sln
 *.suo
