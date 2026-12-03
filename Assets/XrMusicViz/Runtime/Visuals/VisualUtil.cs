@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using XrMusicViz.Core;
 using XrMusicViz.Look;
 
 namespace XrMusicViz.Visuals
@@ -55,6 +56,17 @@ namespace XrMusicViz.Visuals
         {
             float t = Mathf.Clamp01(level);
             return Glow(palette, t, 0.35f + 0.65f * t);
+        }
+
+        /// <summary>Picks a band for element i of count without allocating.</summary>
+        public static float SampleBand(AudioFeatures features, int i, int count)
+        {
+            int n = features.BandCount;
+            if (n <= 0 || count <= 0) return 0f;
+            int idx = (i * n) / count;
+            if (idx >= n) idx = n - 1;
+            if (idx < 0) idx = 0;
+            return features.Bands[idx];
         }
 
         /// <summary>

@@ -2,6 +2,8 @@
 
 A 3D music visualization suite for XR that reacts to live audio. Overhead chandelier visuals in AR passthrough and VR, with a flat fallback everywhere.
 
+**Status:** overhead chandeliers plus the room-scale Tónandi organisms, for Quest, phone AR, Android XR, visionOS (windowed), the macOS OpenXR simulator, and a resizable desktop window. Forty-one visuals, six palettes, four backgrounds. Hands poke and pinch when a headset is tracking; the on-screen panel covers desktop and phones. The plan is in [docs/PLAN.md](docs/PLAN.md). A 2026-12-02 reference re-review is in [Review notes](#review-notes-2026-12-02).
+
 **Targets:** Meta Quest 3 · Android AR (ARCore) · Android XR · iOS AR (ARKit) · visionOS (windowed) · macOS Meta XR Simulator.
 
 ![Platform coverage matrix](docs/media/platform-matrix.svg)
@@ -41,11 +43,11 @@ Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review pa
 
 - **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, **Loopback / system audio** (YouTube/Spotify/browser where the OS allows), and looped Inspector / StreamingAssets clips.
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
-- **Visualizations:** Overhead chandelier set with rich FX (particles, bloom proxies, trails, stem/band layers) plus legacy Radial Bars and Spectrogram Panel. See [Visualizations](#visualizations) below and Project store `docs/viz-fx-upgrade.md`.
-- **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough.
-- **Input:** **hands-first** (XR Hands poke HUD + pinch grab/scale), Quest controllers A/B/X/Y as fallback, keyboard in the editor, tap on phones.
-- **World-space HUD:** in-headset status + poke buttons (Source / Visual / Palette / Look / Recenter / Pin). Desktop `OnGUI` is a mirror only.
-- **XR modes:** Flat, Immersive (OpenXR loader active) and Augmented (ARKit or ARCore loader; detection only).
+- **Visualizations:** 41 modes. Indices 0–21 are the shipped chandeliers (Radial Bars at 20, Spectrogram Panel at 21). Tónandi organisms stay at 22–28. The twelve expansion chandeliers follow in their original order at 29–40.
+- **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough. Solid / Gradient / Synthwave show a simple VR room cue on desktop and in VR. Passthrough hides it.
+- **Input:** hands-first in XR (poke HUD, pinch grab, two-hand scale), Quest controllers A/B/X/Y, keyboard, and the on-screen buttons. A tap outside the panel still cycles visuals.
+- **UI:** world-space HUD and an on-screen panel. Both show source, visual, palette, background, pin, and recenter.
+- **XR modes:** Flat (desktop / windowed visionOS), Immersive (OpenXR: Quest, Android XR, macOS simulator), Augmented (ARKit / ARCore camera background).
 
 ## Visualizations
 
@@ -54,16 +56,17 @@ Overhead chandeliers hang above the head (AR passthrough or VR void). Cycle with
 | Cluster | Modes |
 |---|---|
 | Spectrum fixtures | Crown Bars, Multi-Ring Spectrum, Pillar Field, Radial Bars |
-| Waves / terrain | Ripple Terrain, Dual-Hub Wave Bridge, Circular Wave Halo, Sphere Wave Cage, Synthwave Canopy, Spectrogram Canopy / Panel |
-| Particles / bloom / trails | Orbital Particle Orb, Jagged Neon Ribbons, Pulse Starburst, Hard-Cut Burst, **Bloom Nova**, **Particle Cascade Canopy**, **Aurora Ribbon Bloom** |
-| Stem / feedback layers | Spiral Ribbons, Tiered Halos, **Stem Band Layers**, **Feedback Trail Vortex** |
-| Tónandi organisms | **Filament Meadow**, **Crimson Branch**, **Tendril Quartet**, **Lumen Trail**, **Wire Terrain**, **Neural Veil**, **Tónandi Grove** |
+| Waves / terrain | Ripple Terrain, Dual-Hub Wave Bridge, Circular Wave Halo, Sphere Wave Cage, Synthwave Canopy, Spectrogram Canopy / Panel, **Wave Curtain** |
+| Particles / bloom / trails | Orbital Particle Orb, Jagged Neon Ribbons, Pulse Starburst, Hard-Cut Burst, Bloom Nova, Particle Cascade Canopy, Aurora Ribbon Bloom, **Comet Halo**, **Rain Veil** |
+| Stem / feedback layers | Spiral Ribbons, Tiered Halos, Stem Band Layers, Feedback Trail Vortex |
+| Tónandi organisms (22–28) | **Filament Meadow**, **Crimson Branch**, **Tendril Quartet**, **Lumen Trail**, **Wire Terrain**, **Neural Veil**, **Tónandi Grove** |
+| Expansion chandeliers (29–40) | **Crystal Drops**, **Helix Lanterns**, **Pendulum Crown**, **Arc Lattice**, **Lotus Canopy**, **Comet Halo**, **Rain Veil**, **Kaleidoscope Fan**, **Gyro Gimbal**, **Constellation Mobile**, **Wave Curtain**, **Chroma Flower** |
 
 FX helpers live in `VisualUtil` (rich particles with trails, motion trails, additive bloom shells, feedback afterimage buffers). Clears stay black/transparent for passthrough — viz draws only emissive geometry.
 
 ### Tónandi creatures
 
-Six organisms appended after the current catalog. Indices 0–21 are unchanged (Filament Meadow is 22, Neural Veil is 27). Same overhead anchor (~1.75 m up, ~0.85 m forward) in AR passthrough, the VR room, and the desktop player. Names show on the world HUD and the on-screen panel. Cycle with **[V]** / tap / right B. They read the existing analyzer only (log bands, beats, waveform, RMS, centroid).
+Six organisms at indices 22–28. Indices 0–21 are unchanged (Filament Meadow is 22, Neural Veil is 27, Tónandi Grove is 28). The twelve expansion chandeliers follow at 29–40. Same overhead anchor (~1.75 m up, ~0.85 m forward) in AR passthrough, the VR room, and the desktop player. Names show on the world HUD and the on-screen panel. Cycle with **[V]** / tap / right B. They read the existing analyzer only (log bands, beats, waveform, RMS, centroid).
 
 | # | Name | Audio | Hands |
 |---|---|---|---|
@@ -93,24 +96,36 @@ Review stills (concept previews; swap for Editor captures when available):
 
 ![Aurora Ribbon Bloom](docs/asap-viz/aurora-ribbon-bloom-preview.jpg)
 
+Layout previews of the twelve new fixtures (drawn from the same geometry; not a headset capture):
+
+![Twelve new chandeliers](docs/expansion-review/04-expansion-sheet.png)
+
+![Crystal Drops](docs/expansion-review/05-crystal-drops.png)
+
+![Desktop room](docs/expansion-review/03-desktop-vr-room.png)
+
 ## Controls
 
-| Action | Hands | Keyboard | Touch | Quest controllers |
-|---|---|---|---|---|
-| Next audio source (Mic / Demo / **Loopback** / clips) | Poke **Source** | `S` | | Right primary (A) |
-| Next visualization | Poke **Visual** | `V` | Tap | Right secondary (B) |
-| Next palette | Poke **Palette** | `P` | | Left primary (X) |
-| Toggle background | Poke **Look** | `B` | | Left secondary (Y) |
-| Recentre the visualizer | Poke **Recenter** | `R` | | Menu button |
-| Pin / unpin chandelier | Poke **Pin** | | | |
-| Move chandelier | Pinch near stage | | | Grip near stage |
-| Scale chandelier | Two-hand pinch | | | Two grips near stage |
+| Action | Hands | On-screen | Keyboard | Touch | Quest controllers |
+|---|---|---|---|---|---|
+| Next audio source (Mic / Demo / **Loopback** / clips) | Poke **Source** | **Next** on Source | `S` | | Right primary (A) |
+| Next visualization | Poke **Visual** | **Next** on Visual | `V` | Tap outside the panel | Right secondary (B) |
+| Next palette | Poke **Palette** | **Next** on Palette | `P` | | Left primary (X) |
+| Next background | Poke **Background** | **Next** on Background | `B` | | Left secondary (Y) |
+| Recentre overhead | Poke **Recenter** | **Place** | `R` | | Menu button |
+| Pin / unpin | Poke **Pin** | **Toggle** | `G` | | |
+| Move chandelier | Pinch near stage | | | | Grip near stage |
+| Scale chandelier | Two-hand pinch | | | | Two grips near stage |
+
+![On-screen panel](docs/expansion-review/01-hud-desktop.png)
+
+![World-space HUD](docs/expansion-review/02-hud-world.png)
 
 Overhead chandeliers sit above and slightly forward after startup. Recentre or grab/pin if you move. Hands UX details: Project store `docs/hands-ux.md` (screenshots in `media/asap-ux/`).
 
 ## Requirements
 
-- **Device targets:** Meta Quest 3; iPhone 12+ on iOS 15+; Pixel 7+ / Galaxy S22+ for phone AR; Android XR headset for true Android XR; Apple Vision Pro Simulator for visionOS windowed; macOS host for Meta XR Simulator.
+- **Device targets:** Meta Quest 3; iPhone 12+ on iOS 15+; Pixel 7+ / Galaxy S22+ for phone AR; Android XR headset for true Android XR; Apple Vision Pro Simulator for visionOS windowed; macOS host for Meta XR Simulator; desktop windowed player (Windows, macOS, Linux). Phone AR turns on the AR Foundation camera background. **XR Music Viz > Build Desktop Windowed Player** stays Flat (no OpenXR). The macOS simulator build is separate and still starts OpenXR.
 - **Unity 6000.3.14f1** (Unity 6.3) — match this minor so `Packages/manifest.json` resolves as tested.
 - **Unity Hub modules:** Android Build Support (Quest + Android), iOS, visionOS. macOS Standalone for the simulator player.
 - Quest: Meta developer account + developer mode on the headset.
@@ -121,7 +136,7 @@ Overhead chandeliers sit above and slightly forward after startup. Recentre or g
 2. Open `Assets/Scenes/Main.unity` and press **Play**. Demo signal runs until microphone access is granted.
 3. Use the keys in the table above.
 4. Recreate player settings / scene / materials: **XR Music Viz > Apply Project Setup** (safe to re-run). Apple mic/camera strings + macOS entitlements: **XR Music Viz > Apply Apple Platform Capabilities**.
-5. Build targets (each switches the right XR profile):
+5. Build targets (each switches the right XR profile). Desktop windowed is **Build Desktop Windowed Player** (`Builds/Desktop/`).
 
 | Target | Menu | Output |
 |---|---|---|
@@ -131,12 +146,13 @@ Overhead chandeliers sit above and slightly forward after startup. Recentre or g
 | iOS | Build iOS Xcode Project / Simulator | `Builds/iOS` or `Builds/iOSSimulator` |
 | visionOS | Build visionOS Xcode Project | `Builds/visionOS` |
 | macOS / Meta XR Sim | Build macOS Simulator Player | `Builds/Simulator/XRMusicViz.app` |
+| Desktop windowed | Build Desktop Windowed Player | `Builds/Desktop/` |
 
 Install Quest with `metavr app install Builds/Quest/XRMusicViz.apk`. Batch `-executeMethod` names live in [docs/NOTES.md](docs/NOTES.md).
 
 ## Tests
 
-EditMode covers FFT, analyzer, beat detector, audio readers, and the six Tónandi creatures (each must move from a fake spectrum and a fake hand point). PlayMode smoke runs the real app on the demo signal. Catalog order is also checked without the engine:
+EditMode covers FFT, analyzer, beat detector, audio readers, HUD copy, device rules, the six Tónandi creatures (each must move from a fake spectrum and a fake hand point), and a build/tick of each expansion chandelier. PlayMode smoke runs the real app on the demo signal and walks every visual. Catalog order is also checked without the engine:
 
 ```bash
 dotnet run --project tools/EngineFreeChecks
@@ -205,6 +221,20 @@ In the Music Viz XR Cursor Project store (not committed here):
 ## Privacy
 
 Microphone and loopback audio are analysed **on the device**. They are not recorded, stored, or uploaded. Android / Quest declare `RECORD_AUDIO` (+ MediaProjection consent for loopback); iOS / visionOS / macOS ship microphone usage strings; iOS includes a Privacy Manifest with tracking off.
+
+## Review notes (2026-12-02)
+
+Re-read against current `main`, original code only. Nothing from these projects is vendored.
+
+| Reference | Licence | What we kept using | What we still refuse |
+|---|---|---|---|
+| [Domiii/UnityAudioVisualizer](https://github.com/Domiii/UnityAudioVisualizer) | MIT | Circular layout, level-driven scale. New hanging drops and the pillar field are our geometry. | Their `GetSpectrumData` scripts and the rotating camera |
+| [CristianQiu/Unity-AudioSpectrum-Synthwave](https://github.com/CristianQiu/Unity-AudioSpectrum-Synthwave) | MIT | Third-octave style bands, peak influence, synthwave terrain and sun, already in the analyzer and Synthwave Canopy. | Their URP shaders, Jobs mesh code, music, and font |
+| [SimpleSpectrum 85294](https://assetstore.unity.com/packages/tools/audio/simplespectrum-free-audio-spectrum-generator-webgl-85294) | Asset Store EULA | Log bands, attack/decay, mic, value colour, RMS. Listing v2.1 (2018) is unmaintained past Unity 5.5. | The package. No WebGL build. |
+| [BeatDrop](https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer) | BSD-3-Clause engine | Beat reaction, circular/spherical waves, hard cuts. README re-read this pass. | MilkDrop engine, presets, Spout, webcam |
+| [Audio Visualizer 47866](https://assetstore.unity.com/packages/tools/audio/audio-visualizer-47866) | Asset Store EULA | Bass/mid/high beats, several waveform shapes, beat-driven motion. The new pendulums, gyro, comets, and wave curtain are that idea in chandelier form. | The package. No offline lookahead beat grid. |
+
+Indices 0–21 match what shipped on main (Radial Bars at 20, Spectrogram Panel at 21). Tónandi stays at 22–28. The twelve expansion chandeliers keep their original order and sit at 29–40, after the grove. Putting them at 20–31 would have moved Tónandi off 22–28.
 
 ## Credits and references
 

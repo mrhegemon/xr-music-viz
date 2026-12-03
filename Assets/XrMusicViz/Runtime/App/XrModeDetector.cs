@@ -1,4 +1,5 @@
 using UnityEngine.XR.Management;
+using XrMusicViz.Core;
 
 namespace XrMusicViz.App
 {
@@ -25,8 +26,9 @@ namespace XrMusicViz.App
             var loader = XRGeneralSettings.Instance?.Manager?.activeLoader;
             if (loader == null) return XrMode.Flat;
 
-            string name = loader.GetType().Name;
-            if (name == "ARCoreLoader" || name == "ARKitLoader") return XrMode.Augmented;
+            string kind = LoaderClassification.Classify(loader.GetType().Name);
+            if (kind == "Augmented") return XrMode.Augmented;
+            if (kind == "Flat") return XrMode.Flat;
             return XrMode.Immersive;
         }
     }

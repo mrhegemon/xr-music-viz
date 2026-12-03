@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Merged into the generated Android manifest for Quest 3, Android AR, and Android XR.
-  Microphone: RECORD_AUDIO (runtime prompt in MicrophoneInput.RequestPermission).
-  Loopback / system-audio (AudioPlaybackCapture + MediaProjection on Android 10+):
-  RECORD_AUDIO + MODIFY_AUDIO_SETTINGS; consent via LoopbackPermissionActivity.
-  Do NOT declare privileged CAPTURE_AUDIO_OUTPUT. FOREGROUND_SERVICE_MEDIA_PROJECTION
-  stays omitted until a real MediaProjection foreground service is added
-  (Play policy rejects unused FGS types; capture currently starts from the consent Activity).
-  After the first Gradle export, confirm RECORD_AUDIO and LoopbackPermissionActivity are present.
+  Merged into the generated Android manifest for Quest, phone AR, and Android XR.
+  Microphone: RECORD_AUDIO. Loopback / system-audio: RECORD_AUDIO + MODIFY_AUDIO_SETTINGS
+  and LoopbackPermissionActivity (MediaProjection consent). No CAPTURE_AUDIO_OUTPUT.
+  FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.
+  Camera is optional so non-AR builds still install.
+  XR Music Viz > Build * rewrites the launcher categories for the selected profile, then restores Quest.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -15,10 +13,8 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <!-- required=false so Quest and non-AR Android builds still install. -->
     <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
     <uses-feature android:name="com.google.ar.core" android:required="false" />
-    <!-- Merge VR launcher category into Unity's GameActivity (Meta Quest Support injects a nameless activity otherwise). -->
     <application>
         <activity android:name="com.unity3d.player.UnityPlayerGameActivity"
             android:theme="@style/BaseUnityGameActivityTheme"
@@ -26,10 +22,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-                <!-- Required for Quest VR launcher. On Android XR Emulator this triggers
-                     "This app requires controllers" until simulated controllers are present;
-                     for panel Flat testing on XR_Glasses AVD, temporarily omit this category
-                     or install the ARCore-profile APK (AndroidArBuild). -->
                 <category android:name="com.oculus.intent.category.VR" />
             </intent-filter>
         </activity>

@@ -32,6 +32,19 @@ namespace XrMusicViz.EditorTools
 
         public static void BuildApk(string relativeOrAbsolutePath, bool development)
         {
+            AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.ArCore);
+            try
+            {
+            BuildApkInner(relativeOrAbsolutePath, development);
+            }
+            finally
+            {
+                AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Quest);
+            }
+        }
+
+        static void BuildApkInner(string relativeOrAbsolutePath, bool development)
+        {
             ProjectSetup.ApplyForAndroidProfile(ProjectSetup.AndroidXrProfile.ArCore);
 
             string outputPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), relativeOrAbsolutePath));

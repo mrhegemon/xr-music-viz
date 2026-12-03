@@ -1,0 +1,136 @@
+using System;
+
+namespace XrMusicViz.Core
+{
+    /// <summary>
+    /// How the app should present itself on desktop, phone AR, and headsets.
+    /// Engine-free so EditMode and the command-line checks can lock the rules.
+    /// </summary>
+    public static class DevicePresentation
+    {
+        public enum Surface
+        {
+            Flat,
+            Immersive,
+            Augmented
+        }
+
+        public static Surface FromLoaderClass(string loaderTypeName)
+        {
+            string kind = LoaderClassification.Classify(loaderTypeName);
+            if (kind == "Augmented") return Surface.Augmented;
+            if (kind == "Immersive") return Surface.Immersive;
+            return Surface.Flat;
+        }
+
+        /// <summary>
+        /// Simple VR room cue whenever the background is a virtual look.
+        /// Hidden for passthrough / live camera so the real room stays visible.
+        /// </summary>
+        public static bool ShowVrRoom(Surface surface, bool passthroughBackground)
+        {
+            return !passthroughBackground;
+        }
+
+        /// <summary>Phone AR (ARKit / ARCore) composites the device camera.</summary>
+        public static bool EnableArCameraBackground(Surface surface)
+        {
+            return surface == Surface.Augmented;
+        }
+
+        /// <summary>Quest, Android XR, and macOS OpenXR sim use the OpenXR passthrough path.</summary>
+        public static bool EnableOpenXrPassthrough(Surface surface)
+        {
+            return surface == Surface.Immersive;
+        }
+
+        /// <summary>Desktop, phones, and windowed visionOS lead with the on-screen panel.</summary>
+        public static bool OnScreenHudIsPrimary(Surface surface)
+        {
+            return surface != Surface.Immersive;
+        }
+    }
+
+    /// <summary>Maps an XR loader type name to Flat, Immersive, or Augmented.</summary>
+    public static class LoaderClassification
+    {
+        public static string Classify(string loaderTypeName)
+        {
+            if (string.IsNullOrEmpty(loaderTypeName)) return "Flat";
+            if (loaderTypeName.IndexOf("ARCore", StringComparison.OrdinalIgnoreCase) >= 0) return "Augmented";
+            if (loaderTypeName.IndexOf("ARKit", StringComparison.OrdinalIgnoreCase) >= 0) return "Augmented";
+            return "Immersive";
+        }
+    }
+
+    /// <summary>Which Android launcher categories a build profile should declare.</summary>
+    public static class AndroidLaunchProfile
+    {
+        public enum Kind
+        {
+            Quest,
+            PhoneAr,
+            AndroidXr
+        }
+
+        public static bool IncludeQuestVrCategory(Kind kind) => kind == Kind.Quest;
+
+        public static bool IncludeOpenXrImmersiveCategory(Kind kind) => kind == Kind.AndroidXr;
+
+        public static bool DeclareOpenXrSoftwareFeature(Kind kind) => kind == Kind.AndroidXr;
+
+        public static string ManifestXml(Kind kind)
+        {
+            string categories = "                <category android:name=\"android.intent.category.LAUNCHER\" />\n";
+            if (IncludeQuestVrCategory(kind))
+            {
+                categories += "                <category android:name=\"com.oculus.intent.category.VR\" />\n";
+            }
+
+            if (IncludeOpenXrImmersiveCategory(kind))
+            {
+                categories += "                <category android:name=\"org.khronos.openxr.intent.category.IMMERSIVE_HMD\" />\n";
+            }
+
+            string xrFeature = DeclareOpenXrSoftwareFeature(kind)
+                ? "    <uses-feature android:name=\"android.software.xr.api.openxr\" android:required=\"false\" />\n"
+                : string.Empty;
+
+            return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                + "<!--\n"
+                + "  Merged into the generated Android manifest for Quest, phone AR, and Android XR.\n"
+                + "  Microphone: RECORD_AUDIO. Loopback / system-audio: RECORD_AUDIO + MODIFY_AUDIO_SETTINGS\n"
+                + "  and LoopbackPermissionActivity (MediaProjection consent). No CAPTURE_AUDIO_OUTPUT.\n"
+                + "  FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.\n"
+                + "  Camera is optional so non-AR builds still install.\n"
+                + "  XR Music Viz > Build * rewrites the launcher categories for the selected profile, then restores Quest.\n"
+                + "-->\n"
+                + "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
+                + "    xmlns:tools=\"http://schemas.android.com/tools\">\n"
+                + "    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n"
+                + "    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />\n"
+                + "    <uses-permission android:name=\"android.permission.CAMERA\" />\n"
+                + "    <uses-feature android:name=\"android.hardware.microphone\" android:required=\"false\" />\n"
+                + "    <uses-feature android:name=\"android.hardware.camera.ar\" android:required=\"false\" />\n"
+                + "    <uses-feature android:name=\"com.google.ar.core\" android:required=\"false\" />\n"
+                + xrFeature
+                + "    <application>\n"
+                + "        <activity android:name=\"com.unity3d.player.UnityPlayerGameActivity\"\n"
+                + "            android:theme=\"@style/BaseUnityGameActivityTheme\"\n"
+                + "            tools:node=\"merge\">\n"
+                + "            <intent-filter>\n"
+                + "                <action android:name=\"android.intent.action.MAIN\" />\n"
+                + categories
+                + "            </intent-filter>\n"
+                + "        </activity>\n"
+                + "        <!-- Hosts the MediaProjection consent dialog for Loopback / system-audio capture. -->\n"
+                + "        <activity\n"
+                + "            android:name=\"com.xrmusicviz.loopback.LoopbackCapture$LoopbackPermissionActivity\"\n"
+                + "            android:exported=\"false\"\n"
+                + "            android:excludeFromRecents=\"true\"\n"
+                + "            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\" />\n"
+                + "    </application>\n"
+                + "</manifest>\n";
+        }
+    }
+}
