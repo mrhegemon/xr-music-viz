@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using XrMusicViz.Core;
 
 namespace XrMusicViz.App.Hands
 {
@@ -65,23 +66,23 @@ namespace XrMusicViz.App.Hands
             panel.name = "HudPanel";
             panel.SetParent(_root, false);
             panel.localPosition = new Vector3(0f, 0.02f, 0.01f);
-            panel.localScale = new Vector3(0.78f, 0.48f, 0.015f);
+            panel.localScale = new Vector3(0.98f, 0.64f, 0.015f);
             UnityEngine.Object.Destroy(panel.GetComponent<Collider>());
             panel.GetComponent<MeshRenderer>().sharedMaterial = _panelMat;
 
-            _statusMesh = CreateText("Status", _root, new Vector3(0f, 0.16f, -0.02f), 0.022f, TextAnchor.MiddleCenter);
-            _hintMesh = CreateText("Hint", _root, new Vector3(0f, 0.095f, -0.02f), 0.014f, TextAnchor.MiddleCenter);
-            _hintMesh.text = "Poke · Pinch chandelier to grab · Two hands to scale";
+            _statusMesh = CreateText("Status", _root, new Vector3(0f, 0.2f, -0.02f), 0.016f, TextAnchor.MiddleCenter);
+            _hintMesh = CreateText("Hint", _root, new Vector3(0f, 0.06f, -0.02f), 0.012f, TextAnchor.MiddleCenter);
+            _hintMesh.text = "Poke a button  ·  Pinch the chandelier to move  ·  Two hands to scale";
             _hintMesh.color = new Color(0.85f, 0.9f, 1f, 0.95f);
 
             _buttons = new[]
             {
-                MakeButton("Source", "Source", Action.CycleSource, new Vector3(-0.255f, 0.01f, -0.025f)),
-                MakeButton("Visual", "Visual", Action.CycleVisual, new Vector3(-0.085f, 0.01f, -0.025f)),
-                MakeButton("Palette", "Palette", Action.CyclePalette, new Vector3(0.085f, 0.01f, -0.025f)),
-                MakeButton("Look", "Look", Action.CycleBackground, new Vector3(0.255f, 0.01f, -0.025f)),
-                MakeButton("Recenter", "Recenter", Action.Recenter, new Vector3(-0.14f, -0.12f, -0.025f)),
-                MakeButton("Pin", "Pin", Action.TogglePin, new Vector3(0.14f, -0.12f, -0.025f))
+                MakeButton("Source", "Source", Action.CycleSource, new Vector3(-0.33f, -0.02f, -0.025f)),
+                MakeButton("Visual", "Visual", Action.CycleVisual, new Vector3(-0.11f, -0.02f, -0.025f)),
+                MakeButton("Palette", "Palette", Action.CyclePalette, new Vector3(0.11f, -0.02f, -0.025f)),
+                MakeButton("Background", "Background", Action.CycleBackground, new Vector3(0.33f, -0.02f, -0.025f)),
+                MakeButton("Recenter", "Recenter", Action.Recenter, new Vector3(-0.16f, -0.16f, -0.025f)),
+                MakeButton("Pin", "Pin", Action.TogglePin, new Vector3(0.16f, -0.16f, -0.025f))
             };
         }
 
@@ -94,9 +95,8 @@ namespace XrMusicViz.App.Hands
         public void SetStatus(string mode, string source, string visual, string palette, string background, bool pinned, bool handsActive)
         {
             if (_statusMesh == null) return;
-            string pin = pinned ? "PINNED" : "free";
             string hands = handsActive ? "Hands" : "Controllers";
-            _statusMesh.text = $"{mode} · {hands} · {pin}\n{Truncate(source, 28)}  ·  {Truncate(visual, 22)}\n{palette}  ·  {background}";
+            _statusMesh.text = HudCopy.WorldBlock(mode, hands, source, visual, palette, background, pinned);
 
             for (int i = 0; i < _buttons.Length; i++)
             {
@@ -192,12 +192,12 @@ namespace XrMusicViz.App.Hands
             Transform faceT = faceGo.transform;
             faceT.SetParent(anchor, false);
             faceT.localPosition = Vector3.zero;
-            faceT.localScale = new Vector3(0.14f, 0.065f, 0.02f);
+            faceT.localScale = new Vector3(0.18f, 0.07f, 0.02f);
             UnityEngine.Object.Destroy(faceGo.GetComponent<Collider>());
             var face = faceGo.GetComponent<MeshRenderer>();
             face.sharedMaterial = _buttonMat;
 
-            TextMesh text = CreateText(name + "Label", anchor, new Vector3(0f, 0f, -0.018f), 0.012f, TextAnchor.MiddleCenter);
+            TextMesh text = CreateText(name + "Label", anchor, new Vector3(0f, 0f, -0.018f), 0.01f, TextAnchor.MiddleCenter);
             text.text = label;
             text.color = Color.white;
 
@@ -207,7 +207,7 @@ namespace XrMusicViz.App.Hands
                 Root = anchor,
                 Label = text,
                 Face = face,
-                Radius = 0.08f,
+                Radius = 0.09f,
                 Action = action,
                 CoolDown = 0f,
                 Hovered = false
@@ -241,10 +241,5 @@ namespace XrMusicViz.App.Hands
             return mesh;
         }
 
-        static string Truncate(string value, int max)
-        {
-            if (string.IsNullOrEmpty(value) || value.Length <= max) return value ?? string.Empty;
-            return value.Substring(0, max - 1) + "…";
-        }
     }
 }

@@ -1,5 +1,7 @@
 # Notes for expansion
 
+**2026-12-02:** the catalog is 34 overhead visuals. Desktop is a resizable windowed player (`XR Music Viz > Build Desktop Windowed Player`) and shows the VR room cue unless the background is passthrough. Phone AR enables `ARCameraBackground`. The world HUD and the on-screen panel both name source, visual, palette, background, pin, and recenter (`G` pins). Sections below include the original M0 notes; where they disagree with the README, the README is current.
+
 Working notes for whoever picks this up next. Plan decisions live in [PLAN.md](PLAN.md). Reference reviews live in [REFERENCES.md](REFERENCES.md). This file holds the backlog, the list of things we have not verified on hardware, and known limitations.
 
 ---

@@ -25,6 +25,16 @@ namespace XrMusicViz.App
             Debug.Log("XR Music Viz: passthrough bootstrap ready (ARCameraManager + floor tracking origin).");
         }
 
+        /// <summary>Phone AR: ARKit / ARCore camera feed behind the chandelier.</summary>
+        public void ConfigureForAugmented()
+        {
+            EnsureArSession();
+            EnsureCameraManager();
+            EnsureCameraBackground();
+            SetPassthroughEnabled(true);
+            Debug.Log("XR Music Viz: AR camera background ready (ARKit / ARCore).");
+        }
+
         public void SetPassthroughEnabled(bool enabled)
         {
             if (_cameraManager == null) EnsureCameraManager();
@@ -58,6 +68,16 @@ namespace XrMusicViz.App
             if (_cameraManager == null)
             {
                 _cameraManager = cam.gameObject.AddComponent<ARCameraManager>();
+            }
+        }
+
+        static void EnsureCameraBackground()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            if (cam.GetComponent<ARCameraBackground>() == null)
+            {
+                cam.gameObject.AddComponent<ARCameraBackground>();
             }
         }
 

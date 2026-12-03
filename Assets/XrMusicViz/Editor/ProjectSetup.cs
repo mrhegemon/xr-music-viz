@@ -185,6 +185,15 @@ namespace XrMusicViz.EditorTools
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, BundleId);
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, BundleId);
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.VisionOS, BundleId);
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, BundleId);
+
+            // Desktop / windowed players (editor Game view uses its own size; standalone builds honor this).
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.resizableWindow = true;
+            PlayerSettings.defaultScreenWidth = 1600;
+            PlayerSettings.defaultScreenHeight = 900;
+            PlayerSettings.runInBackground = true;
+            PlayerSettings.preserveFramebufferAlpha = true;
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.VisionOS, ScriptingImplementation.IL2CPP);

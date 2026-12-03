@@ -14,8 +14,8 @@ namespace XrMusicViz.App
 {
     /// <summary>
     /// Scene entry point. Owns the audio sources, the analyzer, the visuals and the look (palette and background).
-    /// Keys (editor and desktop): S source, V visual, P palette, B background, R recentre, T passthrough.
-    /// Touch: tap cycles visuals.
+    /// Keys (editor and desktop): S source, V visual, P palette, B background, G pin, R recentre, T passthrough.
+    /// On-screen panel buttons mirror those actions. Touch outside the panel cycles visuals.
     /// Hands: poke world-space HUD; pinch-grab / two-hand scale chandelier; controllers A/B/X/Y still work.
     /// </summary>
     public sealed class MusicVizApp : MonoBehaviour
@@ -62,7 +62,7 @@ namespace XrMusicViz.App
         bool _micPending;
         bool _ready;
         XrMode _xrMode;
-        GUIStyle _hudStyle;
+        readonly ScreenControlHud _screenHud = new ScreenControlHud();
 
         #region Hands UX
         readonly HandsPointer _handsPointer = new HandsPointer();
@@ -93,11 +93,15 @@ namespace XrMusicViz.App
                 BandCount = _analyzer.BandCount
             };
 
-            if (_xrMode == XrMode.Immersive)
+            DevicePresentation.Surface surface = ToSurface(_xrMode);
+            if (DevicePresentation.EnableOpenXrPassthrough(surface) || DevicePresentation.EnableArCameraBackground(surface))
             {
                 _passthrough = gameObject.GetComponent<PassthroughBootstrap>()
                     ?? gameObject.AddComponent<PassthroughBootstrap>();
-                _passthrough.ConfigureForImmersive();
+                if (DevicePresentation.EnableArCameraBackground(surface))
+                    _passthrough.ConfigureForAugmented();
+                else
+                    _passthrough.ConfigureForImmersive();
             }
 
             _background.Attach(Camera.main, backgroundMaterial);
@@ -270,13 +274,24 @@ namespace XrMusicViz.App
                 if (keyboard.pKey.wasPressedThisFrame) CyclePalette();
                 if (keyboard.bKey.wasPressedThisFrame) ToggleBackground();
                 if (keyboard.rKey.wasPressedThisFrame) PlaceStage();
+                if (keyboard.gKey.wasPressedThisFrame)
+                {
+                    _chandelier.TogglePin();
+                    _hudStatusDirty = true;
+                }
                 if (keyboard.tKey.wasPressedThisFrame) TogglePassthrough();
             }
 
             Touchscreen touch = Touchscreen.current;
             if (touch != null && touch.primaryTouch.press.wasPressedThisFrame)
             {
-                ActivateVisual(_visualIndex + 1);
+                Vector2 pos = touch.primaryTouch.position.ReadValue();
+                float guiY = Screen.height - pos.y;
+                // Taps on the on-screen panel are handled by its buttons. Elsewhere, tap still cycles visuals.
+                if (!_screenHud.ContainsGuiPoint(pos.x, guiY))
+                {
+                    ActivateVisual(_visualIndex + 1);
+                }
             }
 
             // Quest controllers (OpenXR): right A = next source, right B = next visual,
@@ -500,39 +515,47 @@ namespace XrMusicViz.App
         {
             bool passthrough = _background.Mode == BackgroundController.BackgroundMode.Passthrough;
             _passthrough?.SetPassthroughEnabled(passthrough);
-            // VR room cue only when we are intentionally in a virtual void (not AR/passthrough).
-            bool showVrRoom = _xrMode == XrMode.Immersive && !passthrough;
-            _vrRoom.SetVisible(showVrRoom);
+            _vrRoom.SetVisible(DevicePresentation.ShowVrRoom(ToSurface(_xrMode), passthrough));
         }
 
-        static VisualBase[] BuildVisualCatalog()
+        static VisualBase[] BuildVisualCatalog() => VisualCatalog.CreateAll();
+
+        static DevicePresentation.Surface ToSurface(XrMode mode)
         {
-            return new VisualBase[]
+            switch (mode)
             {
-                new CrownBarsVisual(),
-                new MultiRingSpectrumVisual(),
-                new RippleTerrainVisual(),
-                new DualHubWaveBridgeVisual(),
-                new OrbitalParticleOrbVisual(),
-                new JaggedNeonRibbonVisual(),
-                new SpiralRibbonVisual(),
-                new TieredHaloVisual(),
-                new PulseStarburstVisual(),
-                new SpectrogramCanopyVisual(),
-                new PillarFieldVisual(),
-                new SynthwaveCanopyVisual(),
-                new CircularWaveHaloVisual(),
-                new SphereWaveCageVisual(),
-                new HardCutBurstVisual(),
-                // Richer FX upgrade (particles / bloom proxies / feedback trails / stem layers)
-                new BloomNovaVisual(),
-                new StemBandLayersVisual(),
-                new FeedbackTrailVortexVisual(),
-                new ParticleCascadeCanopyVisual(),
-                new AuroraRibbonBloomVisual(),
-                new RadialBarsVisual(),
-                new SpectrogramPanelVisual()
-            };
+                case XrMode.Augmented: return DevicePresentation.Surface.Augmented;
+                case XrMode.Immersive: return DevicePresentation.Surface.Immersive;
+                default: return DevicePresentation.Surface.Flat;
+            }
+        }
+
+        void ApplyScreenAction(ScreenControlHud.Action action)
+        {
+            switch (action)
+            {
+                case ScreenControlHud.Action.CycleSource:
+                    CycleSource();
+                    break;
+                case ScreenControlHud.Action.CycleVisual:
+                    ActivateVisual(_visualIndex + 1);
+                    break;
+                case ScreenControlHud.Action.CyclePalette:
+                    CyclePalette();
+                    break;
+                case ScreenControlHud.Action.CycleBackground:
+                    ToggleBackground();
+                    break;
+                case ScreenControlHud.Action.TogglePin:
+                    _chandelier.TogglePin();
+                    _hudStatusDirty = true;
+                    break;
+                case ScreenControlHud.Action.Recenter:
+                    _chandelier.SetPinned(false);
+                    PlaceStage();
+                    _hudStatusDirty = true;
+                    break;
+            }
         }
 
         int FindFirstClipSourceIndex()
@@ -547,18 +570,17 @@ namespace XrMusicViz.App
 
         void OnGUI()
         {
-            // Desktop/editor mirror only — headset uses WorldSpaceHud.
             if (!_ready) return;
-            _hudStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
-
-            string hands = _handsPointer.HandsSubsystemActive ? "Hands" : "Controllers";
-            string pin = _chandelier.Pinned ? "pinned" : "free";
-            GUI.Label(new Rect(12, 10, 1000, 20),
-                $"Mode: {_xrMode}    Source: {_source?.DisplayName ?? "none"}   [S] change", _hudStyle);
-            GUI.Label(new Rect(12, 32, 1000, 20),
-                $"Visual: {_visual?.Name}   [V or tap] change    Palette: {_palettes[_paletteIndex].Name}   [P] change", _hudStyle);
-            GUI.Label(new Rect(12, 54, 1200, 20),
-                $"Background: {_background.Mode}   [B]/[T]    Recentre [R]/menu    {hands} · stage {pin} · poke HUD in XR", _hudStyle);
+            bool primary = DevicePresentation.OnScreenHudIsPrimary(ToSurface(_xrMode));
+            ScreenControlHud.Action action = _screenHud.Draw(
+                _xrMode.ToString(),
+                _source?.DisplayName,
+                _visual?.Name,
+                _palettes[_paletteIndex].Name,
+                _background.Mode.ToString(),
+                _chandelier.Pinned,
+                primary);
+            ApplyScreenAction(action);
         }
 
         static Material FallbackMaterial(string shaderName)

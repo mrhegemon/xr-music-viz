@@ -2,6 +2,8 @@
 
 Nine references were reviewed on 2026-11-25: the seven GitHub repositories and the two Unity Asset Store listings. GitHub facts (licence, stars, last push) come from the GitHub API. Descriptions come from each repository README.
 
+On 2026-12-02 the five targets Domiii/UnityAudioVisualizer, CristianQiu/Unity-AudioSpectrum-Synthwave, SimpleSpectrum (85294), OfficialIncubo/BeatDrop, and Audio Visualizer (47866) were re-read from public READMEs and store listings. No package was imported and no reference source was copied. See the README review notes.
+
 The Asset Store pages were read from their listing data only: title, publisher, price field and a few reviews. Neither package was imported, so nothing below describes their internals.
 
 **Ground rules for this project**

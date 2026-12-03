@@ -1,18 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Merged into the generated Android manifest for Quest 3 and Android phones.
-  Declares microphone access. The runtime permission prompt is handled in MicrophoneInput.RequestPermission().
-  After the first Gradle export, confirm android.permission.RECORD_AUDIO is present in the merged manifest.
+  Merged into the generated Android manifest. Microphone and camera are optional hardware
+  so Quest, phone AR, and Android XR builds can share one manifest template.
+  XR Music Viz > Build * rewrites the launcher categories for the selected profile, then restores Quest.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <!-- required=false so Quest and non-AR Android builds still install. -->
     <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
     <uses-feature android:name="com.google.ar.core" android:required="false" />
-    <!-- Merge VR launcher category into Unity's GameActivity (Meta Quest Support injects a nameless activity otherwise). -->
     <application>
         <activity android:name="com.unity3d.player.UnityPlayerGameActivity"
             android:theme="@style/BaseUnityGameActivityTheme"
@@ -20,10 +19,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-                <!-- Required for Quest VR launcher. On Android XR Emulator this triggers
-                     "This app requires controllers" until simulated controllers are present;
-                     for panel Flat testing on XR_Glasses AVD, temporarily omit this category
-                     or install the ARCore-profile APK (AndroidArBuild). -->
                 <category android:name="com.oculus.intent.category.VR" />
             </intent-filter>
         </activity>

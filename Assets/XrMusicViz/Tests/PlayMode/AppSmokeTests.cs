@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using XrMusicViz.App;
+using XrMusicViz.Visuals;
 
 namespace XrMusicViz.Tests
 {
@@ -31,6 +32,10 @@ namespace XrMusicViz.Tests
 
             Assert.That(GameObject.Find("Stage"), Is.Not.Null, "stage was not built");
             Assert.That(GameObject.Find("Crown Bars"), Is.Not.Null, "first visual was not built");
+            Assert.That(GameObject.Find("WorldSpaceHud"), Is.Not.Null, "world HUD was not built");
+            GameObject room = GameObject.Find("VR Room Cue");
+            Assert.That(room, Is.Not.Null, "VR room cue was not built");
+            Assert.That(room.activeSelf, Is.True, "desktop Solid background should show the VR room");
 
             Call(app, "ActivateVisual", 1);
             for (int i = 0; i < 60; i++) yield return null;
@@ -46,8 +51,20 @@ namespace XrMusicViz.Tests
             for (int i = 0; i < 60; i++) yield return null;
             Assert.That(GameObject.Find("Bloom Nova"), Is.Not.Null, "bloom nova visual was not built");
 
+            VisualBase[] catalog = VisualCatalog.CreateAll();
+            for (int i = 0; i < catalog.Length; i++)
+            {
+                Call(app, "ActivateVisual", i);
+                yield return null;
+            }
+
+            int chroma = System.Array.FindIndex(catalog, v => v.Name == "Chroma Flower");
+            Call(app, "ActivateVisual", chroma);
+            yield return null;
+            Assert.That(GameObject.Find("Chroma Flower"), Is.Not.Null, "expansion visual was not built");
+
             Call(app, "ActivateVisual", 0);
-            for (int i = 0; i < 60; i++) yield return null;
+            for (int i = 0; i < 30; i++) yield return null;
             Assert.That(GameObject.Find("Crown Bars"), Is.Not.Null, "visual switch back failed");
 
             Object.Destroy(appObject);
