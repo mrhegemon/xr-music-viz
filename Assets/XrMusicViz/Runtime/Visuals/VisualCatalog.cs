@@ -2,7 +2,7 @@ using XrMusicViz.Core;
 
 namespace XrMusicViz.Visuals
 {
-    /// <summary>Ordered chandelier catalog. Names must match <see cref="VisualCatalogContract"/>.</summary>
+    /// <summary>Ordered catalog. Names and order match <see cref="VisualCatalogContract"/>.</summary>
     public static class VisualCatalog
     {
         public static VisualBase[] CreateAll()
@@ -29,6 +29,15 @@ namespace XrMusicViz.Visuals
                 new FeedbackTrailVortexVisual(),
                 new ParticleCascadeCanopyVisual(),
                 new AuroraRibbonBloomVisual(),
+                new RadialBarsVisual(),
+                new SpectrogramPanelVisual(),
+                new FilamentMeadowVisual(),
+                new CrimsonBranchVisual(),
+                new TendrilQuartetVisual(),
+                new LumenTrailVisual(),
+                new WireTerrainVisual(),
+                new NeuralVeilVisual(),
+                new TonandiGroveVisual(),
                 new CrystalDropChandelierVisual(),
                 new HelixLanternVisual(),
                 new PendulumCrownVisual(),
@@ -40,9 +49,7 @@ namespace XrMusicViz.Visuals
                 new GyroGimbalVisual(),
                 new ConstellationMobileVisual(),
                 new WaveCurtainVisual(),
-                new ChromaFlowerVisual(),
-                new RadialBarsVisual(),
-                new SpectrogramPanelVisual()
+                new ChromaFlowerVisual()
             };
         }
     }

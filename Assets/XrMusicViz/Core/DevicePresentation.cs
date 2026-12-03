@@ -98,8 +98,11 @@ namespace XrMusicViz.Core
 
             return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                 + "<!--\n"
-                + "  Merged into the generated Android manifest. Microphone and camera are optional hardware\n"
-                + "  so Quest, phone AR, and Android XR builds can share one manifest template.\n"
+                + "  Merged into the generated Android manifest for Quest, phone AR, and Android XR.\n"
+                + "  Microphone: RECORD_AUDIO. Loopback / system-audio: RECORD_AUDIO + MODIFY_AUDIO_SETTINGS\n"
+                + "  and LoopbackPermissionActivity (MediaProjection consent). No CAPTURE_AUDIO_OUTPUT.\n"
+                + "  FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.\n"
+                + "  Camera is optional so non-AR builds still install.\n"
                 + "  XR Music Viz > Build * rewrites the launcher categories for the selected profile, then restores Quest.\n"
                 + "-->\n"
                 + "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
@@ -120,6 +123,12 @@ namespace XrMusicViz.Core
                 + categories
                 + "            </intent-filter>\n"
                 + "        </activity>\n"
+                + "        <!-- Hosts the MediaProjection consent dialog for Loopback / system-audio capture. -->\n"
+                + "        <activity\n"
+                + "            android:name=\"com.xrmusicviz.loopback.LoopbackCapture$LoopbackPermissionActivity\"\n"
+                + "            android:exported=\"false\"\n"
+                + "            android:excludeFromRecents=\"true\"\n"
+                + "            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\" />\n"
                 + "    </application>\n"
                 + "</manifest>\n";
         }

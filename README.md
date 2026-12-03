@@ -1,16 +1,49 @@
 # XR Music Viz
 
-A 3D music visualization suite for XR that reacts to live audio. Targets Meta Quest 3, iPhone and Android phones, with a flat fallback everywhere.
+A 3D music visualization suite for XR that reacts to live audio. Overhead chandelier visuals in AR passthrough and VR, with a flat fallback everywhere.
 
-**Status:** overhead chandelier visualizer for Quest, phone AR, Android XR, visionOS (windowed), the macOS OpenXR simulator, and a resizable desktop window. Thirty-four visuals, six palettes, four backgrounds. Hands poke and pinch when a headset is tracking; the on-screen panel covers desktop and phones. The plan is in [docs/PLAN.md](docs/PLAN.md). A 2026-12-02 reference re-review is in [Review notes](#review-notes-2026-12-02).
+**Status:** overhead chandeliers plus the room-scale Tónandi organisms, for Quest, phone AR, Android XR, visionOS (windowed), the macOS OpenXR simulator, and a resizable desktop window. Forty-one visuals, six palettes, four backgrounds. Hands poke and pinch when a headset is tracking; the on-screen panel covers desktop and phones. The plan is in [docs/PLAN.md](docs/PLAN.md). A 2026-12-02 reference re-review is in [Review notes](#review-notes-2026-12-02).
+
+**Targets:** Meta Quest 3 · Android AR (ARCore) · Android XR · iOS AR (ARKit) · visionOS (windowed) · macOS Meta XR Simulator.
+
+![Platform coverage matrix](docs/media/platform-matrix.svg)
+
+---
+
+## Platform matrix
+
+| Platform | Menu / batch | XR | Mic + Loopback | Status |
+|---|---|---|---|---|
+| **Quest 3** | Build Quest APK | OpenXR + Meta | mic + best-effort AudioPlaybackCapture | APK built · ran on hardware |
+| **Android AR** | Build Android AR APK | ARCore | mic + MediaProjection loopback (API 29+) | APK built · ran on XR_Glasses AVD |
+| **Android XR** | Build Android XR APK | OpenXR + Android XR | same Android mic/loopback perms | APK installs · need physical HMD (emulator has no Unity OpenXR) |
+| **iOS AR** | Build iOS… / Simulator | ARKit | mic only (no 3P system audio) | Simulator launch OK · device AR next |
+| **visionOS** | Build visionOS… | Windowed player | mic only (no 3P system audio) | Simulator Flat OK · PolySpatial needs Unity Pro |
+| **macOS simulator** | Build macOS Simulator Player | Standalone OpenXR + Meta | mic + BlackHole/Multi-Output loopback | Meta XR Simulator OK |
+
+Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review package: `docs/all-devices-readme.md` · `media/asap-devices/` (Cursor Project store, not this git tree).
+
+### Screenshots
+
+| Quest 3 | visionOS Simulator | iOS Simulator |
+|---|---|---|
+| ![Quest 3 running](docs/media/quest-3-running.png) | ![visionOS Simulator](docs/media/visionos-simulator-running.png) | ![iOS Simulator home](docs/media/ios-simulator-home.png) |
+
+| Android AR (AVD) | Android XR Flat (AVD) | VR chandelier |
+|---|---|---|
+| ![Android AR](docs/media/android-ar-running.png) | ![Android XR Flat](docs/media/android-xr-flat-running.png) | ![VR room Crown Bars](docs/media/viz-vr-room.png) |
+
+| Crown Bars | Multi-ring spectrum | Radial Bars |
+|---|---|---|
+| ![Crown Bars](docs/media/viz-crown-bars.png) | ![Multi-ring](docs/media/viz-multi-ring.png) | ![Radial Bars](docs/media/viz-radial-bars.png) |
 
 ---
 
 ## What works today
 
-- **Audio sources:** live microphone (read directly from the capture buffer, no playback involved), a deterministic demo signal, and looped audio clips you assign in the Inspector.
+- **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, **Loopback / system audio** (YouTube/Spotify/browser where the OS allows), and looped Inspector / StreamingAssets clips.
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
-- **Visualizations:** 34 overhead chandeliers, including twelve new fixtures (drops, helices, pendulums, arcs, lotus, comets, rain, kaleidoscope, gyro, constellation, wave curtain, chroma flower). Legacy Radial Bars and Spectrogram Panel stay at the end of the list.
+- **Visualizations:** 41 modes. Indices 0–21 are the shipped chandeliers (Radial Bars at 20, Spectrogram Panel at 21). Tónandi organisms stay at 22–28. The twelve expansion chandeliers follow in their original order at 29–40.
 - **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough. Solid / Gradient / Synthwave show a simple VR room cue on desktop and in VR. Passthrough hides it.
 - **Input:** hands-first in XR (poke HUD, pinch grab, two-hand scale), Quest controllers A/B/X/Y, keyboard, and the on-screen buttons. A tap outside the panel still cycles visuals.
 - **UI:** world-space HUD and an on-screen panel. Both show source, visual, palette, background, pin, and recenter.
@@ -26,9 +59,28 @@ Overhead chandeliers hang above the head (AR passthrough or VR void). Cycle with
 | Waves / terrain | Ripple Terrain, Dual-Hub Wave Bridge, Circular Wave Halo, Sphere Wave Cage, Synthwave Canopy, Spectrogram Canopy / Panel, **Wave Curtain** |
 | Particles / bloom / trails | Orbital Particle Orb, Jagged Neon Ribbons, Pulse Starburst, Hard-Cut Burst, Bloom Nova, Particle Cascade Canopy, Aurora Ribbon Bloom, **Comet Halo**, **Rain Veil** |
 | Stem / feedback layers | Spiral Ribbons, Tiered Halos, Stem Band Layers, Feedback Trail Vortex |
-| New hanging fixtures | **Crystal Drops**, **Helix Lanterns**, **Pendulum Crown**, **Arc Lattice**, **Lotus Canopy**, **Kaleidoscope Fan**, **Gyro Gimbal**, **Constellation Mobile**, **Chroma Flower** |
+| Tónandi organisms (22–28) | **Filament Meadow**, **Crimson Branch**, **Tendril Quartet**, **Lumen Trail**, **Wire Terrain**, **Neural Veil**, **Tónandi Grove** |
+| Expansion chandeliers (29–40) | **Crystal Drops**, **Helix Lanterns**, **Pendulum Crown**, **Arc Lattice**, **Lotus Canopy**, **Comet Halo**, **Rain Veil**, **Kaleidoscope Fan**, **Gyro Gimbal**, **Constellation Mobile**, **Wave Curtain**, **Chroma Flower** |
 
 FX helpers live in `VisualUtil` (rich particles with trails, motion trails, additive bloom shells, feedback afterimage buffers). Clears stay black/transparent for passthrough — viz draws only emissive geometry.
+
+### Tónandi creatures
+
+Six organisms at indices 22–28. Indices 0–21 are unchanged (Filament Meadow is 22, Neural Veil is 27, Tónandi Grove is 28). The twelve expansion chandeliers follow at 29–40. Same overhead anchor (~1.75 m up, ~0.85 m forward) in AR passthrough, the VR room, and the desktop player. Names show on the world HUD and the on-screen panel. Cycle with **[V]** / tap / right B. They read the existing analyzer only (log bands, beats, waveform, RMS, centroid).
+
+| # | Name | Audio | Hands |
+|---|---|---|---|
+| 22 | Filament Meadow | Bass sways the blades, mids flutter the tips, treble lifts motes | A nearby pointer parts the blades |
+| 23 | Crimson Branch | Mids lengthen limbs, beats pulse the ground ring, treble spins seeds | The nearest limb bends toward the pointer |
+| 24 | Tendril Quartet | Four creatures: bass, low-mid, high-mid, treble | The nearest creature reaches toward the pointer |
+| 25 | Lumen Trail | RMS thickens the stroke, centroid colours it, beats throw sparks | Hand draws by presence; controller grip or mouse button lays the stroke |
+| 26 | Wire Terrain | Spectrum columns lift the triangulated sheet | A push raises a mound; a pinch pulls those wires higher |
+| 27 | Neural Veil | Treble extends the inner filaments; bass swells the membrane | A nearby hand draws the membrane toward the pointer |
+| 28 | Tónandi Grove | All six at once, room scale | Same pointer, each organism in its own place |
+
+The grove is the scene-sized mode: a meadow about 6.5 m across, a wire sheet about 6.6 m across, a branch and ring a couple of metres tall, and the other organisms spread through that volume. Strands are ribbon meshes, so the whole grove stays under about 70 renderers. That fits the plan ceilings for Quest 3 (150 draws / 200k triangles, 72 Hz floor) and phones (100 draws / 150k triangles), and it fits XREAL Aura (Snapdragon Reality Elite, 1920×1200 per eye, 70° view, up to 120 Hz). Aura is optical see-through with a narrower view, so the content is emissive ribbons you turn and walk through, not a solid wall. The 70° cone does not hold the whole field at once.
+
+The three touch creatures are **Lumen Trail**, **Wire Terrain**, and **Neural Veil**. On desktop the mouse is mapped into the chandelier volume (a level gaze never hits the overhead plane). Hold the left button to pinch or draw. In XR the same path uses the hands pointer, with controllers when hands are not tracked. The chandelier does not spin the camera.
 
 Review stills (concept previews; swap for Editor captures when available):
 
@@ -56,7 +108,7 @@ Layout previews of the twelve new fixtures (drawn from the same geometry; not a 
 
 | Action | Hands | On-screen | Keyboard | Touch | Quest controllers |
 |---|---|---|---|---|---|
-| Next audio source | Poke **Source** | **Next** on Source | `S` | | Right primary (A) |
+| Next audio source (Mic / Demo / **Loopback** / clips) | Poke **Source** | **Next** on Source | `S` | | Right primary (A) |
 | Next visualization | Poke **Visual** | **Next** on Visual | `V` | Tap outside the panel | Right secondary (B) |
 | Next palette | Poke **Palette** | **Next** on Palette | `P` | | Left primary (X) |
 | Next background | Poke **Background** | **Next** on Background | `B` | | Left secondary (Y) |
@@ -73,56 +125,102 @@ Overhead chandeliers sit above and slightly forward after startup. Recentre or g
 
 ## Requirements
 
-- **Device targets:** Meta Quest 3; Android AR (ARCore) and Android XR; iPhone on iOS 15 or later; windowed visionOS; macOS OpenXR simulator; desktop windowed player (Windows, macOS, Linux). Phone AR turns on the AR Foundation camera background. The desktop build menu is **XR Music Viz > Build Desktop Windowed Player** (Flat, no OpenXR). The macOS simulator build is separate and still starts OpenXR.
+- **Device targets:** Meta Quest 3; iPhone 12+ on iOS 15+; Pixel 7+ / Galaxy S22+ for phone AR; Android XR headset for true Android XR; Apple Vision Pro Simulator for visionOS windowed; macOS host for Meta XR Simulator; desktop windowed player (Windows, macOS, Linux). Phone AR turns on the AR Foundation camera background. **XR Music Viz > Build Desktop Windowed Player** stays Flat (no OpenXR). The macOS simulator build is separate and still starts OpenXR.
+- **Unity 6000.3.14f1** (Unity 6.3) — match this minor so `Packages/manifest.json` resolves as tested.
+- **Unity Hub modules:** Android Build Support (Quest + Android), iOS, visionOS. macOS Standalone for the simulator player.
+- Quest: Meta developer account + developer mode on the headset.
 
-- **Unity 6000.3.14f1** (Unity 6.3). Use the same minor version so the packages in `Packages/manifest.json` resolve as tested.
-- **Android Build Support** for Quest and Android builds. **iOS Build Support** for iPhone builds (install both from Unity Hub).
-- For Quest: a Meta developer account with developer mode enabled on the headset.
+## How to run
 
-## Getting started
-
-1. Open the project folder in Unity Hub with Unity 6000.3.14f1. Packages import on first open.
-2. Open `Assets/Scenes/Main.unity` and press Play. The demo signal plays until microphone access is granted.
+1. Open the project in Unity Hub with **6000.3.14f1**. Packages import on first open.
+2. Open `Assets/Scenes/Main.unity` and press **Play**. Demo signal runs until microphone access is granted.
 3. Use the keys in the table above.
-4. To recreate the scene, materials and player settings from scratch, run **XR Music Viz > Apply Project Setup** from the menu. It is safe to run again.
-5. For Quest: run **XR Music Viz > Apply Project Setup**, then **XR Music Viz > Build Quest APK** (or `QuestBuild.BuildFromBatch`). Install with `metavr app install Builds/Quest/XRMusicViz.apk`. Other targets: **Build Android AR APK**, **Build Android XR APK**, **Build iOS…**, **Build visionOS…**, **Build Desktop Windowed Player**, **Build macOS Simulator Player**. Details in [docs/NOTES.md](docs/NOTES.md).
+4. Recreate player settings / scene / materials: **XR Music Viz > Apply Project Setup** (safe to re-run). Apple mic/camera strings + macOS entitlements: **XR Music Viz > Apply Apple Platform Capabilities**.
+5. Build targets (each switches the right XR profile). Desktop windowed is **Build Desktop Windowed Player** (`Builds/Desktop/`).
+
+| Target | Menu | Output |
+|---|---|---|
+| Quest 3 | Build Quest APK | `Builds/Quest/XRMusicViz.apk` |
+| Android AR | Build Android AR APK | `Builds/AndroidAR/XRMusicViz.apk` |
+| Android XR | Build Android XR APK | `Builds/AndroidXR/XRMusicViz.apk` |
+| iOS | Build iOS Xcode Project / Simulator | `Builds/iOS` or `Builds/iOSSimulator` |
+| visionOS | Build visionOS Xcode Project | `Builds/visionOS` |
+| macOS / Meta XR Sim | Build macOS Simulator Player | `Builds/Simulator/XRMusicViz.app` |
+| Desktop windowed | Build Desktop Windowed Player | `Builds/Desktop/` |
+
+Install Quest with `metavr app install Builds/Quest/XRMusicViz.apk`. Batch `-executeMethod` names live in [docs/NOTES.md](docs/NOTES.md).
 
 ## Tests
 
-EditMode covers the FFT, the analyzer, the beat detector, the audio readers, catalog order, HUD copy, device rules, and a build/tick of each new chandelier. The PlayMode smoke test runs the app on the demo signal and walks every visual. Run them headless from the repository root:
+EditMode covers FFT, analyzer, beat detector, audio readers, HUD copy, device rules, the six Tónandi creatures (each must move from a fake spectrum and a fake hand point), and a build/tick of each expansion chandelier. PlayMode smoke runs the real app on the demo signal and walks every visual. Catalog order is also checked without the engine:
+
+```bash
+dotnet run --project tools/EngineFreeChecks
+```
 
 ```bash
 /Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile tests.log
 /Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults play.xml -logFile play.log
 ```
 
-Results are written to the XML files. Do not add `-quit` to test runs: it exits before the test runner starts. The latest recorded results are in [docs/NOTES.md §1](docs/NOTES.md).
+Do not add `-quit` to test runs: it exits before the test runner starts. Latest recorded results: [docs/NOTES.md §1](docs/NOTES.md).
 
 ## Repository layout
 
 ```
 Assets/
   XrMusicViz/
-    Core/              engine-free DSP: FFT, analyzer, beat detector, features
+    Core/              engine-free DSP
     Runtime/
-      Audio/           IAudioInput: microphone, demo signal, audio clip
-      Visuals/         VisualBase and the visualizations
+      Audio/           IAudioInput: microphone, demo, loopback, clips
+      Visuals/         chandelier + FX helpers + legacy visualizations
       Look/            palettes and backgrounds
-      App/             MusicVizApp (entry point) and XR mode detection
-    Editor/            one-time project setup (player settings, scene, materials)
-    Tests/EditMode/    DSP and audio-reader tests
-  Plugins/Android/     RECORD_AUDIO permission for Quest and Android
-  Scenes/              Main.unity
+      App/             MusicVizApp, XR mode detection, Hands (HUD / poke / grab)
+    Editor/            ProjectSetup, per-platform builds, Apple capabilities, HandsUxCapture
+    Tests/
+  Plugins/
+    Android/           RECORD_AUDIO + MODIFY_AUDIO_SETTINGS (+ Quest VR activity merge)
+    iOS/               PrivacyInfo.xcprivacy
+    OSX/               mic Info.plist strings + audio-input entitlements
+  Scenes/Main.unity
 docs/
-  PLAN.md              the detailed plan: platforms, visuals, colour, XR UX, milestones
-  REFERENCES.md        review of the reference projects and their licences
-  NOTES.md             expansion backlog, device verification checklist, limitations
-Packages/manifest.json the packages this project uses
+  PLAN.md  REFERENCES.md  NOTES.md  LICENSING.md
+  media/                 platform screenshots (asap-devices mirror)
+  asap-viz/              viz FX review stills
 ```
+
+## Loopback / system audio
+
+Drive visuals from music playing in **YouTube, Spotify, or a browser** (or any other app) when the platform allows system capture. Press **`[S]`** / poke **Source** until **Source: Loopback**. Details, platform limits, and setup: [docs/LOOPBACK.md](docs/LOOPBACK.md).
+
+| Platform | Path |
+|---|---|
+| Android 10+ | MediaProjection consent + `AudioPlaybackCapture` (apps may opt out) |
+| Quest | Same Android path, best-effort (opt-outs / headset limits common) |
+| macOS | BlackHole / Multi-Output virtual device (ScreenCaptureKit guidance in the doc) |
+| iOS / visionOS | Not available for third-party apps — use Mic, Demo, or clips |
+
+![Loopback capturing HUD](docs/loopback-audio/hud-loopback-capturing.svg)
+
+![Source cycle including Loopback](docs/loopback-audio/source-cycle.svg)
+
+![Platform matrix](docs/loopback-audio/platform-matrix.svg)
+
+![Permission and device-missing states](docs/loopback-audio/hud-loopback-permission.svg)
+
+## Related docs (Project store)
+
+In the Music Viz XR Cursor Project store (not committed here):
+
+- All-device package — `docs/all-devices-readme.md` · `media/asap-devices/`
+- Loopback / system audio — `docs/loopback-audio.md` · `media/asap-audio/`
+- Viz FX upgrade — `docs/viz-fx-upgrade.md` · `media/asap-viz/`
+- Hands UX — `docs/hands-ux.md` · `media/asap-ux/` (merged via #7)
+- Also: `docs/visualizer-parity.md`, `docs/chandelier-visualizers.md`, `docs/multi-platform-status.md`
 
 ## Privacy
 
-Microphone audio is analysed on the device. It is not recorded, stored or uploaded. The app asks for microphone access on Android and Quest and states the same purpose in the iOS usage string.
+Microphone and loopback audio are analysed **on the device**. They are not recorded, stored, or uploaded. Android / Quest declare `RECORD_AUDIO` (+ MediaProjection consent for loopback); iOS / visionOS / macOS ship microphone usage strings; iOS includes a Privacy Manifest with tracking off.
 
 ## Review notes (2026-12-02)
 
@@ -136,12 +234,12 @@ Re-read against current `main`, original code only. Nothing from these projects 
 | [BeatDrop](https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer) | BSD-3-Clause engine | Beat reaction, circular/spherical waves, hard cuts. README re-read this pass. | MilkDrop engine, presets, Spout, webcam |
 | [Audio Visualizer 47866](https://assetstore.unity.com/packages/tools/audio/audio-visualizer-47866) | Asset Store EULA | Bass/mid/high beats, several waveform shapes, beat-driven motion. The new pendulums, gyro, comets, and wave curtain are that idea in chandelier form. | The package. No offline lookahead beat grid. |
 
-Indices 0–19 are unchanged. Crystal Drops through Chroma Flower are 20–31. Radial Bars and Spectrogram Panel stay last.
+Indices 0–21 match what shipped on main (Radial Bars at 20, Spectrogram Panel at 21). Tónandi stays at 22–28. The twelve expansion chandeliers keep their original order and sit at 29–40, after the grove. Putting them at 20–31 would have moved Tónandi off 22–28.
 
 ## Credits and references
 
-The approach was informed by public projects, listed with their licences in [docs/REFERENCES.md](docs/REFERENCES.md). No code is copied from them.
+Informed by public projects listed in [docs/REFERENCES.md](docs/REFERENCES.md). No code is copied from them.
 
 ## Licence
 
-The repository is private and should not be redistributed. Demo music, when added, is licensed under PolyForm Noncommercial 1.0.0. The code licence has not been chosen yet. See [docs/LICENSING.md](docs/LICENSING.md).
+The repository is private and should not be redistributed. Demo music is licensed under PolyForm Noncommercial 1.0.0. The code licence has not been chosen yet. See [docs/LICENSING.md](docs/LICENSING.md).

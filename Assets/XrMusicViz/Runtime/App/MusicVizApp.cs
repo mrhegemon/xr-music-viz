@@ -62,7 +62,11 @@ namespace XrMusicViz.App
         bool _micPending;
         bool _ready;
         XrMode _xrMode;
+        GUIStyle _hudStyle;
         readonly ScreenControlHud _screenHud = new ScreenControlHud();
+
+        // --- Loopback audio (system capture) region: owned by the loopback stream; keep diffs minimal. ---
+        LoopbackInput _loopback;
 
         #region Hands UX
         readonly HandsPointer _handsPointer = new HandsPointer();
@@ -112,6 +116,9 @@ namespace XrMusicViz.App
             _vrRoom.Attach(transform, _context.BarMaterial);
             _sources.Add(new MicrophoneInput());
             _sources.Add(new SyntheticInput(MicrophoneInput.PreferredSampleRate));
+            // Loopback is first-class in the [S] cycle when the platform can attempt it (iOS stays hidden).
+            _loopback = new LoopbackInput();
+            if (_loopback.IsAvailable) _sources.Add(_loopback);
             foreach (AudioClip clip in demoClips)
             {
                 if (clip != null) _sources.Add(new ClipInput(clip));
@@ -237,6 +244,10 @@ namespace XrMusicViz.App
             Camera head = Camera.main;
             if (head != null) _vrRoom.FollowHead(head.transform);
 
+            // Loopback: poll native permission / capture even while awaiting consent.
+            if (_source is LoopbackInput activeLoopback) activeLoopback.Tick();
+            else _loopback?.Tick();
+
             #region Hands UX
             if (_chandelier.Pinned || _chandelier.IsManipulating)
             {
@@ -244,6 +255,7 @@ namespace XrMusicViz.App
             }
 
             TickHandsUx(head, dt);
+            PushCreatureHands();
             #endregion
 
             if (_source != null && _source.SampleRate != _analyzer.SampleRate)
@@ -354,11 +366,66 @@ namespace XrMusicViz.App
             }
         }
 
+        void PushCreatureHands()
+        {
+            if (_visual == null) return;
+            VisualHandPoint right = FromTip(_handsPointer.Right);
+            VisualHandPoint left = FromTip(_handsPointer.Left);
+            if (!right.Active && !left.Active)
+            {
+                right = FromMouse();
+            }
+
+            _visual.SetHandPoints(right, left);
+        }
+
+        VisualHandPoint FromTip(HandsPointer.TipState tip)
+        {
+            if (!tip.Tracked || _stage == null) return default;
+            return new VisualHandPoint
+            {
+                Active = true,
+                LocalPosition = _stage.InverseTransformPoint(tip.Position),
+                Pinching = tip.Pinching,
+                Strength = tip.PinchStrength,
+                Direct = tip.IsHand
+            };
+        }
+
+        VisualHandPoint FromMouse()
+        {
+            // Screen point mapped into the chandelier volume. A gaze-level ray is parallel to the
+            // overhead plane, so a viewport map keeps the desktop pointer on the organisms.
+            Mouse mouse = Mouse.current;
+            Camera cam = Camera.main;
+            if (mouse == null || cam == null || _stage == null) return default;
+            Vector3 viewport = cam.ScreenToViewportPoint(mouse.position.ReadValue());
+            bool pinch = mouse.leftButton.isPressed;
+            return new VisualHandPoint
+            {
+                Active = true,
+                LocalPosition = new Vector3(
+                    (viewport.x - 0.5f) * 2f,
+                    (viewport.y - 0.55f) * 1.4f - 0.2f,
+                    (0.5f - viewport.y) * 0.35f),
+                Pinching = pinch,
+                Strength = pinch ? 1f : 0.35f,
+                Direct = false
+            };
+        }
+
         void RefreshWorldHudStatus()
         {
+            string source = _source?.DisplayName ?? "none";
+            // Loopback status rides the existing Source line — no Hands UX ownership.
+            if (_source is LoopbackInput && _loopback != null)
+            {
+                source = $"{source} ({LoopbackStatusPresenter.StateLabel(_loopback.State)})";
+            }
+
             _worldHud.SetStatus(
                 _xrMode.ToString(),
-                _source?.DisplayName ?? "none",
+                source,
                 _visual?.Name ?? "none",
                 _palettes != null && _palettes.Length > 0 ? _palettes[_paletteIndex].Name : "none",
                 _background.Mode.ToString(),
@@ -407,6 +474,21 @@ namespace XrMusicViz.App
 
         /// <summary>Used by automation / recording scripts.</summary>
         public void SelectVisualByIndex(int index) => ActivateVisual(index);
+
+        /// <summary>World-space HUD / hands UX can bind this without owning the capture path.</summary>
+        public string LoopbackHudLine =>
+            _loopback != null ? LoopbackStatusPresenter.FormatHudLine(_loopback) : "Loopback: (none)";
+
+        /// <summary>True when Loopback is the active [S] source.</summary>
+        public bool IsLoopbackSelected => _source is LoopbackInput;
+
+        /// <summary>Selects Loopback when available (triggers permission / device setup on Start).</summary>
+        public bool SelectLoopback()
+        {
+            if (_loopback == null || !_loopback.IsAvailable) return false;
+            SelectSource(_loopback);
+            return true;
+        }
 
         /// <summary>Used by automation / recording scripts. Matches clip name substring (case-insensitive).</summary>
         public bool SelectClipByName(string nameSubstring)
@@ -518,7 +600,53 @@ namespace XrMusicViz.App
             _vrRoom.SetVisible(DevicePresentation.ShowVrRoom(ToSurface(_xrMode), passthrough));
         }
 
-        static VisualBase[] BuildVisualCatalog() => VisualCatalog.CreateAll();
+        static VisualBase[] BuildVisualCatalog()
+        {
+            return new VisualBase[]
+            {
+                new CrownBarsVisual(),
+                new MultiRingSpectrumVisual(),
+                new RippleTerrainVisual(),
+                new DualHubWaveBridgeVisual(),
+                new OrbitalParticleOrbVisual(),
+                new JaggedNeonRibbonVisual(),
+                new SpiralRibbonVisual(),
+                new TieredHaloVisual(),
+                new PulseStarburstVisual(),
+                new SpectrogramCanopyVisual(),
+                new PillarFieldVisual(),
+                new SynthwaveCanopyVisual(),
+                new CircularWaveHaloVisual(),
+                new SphereWaveCageVisual(),
+                new HardCutBurstVisual(),
+                new BloomNovaVisual(),
+                new StemBandLayersVisual(),
+                new FeedbackTrailVortexVisual(),
+                new ParticleCascadeCanopyVisual(),
+                new AuroraRibbonBloomVisual(),
+                new RadialBarsVisual(),
+                new SpectrogramPanelVisual(),
+                new FilamentMeadowVisual(),
+                new CrimsonBranchVisual(),
+                new TendrilQuartetVisual(),
+                new LumenTrailVisual(),
+                new WireTerrainVisual(),
+                new NeuralVeilVisual(),
+                new TonandiGroveVisual(),
+                new CrystalDropChandelierVisual(),
+                new HelixLanternVisual(),
+                new PendulumCrownVisual(),
+                new ArcLatticeVisual(),
+                new LotusCanopyVisual(),
+                new CometHaloVisual(),
+                new RainVeilVisual(),
+                new KaleidoscopeFanVisual(),
+                new GyroGimbalVisual(),
+                new ConstellationMobileVisual(),
+                new WaveCurtainVisual(),
+                new ChromaFlowerVisual()
+            };
+        }
 
         static DevicePresentation.Surface ToSurface(XrMode mode)
         {
@@ -581,6 +709,14 @@ namespace XrMusicViz.App
                 _chandelier.Pinned,
                 primary);
             ApplyScreenAction(action);
+
+            // Loopback status sits under the on-screen panel. The world HUD gets the same line via Source.
+            if (_loopback != null && (_source is LoopbackInput || _loopback.State != LoopbackCaptureState.Idle))
+            {
+                _hudStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
+                float y = 12f + ScreenHudLayout.PanelHeight + 8f;
+                GUI.Label(new Rect(12, y, 1400, 40), LoopbackHudLine, _hudStyle);
+            }
         }
 
         static Material FallbackMaterial(string shaderName)

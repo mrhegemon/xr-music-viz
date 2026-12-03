@@ -18,11 +18,11 @@ namespace XrMusicViz.Tests
         public void VisualCatalog_MatchesContractNames()
         {
             VisualBase[] visuals = VisualCatalog.CreateAll();
-            Assert.That(visuals.Length, Is.EqualTo(VisualCatalogContract.OrderedNames.Length));
+            Assert.That(visuals.Length, Is.EqualTo(VisualCatalogContract.Count));
             for (int i = 0; i < visuals.Length; i++)
             {
                 Assert.That(visuals[i], Is.Not.Null);
-                Assert.That(visuals[i].Name, Is.EqualTo(VisualCatalogContract.OrderedNames[i]));
+                Assert.That(visuals[i].Name, Is.EqualTo(VisualCatalogContract.DisplayName(i)));
             }
         }
 
@@ -49,7 +49,7 @@ namespace XrMusicViz.Tests
             Palette palette = Palette.Presets()[0];
 
             VisualBase[] visuals = VisualCatalog.CreateAll();
-            for (int i = 20; i <= 31; i++)
+            for (int i = VisualCatalogContract.CrystalDrops; i <= VisualCatalogContract.ChromaFlower; i++)
             {
                 var root = new GameObject(visuals[i].Name);
                 visuals[i].Build(root.transform, context);

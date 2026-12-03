@@ -44,7 +44,7 @@ namespace XrMusicViz.EditorTools
         const string XrGeneralSettingsPath = "Assets/XR/XRGeneralSettingsPerBuildTarget.asset";
         const string AppleTeamId = "68U45V853Y";
         const string MicrophoneReason =
-            "XR Music Viz analyses microphone audio on the device to draw visuals. Audio is not recorded or uploaded.";
+            "XR Music Viz analyses live audio on the device (microphone, and system audio when you allow capture) to draw visuals. Audio is not recorded or uploaded.";
         const string CameraReason =
             "XR Music Viz uses the camera for AR placement of the music visualizer in your space.";
 
@@ -214,7 +214,10 @@ namespace XrMusicViz.EditorTools
             PlayerSettings.iOS.appleDeveloperTeamID = AppleTeamId;
 
             PlayerSettings.VisionOS.targetOSVersionString = "1.0";
-            // visionOS reuses iOS-style usage strings via PlayerSettings fields above where applicable.
+            // visionOS / macOS Standalone reuse the same ProjectSettings usage-description fields in Unity 6.
+            SetProjectSettingsString("microphoneUsageDescription", MicrophoneReason);
+            SetProjectSettingsString("cameraUsageDescription", CameraReason);
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, BundleId);
         }
 
         public static void ConfigureAndroidProfile(AndroidXrProfile profile)
@@ -596,6 +599,17 @@ namespace XrMusicViz.EditorTools
             {
                 AssetDatabase.CreateFolder(parent, name);
             }
+        }
+
+        static void SetProjectSettingsString(string propertyName, string value)
+        {
+            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (assets == null || assets.Length == 0) return;
+            var so = new SerializedObject(assets[0]);
+            SerializedProperty prop = so.FindProperty(propertyName);
+            if (prop == null) return;
+            prop.stringValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

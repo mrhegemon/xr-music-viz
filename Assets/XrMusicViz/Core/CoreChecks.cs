@@ -95,6 +95,8 @@ namespace XrMusicViz.Core
             Expect(xr.Contains("android.software.xr.api.openxr"), "android xr feature");
             Expect(quest.Contains("RECORD_AUDIO") && quest.Contains("CAMERA"), "shared permissions");
             Expect(quest.Contains("MODIFY_AUDIO_SETTINGS"), "audio settings");
+            Expect(quest.Contains("LoopbackPermissionActivity"), "loopback consent activity");
+            Expect(phone.Contains("LoopbackPermissionActivity"), "phone keeps loopback activity");
         }
 
         static void Expect(bool ok, string message)
