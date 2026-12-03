@@ -1,0 +1,26 @@
+# Tónandi gallery
+
+Sim renders of the organisms shipped in this repo. Each frame is the geometry `FilamentMeadowSim`, `CrimsonBranchSim`, and the other sims write, which the Unity visuals copy onto ribbon meshes. They are **not** Quest, iPhone, or XREAL captures. Unity 6000.3.14f1 was not installed in the environment that produced these files.
+
+| Doc | What it covers |
+|---|---|
+| [catalog.md](catalog.md) | Every visual, index 0–28, plus the older device stills |
+| [creatures.md](creatures.md) | The six organisms: bands, size, stills, GIF, MP4 |
+| [hands.md](hands.md) | How the pointer draws, pushes, pinches, and pulls |
+| [devices.md](devices.md) | Quest 3, modern iPhone, XREAL Aura, and the grove |
+
+## Grove
+
+Index 28. All six organisms in one volume. The clip starts on audio only. After about one second a pointer sweeps the meadow and then pinches.
+
+![Grove, early](media/tonandi-grove-early.png)
+
+![Grove, on a beat](media/tonandi-grove-beat.png)
+
+![Grove, pointer in frame](media/tonandi-grove-hand.png)
+
+![Grove clip](media/tonandi-grove.gif)
+
+<video src="media/tonandi-grove.mp4" controls width="800"></video>
+
+[MP4](media/tonandi-grove.mp4)
