@@ -2,12 +2,12 @@
 <!--
   Merged into the generated Android manifest for Quest 3, Android AR, and Android XR.
   Microphone: RECORD_AUDIO (runtime prompt in MicrophoneInput.RequestPermission).
-  Future loopback / system-audio capture (AudioPlaybackCapture + MediaProjection on
-  Android 10+ phones): RECORD_AUDIO + MODIFY_AUDIO_SETTINGS are declared here.
+  Loopback / system-audio (AudioPlaybackCapture + MediaProjection on Android 10+):
+  RECORD_AUDIO + MODIFY_AUDIO_SETTINGS; consent via LoopbackPermissionActivity.
   Do NOT declare privileged CAPTURE_AUDIO_OUTPUT. FOREGROUND_SERVICE_MEDIA_PROJECTION
-  is intentionally omitted until the loopback stream ships a real MediaProjection service
-  (Play policy rejects unused FGS types).
-  After the first Gradle export, confirm RECORD_AUDIO is present in the merged manifest.
+  stays omitted until a real MediaProjection foreground service is added
+  (Play policy rejects unused FGS types; capture currently starts from the consent Activity).
+  After the first Gradle export, confirm RECORD_AUDIO and LoopbackPermissionActivity are present.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -33,5 +33,11 @@
                 <category android:name="com.oculus.intent.category.VR" />
             </intent-filter>
         </activity>
+        <!-- Hosts the MediaProjection consent dialog for Loopback / system-audio capture. -->
+        <activity
+            android:name="com.xrmusicviz.loopback.LoopbackCapture$LoopbackPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

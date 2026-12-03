@@ -2,7 +2,7 @@ namespace XrMusicViz.Audio
 {
     /// <summary>
     /// A source of mono audio the analyzer can read. Implementations: live microphone,
-    /// the built-in demo signal, and looped audio clips.
+    /// the built-in demo signal, looped audio clips, and system / loopback capture.
     /// </summary>
     public interface IAudioInput
     {

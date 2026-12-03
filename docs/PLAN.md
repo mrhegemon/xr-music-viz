@@ -106,8 +106,8 @@ Build a 3D music visualization suite for XR that reacts to live audio. It must:
 | **Demo signal** (synthetic) | All | v0.1, shipped | Deterministic kick, hats, pad and sweep. Used when the microphone is unavailable, in the editor and in tests. |
 | **Audio clip** (looped playback) | All | v0.1, shipped via Inspector | Analyses the samples at the playhead. Set Load Type to Decompress On Load. Compressed streaming clips cannot be read. |
 | **Local files chosen by the user** | iPhone (Files app), Android (document picker). Quest: a browser of sideloaded files. | M1 (phones), M2 (Quest) | Needs a small native picker per platform. Decode with Unity runtime loading where supported. Owner decision (2026-11-26): this is the route for music on iPhone. |
-| **System audio capture** (what other apps play) | Android 10+ (AudioPlaybackCapture with MediaProjection) | Spike in M3 | The user must consent and must be on Android 10 or later. Apps can opt out of capture. Not planned for Quest. |
-| **System audio capture on iOS** | None for third-party apps | Out of scope | iOS does not let apps read other apps' audio. |
+| **System audio capture** (what other apps play) | Android 10+ (AudioPlaybackCapture with MediaProjection); Quest best-effort; macOS BlackHole | Shipped as **Loopback** `[S]` source | See [LOOPBACK.md](LOOPBACK.md). User consent required. Apps can opt out of capture. |
+| **System audio capture on iOS** | None for third-party apps | Out of scope (documented stub) | iOS does not let apps read other apps' audio. Loopback omitted from `[S]` list. |
 | **Apple Music library** | iPhone | Out of scope (owner decision, 2026-11-26) | DRM-protected tracks cannot be read by third-party apps. Only user-chosen non-DRM files would work (see Local files). |
 | **Network streams** (HTTP and Icecast) | All | M3 or later | Needs buffering, reconnect and licence review for the stream. |
 | **Line-in and USB audio interfaces** | Phones and Quest with adapters | Spike in M2 | Depends on how each OS routes the device. Measure which inputs Unity lists per platform. |
