@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-label="XR Music Viz platform coverage matrix">
+  <rect width="960" height="420" fill="#0f1419"/>
+  <text x="32" y="42" fill="#e8eef5" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">XR Music Viz — platform coverage</text>
+  <text x="32" y="68" fill="#8fa3b8" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13">Build menus · mic/camera permissions · future loopback capability plumbing</text>
+  <g font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13">
+    <rect x="32" y="96" width="140" height="36" rx="4" fill="#1c2733"/><text x="48" y="119" fill="#9eb6cc">Platform</text>
+    <rect x="172" y="96" width="120" height="36" rx="4" fill="#1c2733"/><text x="188" y="119" fill="#9eb6cc">Build menu</text>
+    <rect x="292" y="96" width="110" height="36" rx="4" fill="#1c2733"/><text x="308" y="119" fill="#9eb6cc">XR loader</text>
+    <rect x="402" y="96" width="150" height="36" rx="4" fill="#1c2733"/><text x="418" y="119" fill="#9eb6cc">Mic / loopback</text>
+    <rect x="552" y="96" width="180" height="36" rx="4" fill="#1c2733"/><text x="568" y="119" fill="#9eb6cc">Verified</text>
+    <rect x="732" y="96" width="196" height="36" rx="4" fill="#1c2733"/><text x="748" y="119" fill="#9eb6cc">Notes</text>
+
+    <rect x="32" y="140" width="896" height="36" rx="4" fill="#15202b"/><text x="48" y="163" fill="#e8eef5">Quest 3</text><text x="188" y="163" fill="#c5d4e3">Build Quest APK</text><text x="308" y="163" fill="#c5d4e3">OpenXR Meta</text><text x="418" y="163" fill="#7dcea0">RECORD_AUDIO</text><text x="568" y="163" fill="#7dcea0">APK + hardware</text><text x="748" y="163" fill="#8fa3b8">Immersive + passthrough</text>
+    <rect x="32" y="184" width="896" height="36" rx="4" fill="#121a22"/><text x="48" y="207" fill="#e8eef5">Android AR</text><text x="188" y="207" fill="#c5d4e3">Build Android AR</text><text x="308" y="207" fill="#c5d4e3">ARCore</text><text x="418" y="207" fill="#7dcea0">mic + camera</text><text x="568" y="207" fill="#7dcea0">APK on AVD</text><text x="748" y="207" fill="#8fa3b8">Phone AR next</text>
+    <rect x="32" y="228" width="896" height="36" rx="4" fill="#15202b"/><text x="48" y="251" fill="#e8eef5">Android XR</text><text x="188" y="251" fill="#c5d4e3">Build Android XR</text><text x="308" y="251" fill="#c5d4e3">OpenXR AXR</text><text x="418" y="251" fill="#7dcea0">RECORD_AUDIO</text><text x="568" y="251" fill="#e0b35a">Install OK</text><text x="748" y="251" fill="#8fa3b8">Need physical HMD</text>
+    <rect x="32" y="272" width="896" height="36" rx="4" fill="#121a22"/><text x="48" y="295" fill="#e8eef5">iOS AR</text><text x="188" y="295" fill="#c5d4e3">Build iOS…</text><text x="308" y="295" fill="#c5d4e3">ARKit</text><text x="418" y="295" fill="#7dcea0">NSMicrophone</text><text x="568" y="295" fill="#7dcea0">Simulator</text><text x="748" y="295" fill="#8fa3b8">Device AR next</text>
+    <rect x="32" y="316" width="896" height="36" rx="4" fill="#15202b"/><text x="48" y="339" fill="#e8eef5">visionOS</text><text x="188" y="339" fill="#c5d4e3">Build visionOS…</text><text x="308" y="339" fill="#c5d4e3">Windowed</text><text x="418" y="339" fill="#7dcea0">mic strings</text><text x="568" y="339" fill="#7dcea0">Simulator</text><text x="748" y="339" fill="#8fa3b8">PolySpatial needs Pro</text>
+    <rect x="32" y="360" width="896" height="36" rx="4" fill="#121a22"/><text x="48" y="383" fill="#e8eef5">macOS sim</text><text x="188" y="383" fill="#c5d4e3">Build macOS…</text><text x="308" y="383" fill="#c5d4e3">OpenXR Meta</text><text x="418" y="383" fill="#7dcea0">audio-input ent.</text><text x="568" y="383" fill="#7dcea0">XR Simulator</text><text x="748" y="383" fill="#8fa3b8">openxr_loader copy</text>
+  </g>
+</svg>
