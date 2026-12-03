@@ -57,8 +57,27 @@ Overhead chandeliers hang above the head (AR passthrough or VR void). Cycle with
 | Waves / terrain | Ripple Terrain, Dual-Hub Wave Bridge, Circular Wave Halo, Sphere Wave Cage, Synthwave Canopy, Spectrogram Canopy / Panel |
 | Particles / bloom / trails | Orbital Particle Orb, Jagged Neon Ribbons, Pulse Starburst, Hard-Cut Burst, **Bloom Nova**, **Particle Cascade Canopy**, **Aurora Ribbon Bloom** |
 | Stem / feedback layers | Spiral Ribbons, Tiered Halos, **Stem Band Layers**, **Feedback Trail Vortex** |
+| Tónandi organisms | **Filament Meadow**, **Crimson Branch**, **Tendril Quartet**, **Lumen Trail**, **Wire Terrain**, **Neural Veil**, **Tónandi Grove** |
 
 FX helpers live in `VisualUtil` (rich particles with trails, motion trails, additive bloom shells, feedback afterimage buffers). Clears stay black/transparent for passthrough — viz draws only emissive geometry.
+
+### Tónandi creatures
+
+Six organisms appended after the current catalog. Indices 0–21 are unchanged (Filament Meadow is 22, Neural Veil is 27). Same overhead anchor (~1.75 m up, ~0.85 m forward) in AR passthrough, the VR room, and the desktop player. Names show on the world HUD and the on-screen panel. Cycle with **[V]** / tap / right B. They read the existing analyzer only (log bands, beats, waveform, RMS, centroid).
+
+| # | Name | Audio | Hands |
+|---|---|---|---|
+| 22 | Filament Meadow | Bass sways the blades, mids flutter the tips, treble lifts motes | A nearby pointer parts the blades |
+| 23 | Crimson Branch | Mids lengthen limbs, beats pulse the ground ring, treble spins seeds | The nearest limb bends toward the pointer |
+| 24 | Tendril Quartet | Four creatures: bass, low-mid, high-mid, treble | The nearest creature reaches toward the pointer |
+| 25 | Lumen Trail | RMS thickens the stroke, centroid colours it, beats throw sparks | Hand draws by presence; controller grip or mouse button lays the stroke |
+| 26 | Wire Terrain | Spectrum columns lift the triangulated sheet | A push raises a mound; a pinch pulls those wires higher |
+| 27 | Neural Veil | Treble extends the inner filaments; bass swells the membrane | A nearby hand draws the membrane toward the pointer |
+| 28 | Tónandi Grove | All six at once, room scale | Same pointer, each organism in its own place |
+
+The grove is the scene-sized mode: a meadow about 6.5 m across, a wire sheet about 6.6 m across, a branch and ring a couple of metres tall, and the other organisms spread through that volume. Strands are ribbon meshes, so the whole grove stays under about 70 renderers. That fits the plan ceilings for Quest 3 (150 draws / 200k triangles, 72 Hz floor) and phones (100 draws / 150k triangles), and it fits XREAL Aura (Snapdragon Reality Elite, 1920×1200 per eye, 70° view, up to 120 Hz). Aura is optical see-through with a narrower view, so the content is emissive ribbons you turn and walk through, not a solid wall. The 70° cone does not hold the whole field at once.
+
+The three touch creatures are **Lumen Trail**, **Wire Terrain**, and **Neural Veil**. On desktop the mouse is mapped into the chandelier volume (a level gaze never hits the overhead plane). Hold the left button to pinch or draw. In XR the same path uses the hands pointer, with controllers when hands are not tracked. The chandelier does not spin the camera.
 
 Review stills (concept previews; swap for Editor captures when available):
 
@@ -117,7 +136,11 @@ Install Quest with `metavr app install Builds/Quest/XRMusicViz.apk`. Batch `-exe
 
 ## Tests
 
-EditMode covers FFT, analyzer, beat detector, audio readers. PlayMode smoke runs the real app on the demo signal.
+EditMode covers FFT, analyzer, beat detector, audio readers, and the six Tónandi creatures (each must move from a fake spectrum and a fake hand point). PlayMode smoke runs the real app on the demo signal. Catalog order is also checked without the engine:
+
+```bash
+dotnet run --project tools/EngineFreeChecks
+```
 
 ```bash
 /Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile tests.log

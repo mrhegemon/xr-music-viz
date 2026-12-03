@@ -250,6 +250,7 @@ namespace XrMusicViz.App
             }
 
             TickHandsUx(head, dt);
+            PushCreatureHands();
             #endregion
 
             if (_source != null && _source.SampleRate != _analyzer.SampleRate)
@@ -347,6 +348,54 @@ namespace XrMusicViz.App
                 _hudStatusDirty = false;
                 _hudRefreshTimer = 0.5f;
             }
+        }
+
+        void PushCreatureHands()
+        {
+            if (_visual == null) return;
+            VisualHandPoint right = FromTip(_handsPointer.Right);
+            VisualHandPoint left = FromTip(_handsPointer.Left);
+            if (!right.Active && !left.Active)
+            {
+                right = FromMouse();
+            }
+
+            _visual.SetHandPoints(right, left);
+        }
+
+        VisualHandPoint FromTip(HandsPointer.TipState tip)
+        {
+            if (!tip.Tracked || _stage == null) return default;
+            return new VisualHandPoint
+            {
+                Active = true,
+                LocalPosition = _stage.InverseTransformPoint(tip.Position),
+                Pinching = tip.Pinching,
+                Strength = tip.PinchStrength,
+                Direct = tip.IsHand
+            };
+        }
+
+        VisualHandPoint FromMouse()
+        {
+            // Screen point mapped into the chandelier volume. A gaze-level ray is parallel to the
+            // overhead plane, so a viewport map keeps the desktop pointer on the organisms.
+            Mouse mouse = Mouse.current;
+            Camera cam = Camera.main;
+            if (mouse == null || cam == null || _stage == null) return default;
+            Vector3 viewport = cam.ScreenToViewportPoint(mouse.position.ReadValue());
+            bool pinch = mouse.leftButton.isPressed;
+            return new VisualHandPoint
+            {
+                Active = true,
+                LocalPosition = new Vector3(
+                    (viewport.x - 0.5f) * 2f,
+                    (viewport.y - 0.55f) * 1.4f - 0.2f,
+                    (0.5f - viewport.y) * 0.35f),
+                Pinching = pinch,
+                Strength = pinch ? 1f : 0.35f,
+                Direct = false
+            };
         }
 
         void RefreshWorldHudStatus()
@@ -563,7 +612,14 @@ namespace XrMusicViz.App
                 new ParticleCascadeCanopyVisual(),
                 new AuroraRibbonBloomVisual(),
                 new RadialBarsVisual(),
-                new SpectrogramPanelVisual()
+                new SpectrogramPanelVisual(),
+                new FilamentMeadowVisual(),
+                new CrimsonBranchVisual(),
+                new TendrilQuartetVisual(),
+                new LumenTrailVisual(),
+                new WireTerrainVisual(),
+                new NeuralVeilVisual(),
+                new TonandiGroveVisual()
             };
         }
 

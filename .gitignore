@@ -11,6 +11,9 @@
 
 # Unity generated files
 *.csproj
+!tools/**/*.csproj
+/tools/EngineFreeChecks/bin/
+/tools/EngineFreeChecks/obj/
 *.unityproj
 *.sln
 *.suo
