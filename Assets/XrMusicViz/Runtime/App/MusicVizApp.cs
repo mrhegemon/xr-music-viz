@@ -62,6 +62,9 @@ namespace XrMusicViz.App
         XrMode _xrMode;
         GUIStyle _hudStyle;
 
+        // --- Loopback audio (system capture) region: owned by the loopback stream; keep diffs minimal. ---
+        LoopbackInput _loopback;
+
         void Start()
         {
             StartCoroutine(Boot());
@@ -97,6 +100,9 @@ namespace XrMusicViz.App
             _vrRoom.Attach(transform, _context.BarMaterial);
             _sources.Add(new MicrophoneInput());
             _sources.Add(new SyntheticInput(MicrophoneInput.PreferredSampleRate));
+            // Loopback is first-class in the [S] cycle when the platform can attempt it (iOS stays hidden).
+            _loopback = new LoopbackInput();
+            if (_loopback.IsAvailable) _sources.Add(_loopback);
             foreach (AudioClip clip in demoClips)
             {
                 if (clip != null) _sources.Add(new ClipInput(clip));
@@ -215,6 +221,10 @@ namespace XrMusicViz.App
             Camera head = Camera.main;
             if (head != null) _vrRoom.FollowHead(head.transform);
 
+            // Loopback: poll native permission / capture even while awaiting consent.
+            if (_source is LoopbackInput activeLoopback) activeLoopback.Tick();
+            else _loopback?.Tick();
+
             if (_source != null && _source.SampleRate != _analyzer.SampleRate)
             {
                 _analyzer.SetSampleRate(_source.SampleRate);
@@ -298,6 +308,21 @@ namespace XrMusicViz.App
 
         /// <summary>Used by automation / recording scripts.</summary>
         public void SelectVisualByIndex(int index) => ActivateVisual(index);
+
+        /// <summary>World-space HUD / hands UX can bind this without owning the capture path.</summary>
+        public string LoopbackHudLine =>
+            _loopback != null ? LoopbackStatusPresenter.FormatHudLine(_loopback) : "Loopback: (none)";
+
+        /// <summary>True when Loopback is the active [S] source.</summary>
+        public bool IsLoopbackSelected => _source is LoopbackInput;
+
+        /// <summary>Selects Loopback when available (triggers permission / device setup on Start).</summary>
+        public bool SelectLoopback()
+        {
+            if (_loopback == null || !_loopback.IsAvailable) return false;
+            SelectSource(_loopback);
+            return true;
+        }
 
         /// <summary>Used by automation / recording scripts. Matches clip name substring (case-insensitive).</summary>
         public bool SelectClipByName(string nameSubstring)
@@ -453,6 +478,11 @@ namespace XrMusicViz.App
                 $"Visual: {_visual?.Name}   [V or tap] change    Palette: {_palettes[_paletteIndex].Name}   [P] change", _hudStyle);
             GUI.Label(new Rect(12, 54, 1200, 20),
                 $"Background: {_background.Mode}   [B] cycle / [T] passthrough    Recentre [R]    Chandeliers ↑", _hudStyle);
+            // Loopback status / permissions / errors — flat HUD hook; world-space HUD can use LoopbackHudLine.
+            if (_loopback != null && (_source is LoopbackInput || _loopback.State != LoopbackCaptureState.Idle))
+            {
+                GUI.Label(new Rect(12, 76, 1400, 40), LoopbackHudLine, _hudStyle);
+            }
         }
 
         static Material FallbackMaterial(string shaderName)

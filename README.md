@@ -8,7 +8,7 @@ A 3D music visualization suite for XR that reacts to live audio. Targets Meta Qu
 
 ## What works today
 
-- **Audio sources:** live microphone (read directly from the capture buffer, no playback involved), a deterministic demo signal, and looped audio clips you assign in the Inspector.
+- **Audio sources:** live microphone (read directly from the capture buffer, no playback involved), a deterministic demo signal, **Loopback / system audio** (YouTube/Spotify/browser where the OS allows), and looped audio clips you assign in the Inspector.
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
 - **Visualizations:** Overhead chandelier set (crown/multi-ring/terrain/waveforms/particles/parity visuals) plus legacy Radial Bars and Spectrogram Panel. See Project store `docs/visualizer-parity.md`.
 - **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough.
@@ -19,7 +19,7 @@ A 3D music visualization suite for XR that reacts to live audio. Targets Meta Qu
 
 | Action | Keyboard | Touch | Quest controllers |
 |---|---|---|---|
-| Next audio source | `S` | | Right primary (A) |
+| Next audio source (Mic / Demo / **Loopback** / clips) | `S` | | Right primary (A) |
 | Next visualization | `V` | Tap | Right secondary (B) |
 | Next palette | `P` | | Left primary (X) |
 | Toggle background | `B` | | Left secondary (Y) |
@@ -61,7 +61,7 @@ Assets/
   XrMusicViz/
     Core/              engine-free DSP: FFT, analyzer, beat detector, features
     Runtime/
-      Audio/           IAudioInput: microphone, demo signal, audio clip
+      Audio/           IAudioInput: microphone, demo signal, loopback, audio clip
       Visuals/         VisualBase and the visualizations
       Look/            palettes and backgrounds
       App/             MusicVizApp (entry point) and XR mode detection
@@ -76,9 +76,28 @@ docs/
 Packages/manifest.json the packages this project uses
 ```
 
+## Loopback / system audio
+
+Drive visuals from music playing in **YouTube, Spotify, or a browser** (or any other app) when the platform allows system capture. Press **`[S]`** until **Source: Loopback**. Details, platform limits, and setup: [docs/LOOPBACK.md](docs/LOOPBACK.md).
+
+| Platform | Path |
+|---|---|
+| Android 10+ | MediaProjection consent + `AudioPlaybackCapture` (apps may opt out) |
+| Quest | Same Android path, best-effort (opt-outs / headset limits common) |
+| macOS | BlackHole / Multi-Output virtual device (ScreenCaptureKit guidance in the doc) |
+| iOS / visionOS | Not available for third-party apps — use Mic, Demo, or clips |
+
+![Loopback capturing HUD](docs/loopback-audio/hud-loopback-capturing.svg)
+
+![Source cycle including Loopback](docs/loopback-audio/source-cycle.svg)
+
+![Platform matrix](docs/loopback-audio/platform-matrix.svg)
+
+![Permission and device-missing states](docs/loopback-audio/hud-loopback-permission.svg)
+
 ## Privacy
 
-Microphone audio is analysed on the device. It is not recorded, stored or uploaded. The app asks for microphone access on Android and Quest and states the same purpose in the iOS usage string.
+Microphone and loopback audio are analysed on the device. They are not recorded, stored or uploaded. The app asks for microphone access on Android and Quest and states the same purpose in the iOS usage string. Android / Quest loopback uses the system MediaProjection disclosure.
 
 ## Credits and references
 

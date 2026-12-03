@@ -2,12 +2,15 @@
 <!--
   Merged into the generated Android manifest for Quest 3 and Android phones.
   Declares microphone access. The runtime permission prompt is handled in MicrophoneInput.RequestPermission().
-  After the first Gradle export, confirm android.permission.RECORD_AUDIO is present in the merged manifest.
+  Loopback (system audio) uses MediaProjection + AudioPlaybackCapture (API 29+); consent is a system dialog.
+  After the first Gradle export, confirm RECORD_AUDIO and the LoopbackPermissionActivity are present.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- required=false so Quest and non-AR Android builds still install. -->
     <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
@@ -27,5 +30,11 @@
                 <category android:name="com.oculus.intent.category.VR" />
             </intent-filter>
         </activity>
+        <!-- Hosts the MediaProjection consent dialog for Loopback / system-audio capture. -->
+        <activity
+            android:name="com.xrmusicviz.loopback.LoopbackCapture$LoopbackPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>
