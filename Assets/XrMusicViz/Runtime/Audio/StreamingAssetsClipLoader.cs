@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Networking;
+using XrMusicViz.Core;
 
 namespace XrMusicViz.Audio
 {
@@ -15,24 +16,14 @@ namespace XrMusicViz.Audio
     {
         public const string RelativeFolder = "Audio";
 
-        static readonly string[] PreferredOrder =
-        {
-            "dopamine-by-kv.mp3",
-            "elevation-by-damtaro.mp3",
-            "fading-horizon-by-mehul-choudhary.mp3",
-            "lose-you-by-hotham.mp3",
-            "sunfade-by-roa-music.mp3",
-            "te-quiero-by-peyruis.mp3",
-            "teddy-bear-by-sakura-girl.mp3"
-        };
-
         public static IEnumerator LoadDemoClips(Action<AudioClip[]> onComplete)
         {
             string folder = Path.Combine(Application.streamingAssetsPath, RelativeFolder);
             var paths = new List<string>();
 
-            foreach (string fileName in PreferredOrder)
+            foreach (DemoTracks.Entry entry in DemoTracks.All)
             {
+                string fileName = entry.FileName;
                 string candidate = Path.Combine(folder, fileName);
                 if (FileExists(candidate)) paths.Add(candidate);
             }

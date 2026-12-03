@@ -1,6 +1,8 @@
+using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 using XrMusicViz.Audio;
+using XrMusicViz.Core;
 
 namespace XrMusicViz.Tests
 {
@@ -47,6 +49,15 @@ namespace XrMusicViz.Tests
             Assert.That(window[0], Is.EqualTo((0.950f + 1f) / 2f).Within(1e-5f));
             Assert.That(window[50], Is.EqualTo((0.000f + 1f) / 2f).Within(1e-5f));
             Assert.That(window[99], Is.EqualTo((0.049f + 1f) / 2f).Within(1e-5f));
+        }
+
+        [Test]
+        public void SampleTracks_AreReferencedByTheSceneInOrder()
+        {
+            string root = Path.GetDirectoryName(Application.dataPath);
+            string scene = File.ReadAllText(Path.Combine(root, "Assets", "Scenes", "Main.unity"));
+            Assert.DoesNotThrow(() => DemoTracks.ValidateBundle(root, scene));
+            Assert.That(DemoTracks.All.Length, Is.EqualTo(7));
         }
 
         [Test]

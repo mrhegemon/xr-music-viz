@@ -12,7 +12,10 @@ namespace XrMusicViz.EngineFreeChecks
             string appPath = Path.Combine(root, "Assets", "XrMusicViz", "Runtime", "App", "MusicVizApp.cs");
             string source = File.ReadAllText(appPath);
             VisualCatalogChecks.Run(source);
+            string scene = File.ReadAllText(Path.Combine(root, "Assets", "Scenes", "Main.unity"));
+            DemoTracks.ValidateBundle(root, scene);
             Console.WriteLine("visual catalog checks passed: " + VisualCatalogContract.Count + " visuals");
+            Console.WriteLine("sample tracks bundled: " + DemoTracks.All.Length);
             return 0;
         }
 
