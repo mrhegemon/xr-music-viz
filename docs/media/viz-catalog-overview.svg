@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071018"/>
+      <stop offset="55%" stop-color="#12081f"/>
+      <stop offset="100%" stop-color="#1a0f12"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff2d95"/>
+      <stop offset="50%" stop-color="#7a3cff"/>
+      <stop offset="100%" stop-color="#34d7ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="64" y="72" fill="#f4f7fb" font-family="Georgia, serif" font-size="36">XR Music Viz — parity catalog</text>
+  <text x="64" y="108" fill="#9fb0c3" font-family="Helvetica, Arial, sans-serif" font-size="16">Overhead chandelier visuals + analyzer features (Unity 6 original code)</text>
+
+  <rect x="64" y="140" width="560" height="250" rx="10" fill="#0d1822" stroke="#2a3b4d"/>
+  <text x="88" y="178" fill="#34d7ff" font-family="Helvetica, Arial, sans-serif" font-size="18">Analyzer parity</text>
+  <text x="88" y="214" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">• Waveform buffer + RMS</text>
+  <text x="88" y="242" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">• Bass / Mid / Treble beats + BandBeats</text>
+  <text x="88" y="270" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">• Spectral centroid</text>
+  <text x="88" y="298" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">• Band peak influence</text>
+  <text x="88" y="326" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">• Attack / release + peak hold (existing)</text>
+  <text x="88" y="354" fill="#9fb0c3" font-family="Helvetica, Arial, sans-serif" font-size="13">Refs: SimpleSpectrum · Synthwave · Audio Visualizer · BeatDrop</text>
+
+  <rect x="656" y="140" width="560" height="250" rx="10" fill="#0d1822" stroke="#2a3b4d"/>
+  <text x="680" y="178" fill="#ff2d95" font-family="Helvetica, Arial, sans-serif" font-size="18">New chandelier visuals</text>
+  <text x="680" y="214" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">10 Pillar Field — Domiii circular field</text>
+  <text x="680" y="242" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">11 Synthwave Canopy — terrain mesh</text>
+  <text x="680" y="270" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">12 Circular Wave Halo — oscilloscope</text>
+  <text x="680" y="298" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">13 Sphere Wave Cage — spherical waves</text>
+  <text x="680" y="326" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">14 Hard-Cut Burst — BeatDrop-style snaps</text>
+  <text x="680" y="354" fill="#9fb0c3" font-family="Helvetica, Arial, sans-serif" font-size="13">Plus Synthwave background mode [B]</text>
+
+  <rect x="64" y="420" width="1152" height="220" rx="10" fill="#0d1822" stroke="#2a3b4d"/>
+  <text x="88" y="458" fill="#f4f7fb" font-family="Helvetica, Arial, sans-serif" font-size="18">Placement unchanged</text>
+  <text x="88" y="494" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">AR passthrough + VR solid room cue · stage ~1.75 m above head · 0.85 m forward · [R] recentre</text>
+  <text x="88" y="530" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">No GPL / Asset Store binaries · MIT references studied, not copied · Unity 6000.3.x</text>
+  <rect x="88" y="560" width="1100" height="42" rx="6" fill="url(#accent)" opacity="0.85"/>
+  <text x="110" y="588" fill="#0b0d10" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700">Branch xx/visualizer-parity-b1d0 · matrix docs/visualizer-parity.md</text>
+</svg>

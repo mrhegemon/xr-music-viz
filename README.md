@@ -1,14 +1,45 @@
 # XR Music Viz
 
-A 3D music visualization suite for XR that reacts to live audio. Targets Meta Quest 3, iPhone and Android phones, with a flat fallback everywhere.
+A 3D music visualization suite for XR that reacts to live audio. Overhead chandelier visuals in AR passthrough and VR, with a flat fallback everywhere.
 
-**Status: Phase 0 scaffold (M0) with a first Quest 3 deploy.** Runs in the editor with the microphone or a demo signal. Two visualizations, six palettes and two backgrounds are in place. OpenXR + Meta Quest Support are configured for Android; a development APK has been built and launched on a Quest 3. AR placement and Quest passthrough are planned, not built. The full plan is in [docs/PLAN.md](docs/PLAN.md).
+**Targets:** Meta Quest 3 · Android AR (ARCore) · Android XR · iOS AR (ARKit) · visionOS (windowed) · macOS Meta XR Simulator.
+
+![Platform coverage matrix](docs/media/platform-matrix.svg)
+
+---
+
+## Platform matrix
+
+| Platform | Menu / batch | XR | Mic + future loopback plumbing | Status |
+|---|---|---|---|---|
+| **Quest 3** | Build Quest APK | OpenXR + Meta | `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS` | APK built · ran on hardware |
+| **Android AR** | Build Android AR APK | ARCore | mic + camera | APK built · ran on XR_Glasses AVD |
+| **Android XR** | Build Android XR APK | OpenXR + Android XR | same Android mic perms | APK installs · need physical HMD (emulator has no Unity OpenXR) |
+| **iOS AR** | Build iOS… / Simulator | ARKit | `NSMicrophoneUsageDescription` + Privacy Manifest | Simulator launch OK · device AR next |
+| **visionOS** | Build visionOS… | Windowed player | same Apple usage strings | Simulator Flat OK · PolySpatial needs Unity Pro |
+| **macOS simulator** | Build macOS Simulator Player | Standalone OpenXR + Meta | mic usage string + `audio-input` entitlements | Meta XR Simulator OK |
+
+Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review package: `docs/all-devices-readme.md` · `media/asap-devices/` (Cursor Project store, not this git tree).
+
+### Screenshots
+
+| Quest 3 | visionOS Simulator | iOS Simulator |
+|---|---|---|
+| ![Quest 3 running](docs/media/quest-3-running.png) | ![visionOS Simulator](docs/media/visionos-simulator-running.png) | ![iOS Simulator home](docs/media/ios-simulator-home.png) |
+
+| Android AR (AVD) | Android XR Flat (AVD) | VR chandelier |
+|---|---|---|
+| ![Android AR](docs/media/android-ar-running.png) | ![Android XR Flat](docs/media/android-xr-flat-running.png) | ![VR room Crown Bars](docs/media/viz-vr-room.png) |
+
+| Crown Bars | Multi-ring spectrum | Radial Bars |
+|---|---|---|
+| ![Crown Bars](docs/media/viz-crown-bars.png) | ![Multi-ring](docs/media/viz-multi-ring.png) | ![Radial Bars](docs/media/viz-radial-bars.png) |
 
 ---
 
 ## What works today
 
-- **Audio sources:** live microphone (read directly from the capture buffer, no playback involved), a deterministic demo signal, and looped audio clips you assign in the Inspector.
+- **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, looped Inspector / StreamingAssets clips. System / loopback capture is plumbed for permissions and documented by the audio stream (see sibling docs below).
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
 - **Visualizations:** Overhead chandelier set with rich FX (particles, bloom proxies, trails, stem/band layers) plus legacy Radial Bars and Spectrogram Panel. See [Visualizations](#visualizations) below and Project store `docs/viz-fx-upgrade.md`.
 - **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough.
@@ -60,61 +91,83 @@ Overhead chandeliers sit above and slightly forward after startup. Recentre or g
 
 ## Requirements
 
-- **Device targets:** Meta Quest 3; iPhone 12 or later on iOS 15 or later; Pixel 7 or later and Galaxy S22 or later for AR (AR is planned).
+- **Device targets:** Meta Quest 3; iPhone 12+ on iOS 15+; Pixel 7+ / Galaxy S22+ for phone AR; Android XR headset for true Android XR; Apple Vision Pro Simulator for visionOS windowed; macOS host for Meta XR Simulator.
+- **Unity 6000.3.14f1** (Unity 6.3) — match this minor so `Packages/manifest.json` resolves as tested.
+- **Unity Hub modules:** Android Build Support (Quest + Android), iOS, visionOS. macOS Standalone for the simulator player.
+- Quest: Meta developer account + developer mode on the headset.
 
-- **Unity 6000.3.14f1** (Unity 6.3). Use the same minor version so the packages in `Packages/manifest.json` resolve as tested.
-- **Android Build Support** for Quest and Android builds. **iOS Build Support** for iPhone builds (install both from Unity Hub).
-- For Quest: a Meta developer account with developer mode enabled on the headset.
+## How to run
 
-## Getting started
-
-1. Open the project folder in Unity Hub with Unity 6000.3.14f1. Packages import on first open.
-2. Open `Assets/Scenes/Main.unity` and press Play. The demo signal plays until microphone access is granted.
+1. Open the project in Unity Hub with **6000.3.14f1**. Packages import on first open.
+2. Open `Assets/Scenes/Main.unity` and press **Play**. Demo signal runs until microphone access is granted.
 3. Use the keys in the table above.
-4. To recreate the scene, materials and player settings from scratch, run **XR Music Viz > Apply Project Setup** from the menu. It is safe to run again.
-5. For Quest: run **XR Music Viz > Apply Project Setup**, then **XR Music Viz > Build Quest APK** (or `QuestBuild.BuildFromBatch`). Install with `metavr app install Builds/Quest/XRMusicViz.apk`. Other targets: **Build Android AR APK**, **Build Android XR APK**, **Build iOS…**, **Build visionOS…**. Details in [docs/NOTES.md](docs/NOTES.md).
+4. Recreate player settings / scene / materials: **XR Music Viz > Apply Project Setup** (safe to re-run). Apple mic/camera strings + macOS entitlements: **XR Music Viz > Apply Apple Platform Capabilities**.
+5. Build targets (each switches the right XR profile):
+
+| Target | Menu | Output |
+|---|---|---|
+| Quest 3 | Build Quest APK | `Builds/Quest/XRMusicViz.apk` |
+| Android AR | Build Android AR APK | `Builds/AndroidAR/XRMusicViz.apk` |
+| Android XR | Build Android XR APK | `Builds/AndroidXR/XRMusicViz.apk` |
+| iOS | Build iOS Xcode Project / Simulator | `Builds/iOS` or `Builds/iOSSimulator` |
+| visionOS | Build visionOS Xcode Project | `Builds/visionOS` |
+| macOS / Meta XR Sim | Build macOS Simulator Player | `Builds/Simulator/XRMusicViz.app` |
+
+Install Quest with `metavr app install Builds/Quest/XRMusicViz.apk`. Batch `-executeMethod` names live in [docs/NOTES.md](docs/NOTES.md).
 
 ## Tests
 
-The EditMode tests cover the FFT, the analyzer, the beat detector and the audio readers. The PlayMode smoke test runs the real app on the demo signal. Run them headless from the repository root:
+EditMode covers FFT, analyzer, beat detector, audio readers. PlayMode smoke runs the real app on the demo signal.
 
 ```bash
 /Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile tests.log
 /Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults play.xml -logFile play.log
 ```
 
-Results are written to the XML files. Do not add `-quit` to test runs: it exits before the test runner starts. The latest recorded results are in [docs/NOTES.md §1](docs/NOTES.md).
+Do not add `-quit` to test runs: it exits before the test runner starts. Latest recorded results: [docs/NOTES.md §1](docs/NOTES.md).
 
 ## Repository layout
 
 ```
 Assets/
   XrMusicViz/
-    Core/              engine-free DSP: FFT, analyzer, beat detector, features
+    Core/              engine-free DSP
     Runtime/
-      Audio/           IAudioInput: microphone, demo signal, audio clip
-      Visuals/         VisualBase and the visualizations
+      Audio/           IAudioInput: microphone, demo, clips (+ loopback when merged)
+      Visuals/         chandelier + FX helpers + legacy visualizations
       Look/            palettes and backgrounds
-      App/             MusicVizApp (entry point) and XR mode detection
-    Editor/            one-time project setup (player settings, scene, materials)
-    Tests/EditMode/    DSP and audio-reader tests
-  Plugins/Android/     RECORD_AUDIO permission for Quest and Android
-  Scenes/              Main.unity
+      App/             MusicVizApp, XR mode detection, Hands (HUD / poke / grab)
+    Editor/            ProjectSetup, per-platform builds, Apple capabilities, HandsUxCapture
+    Tests/
+  Plugins/
+    Android/           RECORD_AUDIO + MODIFY_AUDIO_SETTINGS (+ Quest VR activity merge)
+    iOS/               PrivacyInfo.xcprivacy
+    OSX/               mic Info.plist strings + audio-input entitlements
+  Scenes/Main.unity
 docs/
-  PLAN.md              the detailed plan: platforms, visuals, colour, XR UX, milestones
-  REFERENCES.md        review of the reference projects and their licences
-  NOTES.md             expansion backlog, device verification checklist, limitations
-Packages/manifest.json the packages this project uses
+  PLAN.md  REFERENCES.md  NOTES.md  LICENSING.md
+  media/                 platform screenshots (asap-devices mirror)
+  asap-viz/              viz FX review stills
 ```
+
+## Related docs (Project store)
+
+In the Music Viz XR Cursor Project store (not committed here):
+
+- All-device package — `docs/all-devices-readme.md` · `media/asap-devices/`
+- Loopback / system audio — `docs/loopback-audio.md` · `media/asap-audio/`
+- Viz FX upgrade — `docs/viz-fx-upgrade.md` · `media/asap-viz/`
+- Hands UX — `docs/hands-ux.md` · `media/asap-ux/` (merged via #7)
+- Also: `docs/visualizer-parity.md`, `docs/chandelier-visualizers.md`, `docs/multi-platform-status.md`
 
 ## Privacy
 
-Microphone audio is analysed on the device. It is not recorded, stored or uploaded. The app asks for microphone access on Android and Quest and states the same purpose in the iOS usage string.
+Microphone (and system audio when the user allows capture) is analysed **on the device**. It is not recorded, stored, or uploaded. Android / Quest declare `RECORD_AUDIO`; iOS / visionOS / macOS ship microphone usage strings; iOS includes a Privacy Manifest with tracking off.
 
 ## Credits and references
 
-The approach was informed by public projects, listed with their licences in [docs/REFERENCES.md](docs/REFERENCES.md). No code is copied from them.
+Informed by public projects listed in [docs/REFERENCES.md](docs/REFERENCES.md). No code is copied from them.
 
 ## Licence
 
-The repository is private and should not be redistributed. Demo music, when added, is licensed under PolyForm Noncommercial 1.0.0. The code licence has not been chosen yet. See [docs/LICENSING.md](docs/LICENSING.md).
+The repository is private and should not be redistributed. Demo music is licensed under PolyForm Noncommercial 1.0.0. The code licence has not been chosen yet. See [docs/LICENSING.md](docs/LICENSING.md).
