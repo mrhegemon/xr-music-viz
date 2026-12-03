@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d151c"/>
+      <stop offset="100%" stop-color="#182228"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="48" y="56" fill="#e8eef4" font-family="Georgia, serif" font-size="28">Loopback platform matrix</text>
+  <text x="48" y="92" fill="#8fa3b5" font-family="Helvetica, Arial, sans-serif" font-size="15">AudioPlaybackCapture · BlackHole · iOS limits</text>
+
+  <!-- header -->
+  <rect x="48" y="130" width="1184" height="48" fill="#24313c"/>
+  <text x="72" y="160" fill="#c9d6e2" font-family="Helvetica, Arial, sans-serif" font-size="16">Platform</text>
+  <text x="320" y="160" fill="#c9d6e2" font-family="Helvetica, Arial, sans-serif" font-size="16">Adapter</text>
+  <text x="620" y="160" fill="#c9d6e2" font-family="Helvetica, Arial, sans-serif" font-size="16">Status</text>
+  <text x="860" y="160" fill="#c9d6e2" font-family="Helvetica, Arial, sans-serif" font-size="16">Notes</text>
+
+  <g font-family="Helvetica, Arial, sans-serif" font-size="15">
+    <rect x="48" y="178" width="1184" height="70" fill="#141e26"/>
+    <text x="72" y="220" fill="#e8eef4">Android 10+</text>
+    <text x="320" y="220" fill="#9fb0c3">AndroidLoopbackCapture</text>
+    <text x="620" y="220" fill="#7dffb3">Supported</text>
+    <text x="860" y="220" fill="#9fb0c3">MediaProjection consent</text>
+
+    <rect x="48" y="248" width="1184" height="70" fill="#18242e"/>
+    <text x="72" y="290" fill="#e8eef4">Quest / Android XR</text>
+    <text x="320" y="290" fill="#9fb0c3">QuestLoopbackCapture</text>
+    <text x="620" y="290" fill="#ffcc66">Best-effort</text>
+    <text x="860" y="290" fill="#9fb0c3">Opt-outs common</text>
+
+    <rect x="48" y="318" width="1184" height="70" fill="#141e26"/>
+    <text x="72" y="360" fill="#e8eef4">macOS</text>
+    <text x="320" y="360" fill="#9fb0c3">MacLoopbackCapture</text>
+    <text x="620" y="360" fill="#7dffb3">Best-effort</text>
+    <text x="860" y="360" fill="#9fb0c3">BlackHole / Multi-Output</text>
+
+    <rect x="48" y="388" width="1184" height="70" fill="#18242e"/>
+    <text x="72" y="430" fill="#e8eef4">iOS / visionOS</text>
+    <text x="320" y="430" fill="#9fb0c3">IosLoopbackCapture</text>
+    <text x="620" y="430" fill="#ff6b6b">Unsupported</text>
+    <text x="860" y="430" fill="#9fb0c3">No 3P system audio API</text>
+
+    <rect x="48" y="458" width="1184" height="70" fill="#141e26"/>
+    <text x="72" y="500" fill="#e8eef4">Editor</text>
+    <text x="320" y="500" fill="#9fb0c3">SimulatedLoopbackCapture</text>
+    <text x="620" y="500" fill="#7dffb3">Test path</text>
+    <text x="860" y="500" fill="#9fb0c3">Push PCM / auto tone</text>
+  </g>
+
+  <text x="48" y="580" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="16">Mic + Demo + clips remain available on every platform.</text>
+  <text x="48" y="620" fill="#8fa3b5" font-family="Helvetica, Arial, sans-serif" font-size="14">PCM path is shared: platform adapter → PcmRingBuffer → LoopbackInput → SpectrumAnalyzer.</text>
+</svg>

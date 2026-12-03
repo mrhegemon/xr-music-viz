@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#101418"/>
+      <stop offset="100%" stop-color="#1c242c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="48" y="56" fill="#e8eef4" font-family="Georgia, serif" font-size="28">XR Music Viz — Loopback permission states</text>
+  <text x="48" y="92" fill="#8fa3b5" font-family="Helvetica, Arial, sans-serif" font-size="15">HUD / world-space hook shows status without owning hands UX</text>
+
+  <rect x="64" y="140" width="520" height="220" rx="10" fill="#162028" stroke="#3a4d5c"/>
+  <text x="88" y="180" fill="#ffcc66" font-family="Helvetica, Arial, sans-serif" font-size="18">Awaiting permission</text>
+  <text x="88" y="220" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">Loopback [Android]: awaiting permission</text>
+  <text x="88" y="250" fill="#9fb0c3" font-family="Helvetica, Arial, sans-serif" font-size="14">— Waiting for MediaProjection consent…</text>
+  <text x="88" y="300" fill="#9fb0c3" font-family="Helvetica, Arial, sans-serif" font-size="14">System dialog appears; Mic / Demo stay usable.</text>
+
+  <rect x="696" y="140" width="520" height="220" rx="10" fill="#162028" stroke="#3a4d5c"/>
+  <text x="720" y="180" fill="#ff6b6b" font-family="Helvetica, Arial, sans-serif" font-size="18">Permission denied</text>
+  <text x="720" y="220" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">Loopback [Quest]: permission denied</text>
+  <text x="720" y="250" fill="#9fb0c3" font-family="Helvetica, Arial, sans-serif" font-size="14">— MediaProjection permission denied.</text>
+  <text x="720" y="300" fill="#9fb0c3" font-family="Helvetica, Arial, sans-serif" font-size="14">Press [S] for Demo signal or Microphone.</text>
+
+  <rect x="64" y="400" width="1152" height="220" rx="10" fill="#162028" stroke="#3a4d5c"/>
+  <text x="88" y="448" fill="#7dffb3" font-family="Helvetica, Arial, sans-serif" font-size="18">macOS device missing</text>
+  <text x="88" y="490" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">Loopback [macOS]: device missing — No virtual loopback device found.</text>
+  <text x="88" y="530" fill="#9fb0c3" font-family="Helvetica, Arial, sans-serif" font-size="14">Install BlackHole, create a Multi-Output Device (BlackHole + speakers), set as system output, then [S] again.</text>
+  <text x="88" y="570" fill="#9fb0c3" font-family="Helvetica, Arial, sans-serif" font-size="14">iOS / visionOS: Loopback is omitted from the source list (unsupported for third-party apps).</text>
+</svg>
