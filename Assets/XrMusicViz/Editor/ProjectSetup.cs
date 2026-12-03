@@ -44,7 +44,7 @@ namespace XrMusicViz.EditorTools
         const string XrGeneralSettingsPath = "Assets/XR/XRGeneralSettingsPerBuildTarget.asset";
         const string AppleTeamId = "68U45V853Y";
         const string MicrophoneReason =
-            "XR Music Viz analyses microphone audio on the device to draw visuals. Audio is not recorded or uploaded.";
+            "XR Music Viz analyses live audio on the device (microphone, and system audio when you allow capture) to draw visuals. Audio is not recorded or uploaded.";
         const string CameraReason =
             "XR Music Viz uses the camera for AR placement of the music visualizer in your space.";
 
@@ -205,7 +205,10 @@ namespace XrMusicViz.EditorTools
             PlayerSettings.iOS.appleDeveloperTeamID = AppleTeamId;
 
             PlayerSettings.VisionOS.targetOSVersionString = "1.0";
-            // visionOS reuses iOS-style usage strings via PlayerSettings fields above where applicable.
+            // visionOS / macOS Standalone reuse the same ProjectSettings usage-description fields in Unity 6.
+            SetProjectSettingsString("microphoneUsageDescription", MicrophoneReason);
+            SetProjectSettingsString("cameraUsageDescription", CameraReason);
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, BundleId);
         }
 
         public static void ConfigureAndroidProfile(AndroidXrProfile profile)
@@ -282,6 +285,8 @@ namespace XrMusicViz.EditorTools
         const string MetaSessionFeatureId = "com.unity.openxr.feature.arfoundation-meta-session";
         const string CompositionLayersFeatureId = "com.unity.openxr.feature.compositionlayers";
         const string MetaLifeCycleFeatureId = "MetaOpenXR-OpenXRLifeCycle";
+        const string HandTrackingFeatureId = "com.unity.openxr.feature.input.handtracking";
+        const string MetaHandTrackingAimFeatureId = "com.unity.openxr.feature.input.metahandtrackingaim";
 
         /// <summary>
         /// Enables OpenXR as the XR loader for a build target.
@@ -334,6 +339,10 @@ namespace XrMusicViz.EditorTools
 
             EnableOpenXrFeature(group, OculusTouchControllerProfile.featureId);
             EnableOpenXrFeature(group, MetaQuestTouchPlusControllerProfile.featureId);
+            // Hands-first UX: OpenXR Hand Tracking + Meta aim (pinch) for Quest/Meta OpenXR targets
+            // and Standalone (Meta XR Simulator). Always attempt — missing features log a warning.
+            EnableOpenXrFeature(group, HandTrackingFeatureId);
+            EnableOpenXrFeature(group, MetaHandTrackingAimFeatureId);
 
             // Android XR package registers OpenXR features; enable any whose id contains "androidxr".
             if (enableAndroidXrFeatures)
@@ -342,6 +351,7 @@ namespace XrMusicViz.EditorTools
             }
 
             EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, perTarget, true);
+            AssetDatabase.SaveAssets();
         }
 
         static void EnableAndroidXrOpenXrFeatures(BuildTargetGroup group)
@@ -580,6 +590,17 @@ namespace XrMusicViz.EditorTools
             {
                 AssetDatabase.CreateFolder(parent, name);
             }
+        }
+
+        static void SetProjectSettingsString(string propertyName, string value)
+        {
+            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (assets == null || assets.Length == 0) return;
+            var so = new SerializedObject(assets[0]);
+            SerializedProperty prop = so.FindProperty(propertyName);
+            if (prop == null) return;
+            prop.stringValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

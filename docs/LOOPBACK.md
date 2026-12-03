@@ -63,7 +63,7 @@ This repo ships the **BlackHole virtual-device path** as the working best-effort
 ## Android / Quest notes
 
 - Consent uses a translucent `LoopbackPermissionActivity` declared in `Assets/Plugins/Android/AndroidManifest.xml`.
-- Permissions: `RECORD_AUDIO`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION` (Android 14+ may still require a real media-projection foreground service for some OEMs — treat device QA as required).
+- Permissions: `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`. `FOREGROUND_SERVICE_MEDIA_PROJECTION` is intentionally **not** declared until a real MediaProjection foreground service is added (Play policy rejects unused FGS types). Some Android 14+ OEMs may still require an FGS for capture — treat device QA as required.
 - Capture matches `USAGE_MEDIA` / `USAGE_GAME` / `USAGE_UNKNOWN`. DRM / opted-out players produce silence without failing the analyzer.
 - Quest: same plugin; expect more opt-outs and possible MediaProjection gaps — Loopback is optional, never required.
 

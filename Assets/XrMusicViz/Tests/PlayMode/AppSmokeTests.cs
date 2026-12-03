@@ -30,20 +30,25 @@ namespace XrMusicViz.Tests
             for (int i = 0; i < 120; i++) yield return null;
 
             Assert.That(GameObject.Find("Stage"), Is.Not.Null, "stage was not built");
-            Assert.That(GameObject.Find("Radial Bars"), Is.Not.Null, "first visual was not built");
+            Assert.That(GameObject.Find("Crown Bars"), Is.Not.Null, "first visual was not built");
 
             Call(app, "ActivateVisual", 1);
             for (int i = 0; i < 60; i++) yield return null;
-            Assert.That(GameObject.Find("Spectrogram Panel"), Is.Not.Null, "second visual was not built");
+            Assert.That(GameObject.Find("Multi-Ring Spectrum"), Is.Not.Null, "second visual was not built");
 
             Call(app, "CyclePalette");
             Call(app, "ToggleBackground");
             for (int i = 0; i < 60; i++) yield return null;
             Assert.That(GameObject.Find("Background Dome"), Is.Not.Null, "gradient dome was not built");
 
+            // Exercise a richer FX visual mid-catalog, then return to the default chandelier.
+            Call(app, "ActivateVisual", 15); // Bloom Nova
+            for (int i = 0; i < 60; i++) yield return null;
+            Assert.That(GameObject.Find("Bloom Nova"), Is.Not.Null, "bloom nova visual was not built");
+
             Call(app, "ActivateVisual", 0);
             for (int i = 0; i < 60; i++) yield return null;
-            Assert.That(GameObject.Find("Radial Bars"), Is.Not.Null, "visual switch back failed");
+            Assert.That(GameObject.Find("Crown Bars"), Is.Not.Null, "visual switch back failed");
 
             Object.Destroy(appObject);
             Object.Destroy(cameraObject);

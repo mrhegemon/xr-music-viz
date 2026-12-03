@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
+using XrMusicViz.App.Hands;
 using XrMusicViz.Audio;
 using XrMusicViz.Core;
 using XrMusicViz.Look;
@@ -15,6 +16,7 @@ namespace XrMusicViz.App
     /// Scene entry point. Owns the audio sources, the analyzer, the visuals and the look (palette and background).
     /// Keys (editor and desktop): S source, V visual, P palette, B background, R recentre, T passthrough.
     /// Touch: tap cycles visuals.
+    /// Hands: poke world-space HUD; pinch-grab / two-hand scale chandelier; controllers A/B/X/Y still work.
     /// </summary>
     public sealed class MusicVizApp : MonoBehaviour
     {
@@ -64,6 +66,15 @@ namespace XrMusicViz.App
 
         // --- Loopback audio (system capture) region: owned by the loopback stream; keep diffs minimal. ---
         LoopbackInput _loopback;
+
+        #region Hands UX
+        readonly HandsPointer _handsPointer = new HandsPointer();
+        readonly WorldSpaceHud _worldHud = new WorldSpaceHud();
+        readonly ChandelierManipulator _chandelier = new ChandelierManipulator();
+        bool _menuWasPressed;
+        bool _hudStatusDirty = true;
+        float _hudRefreshTimer;
+        #endregion
 
         void Start()
         {
@@ -180,6 +191,13 @@ namespace XrMusicViz.App
 
             _placementTimer = 1.5f;
             PlaceStage();
+
+            #region Hands UX
+            _worldHud.Attach(transform, _context.BarMaterial);
+            _chandelier.Bind(_stage);
+            _hudStatusDirty = true;
+            #endregion
+
             _ready = true;
 
             Debug.Log($"XR Music Viz: mode={_xrMode}, source={_source?.DisplayName ?? "none"}, sources={_sources.Count}, visual={_visual?.Name}");
@@ -225,6 +243,15 @@ namespace XrMusicViz.App
             if (_source is LoopbackInput activeLoopback) activeLoopback.Tick();
             else _loopback?.Tick();
 
+            #region Hands UX
+            if (_chandelier.Pinned || _chandelier.IsManipulating)
+            {
+                _placementTimer = 0f;
+            }
+
+            TickHandsUx(head, dt);
+            #endregion
+
             if (_source != null && _source.SampleRate != _analyzer.SampleRate)
             {
                 _analyzer.SetSampleRate(_source.SampleRate);
@@ -263,17 +290,90 @@ namespace XrMusicViz.App
             }
 
             // Quest controllers (OpenXR): right A = next source, right B = next visual,
-            // left X = next palette, left Y = background.
+            // left X = next palette, left Y = background. Hands poke HUD is preferred when tracked.
             if (_rightPrimary.WasPressedThisFrame()) CycleSource();
             if (_rightSecondary.WasPressedThisFrame()) ActivateVisual(_visualIndex + 1);
             if (_leftPrimary.WasPressedThisFrame()) CyclePalette();
             if (_leftSecondary.WasPressedThisFrame()) ToggleBackground();
+
+            #region Hands UX
+            if (ChandelierManipulator.MenuWasPressedThisFrame(ref _menuWasPressed))
+            {
+                PlaceStage();
+            }
+            #endregion
         }
+
+        #region Hands UX
+        void TickHandsUx(Camera head, float dt)
+        {
+            _handsPointer.Tick();
+            _chandelier.Tick(_handsPointer.Left, _handsPointer.Right, dt);
+
+            WorldSpaceHud.Action action = _worldHud.TickPoke(_handsPointer.Left, _handsPointer.Right, dt);
+            switch (action)
+            {
+                case WorldSpaceHud.Action.CycleSource:
+                    CycleSource();
+                    break;
+                case WorldSpaceHud.Action.CycleVisual:
+                    ActivateVisual(_visualIndex + 1);
+                    break;
+                case WorldSpaceHud.Action.CyclePalette:
+                    CyclePalette();
+                    break;
+                case WorldSpaceHud.Action.CycleBackground:
+                    ToggleBackground();
+                    break;
+                case WorldSpaceHud.Action.Recenter:
+                    _chandelier.SetPinned(false);
+                    PlaceStage();
+                    break;
+                case WorldSpaceHud.Action.TogglePin:
+                    _chandelier.TogglePin();
+                    _hudStatusDirty = true;
+                    break;
+            }
+
+            if (head != null)
+            {
+                _worldHud.FollowHead(head, _stage, dt);
+            }
+
+            _hudRefreshTimer -= dt;
+            if (_hudStatusDirty || action != WorldSpaceHud.Action.None || _hudRefreshTimer <= 0f)
+            {
+                RefreshWorldHudStatus();
+                _hudStatusDirty = false;
+                _hudRefreshTimer = 0.5f;
+            }
+        }
+
+        void RefreshWorldHudStatus()
+        {
+            string source = _source?.DisplayName ?? "none";
+            // Loopback status rides the existing Source line — no Hands UX ownership.
+            if (_source is LoopbackInput && _loopback != null)
+            {
+                source = $"{source} ({LoopbackStatusPresenter.StateLabel(_loopback.State)})";
+            }
+
+            _worldHud.SetStatus(
+                _xrMode.ToString(),
+                source,
+                _visual?.Name ?? "none",
+                _palettes != null && _palettes.Length > 0 ? _palettes[_paletteIndex].Name : "none",
+                _background.Mode.ToString(),
+                _chandelier.Pinned,
+                _handsPointer.HandsSubsystemActive);
+        }
+        #endregion
 
         void CyclePalette()
         {
             _paletteIndex = (_paletteIndex + 1) % _palettes.Length;
             ApplyLook();
+            _hudStatusDirty = true;
         }
 
         void SelectSource(IAudioInput next)
@@ -291,6 +391,7 @@ namespace XrMusicViz.App
             _source.Start();
             _analyzer.SetSampleRate(_source.SampleRate);
             Array.Clear(_window, 0, _window.Length);
+            _hudStatusDirty = true;
         }
 
         void CycleSource()
@@ -351,12 +452,14 @@ namespace XrMusicViz.App
             _visualHolder.transform.SetParent(_stage, false);
             _visual = _visuals[_visualIndex];
             _visual.Build(_visualHolder.transform, _context);
+            _hudStatusDirty = true;
         }
 
         void PlaceStage()
         {
             Camera cam = Camera.main;
             if (cam == null || _stage == null) return;
+            if (_chandelier.Pinned) return;
 
             Vector3 forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.forward;
@@ -408,6 +511,7 @@ namespace XrMusicViz.App
             };
             _background.SetMode(next);
             SyncPassthroughWithBackground();
+            _hudStatusDirty = true;
         }
 
         void TogglePassthrough()
@@ -452,6 +556,12 @@ namespace XrMusicViz.App
                 new CircularWaveHaloVisual(),
                 new SphereWaveCageVisual(),
                 new HardCutBurstVisual(),
+                // Richer FX upgrade (particles / bloom proxies / feedback trails / stem layers)
+                new BloomNovaVisual(),
+                new StemBandLayersVisual(),
+                new FeedbackTrailVortexVisual(),
+                new ParticleCascadeCanopyVisual(),
+                new AuroraRibbonBloomVisual(),
                 new RadialBarsVisual(),
                 new SpectrogramPanelVisual()
             };
@@ -469,16 +579,19 @@ namespace XrMusicViz.App
 
         void OnGUI()
         {
+            // Desktop/editor mirror only — headset uses WorldSpaceHud.
             if (!_ready) return;
             _hudStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
 
+            string hands = _handsPointer.HandsSubsystemActive ? "Hands" : "Controllers";
+            string pin = _chandelier.Pinned ? "pinned" : "free";
             GUI.Label(new Rect(12, 10, 1000, 20),
                 $"Mode: {_xrMode}    Source: {_source?.DisplayName ?? "none"}   [S] change", _hudStyle);
             GUI.Label(new Rect(12, 32, 1000, 20),
                 $"Visual: {_visual?.Name}   [V or tap] change    Palette: {_palettes[_paletteIndex].Name}   [P] change", _hudStyle);
             GUI.Label(new Rect(12, 54, 1200, 20),
-                $"Background: {_background.Mode}   [B] cycle / [T] passthrough    Recentre [R]    Chandeliers ↑", _hudStyle);
-            // Loopback status / permissions / errors — flat HUD hook; world-space HUD can use LoopbackHudLine.
+                $"Background: {_background.Mode}   [B]/[T]    Recentre [R]/menu    {hands} · stage {pin} · poke HUD in XR", _hudStyle);
+            // Loopback status / permissions / errors — flat HUD hook; world-space HUD uses LoopbackHudLine via Source.
             if (_loopback != null && (_source is LoopbackInput || _loopback.State != LoopbackCaptureState.Idle))
             {
                 GUI.Label(new Rect(12, 76, 1400, 40), LoopbackHudLine, _hudStyle);
