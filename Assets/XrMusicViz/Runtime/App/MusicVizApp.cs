@@ -153,6 +153,8 @@ namespace XrMusicViz.App
                     _background.SetMode(BackgroundController.BackgroundMode.Solid);
                 else if (bgArg.Equals("gradient", StringComparison.OrdinalIgnoreCase))
                     _background.SetMode(BackgroundController.BackgroundMode.Gradient);
+                else if (bgArg.Equals("synthwave", StringComparison.OrdinalIgnoreCase))
+                    _background.SetMode(BackgroundController.BackgroundMode.Synthwave);
                 else if (bgArg.Equals("passthrough", StringComparison.OrdinalIgnoreCase))
                     _background.SetMode(BackgroundController.BackgroundMode.Passthrough);
             }
@@ -222,6 +224,7 @@ namespace XrMusicViz.App
             if (!ready) Array.Clear(_window, 0, _window.Length);
 
             _analyzer.Process(_window, dt);
+            _background.Tick(_analyzer.Features.Loudness, _analyzer.Features.Pulse, dt);
             if (_visual != null) _visual.Tick(_analyzer.Features, _palettes[_paletteIndex], dt);
         }
 
@@ -374,7 +377,8 @@ namespace XrMusicViz.App
             BackgroundController.BackgroundMode next = _background.Mode switch
             {
                 BackgroundController.BackgroundMode.Solid => BackgroundController.BackgroundMode.Gradient,
-                BackgroundController.BackgroundMode.Gradient => BackgroundController.BackgroundMode.Passthrough,
+                BackgroundController.BackgroundMode.Gradient => BackgroundController.BackgroundMode.Synthwave,
+                BackgroundController.BackgroundMode.Synthwave => BackgroundController.BackgroundMode.Passthrough,
                 _ => BackgroundController.BackgroundMode.Solid
             };
             _background.SetMode(next);
@@ -418,6 +422,11 @@ namespace XrMusicViz.App
                 new TieredHaloVisual(),
                 new PulseStarburstVisual(),
                 new SpectrogramCanopyVisual(),
+                new PillarFieldVisual(),
+                new SynthwaveCanopyVisual(),
+                new CircularWaveHaloVisual(),
+                new SphereWaveCageVisual(),
+                new HardCutBurstVisual(),
                 new RadialBarsVisual(),
                 new SpectrogramPanelVisual()
             };

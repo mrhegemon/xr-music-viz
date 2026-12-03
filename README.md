@@ -9,9 +9,9 @@ A 3D music visualization suite for XR that reacts to live audio. Targets Meta Qu
 ## What works today
 
 - **Audio sources:** live microphone (read directly from the capture buffer, no playback involved), a deterministic demo signal, and looped audio clips you assign in the Inspector.
-- **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, onset strength, bass, mid and treble, and an energy-based beat detector with a decaying pulse.
-- **Visualizations:** Radial Bars (a ring of bars that pulses on beats) and Spectrogram Panel (a scrolling spectrogram on one quad).
-- **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, and a Gradient dome.
+- **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
+- **Visualizations:** Overhead chandelier set (crown/multi-ring/terrain/waveforms/particles/parity visuals) plus legacy Radial Bars and Spectrogram Panel. See Project store `docs/visualizer-parity.md`.
+- **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough.
 - **Input:** keyboard in the editor, tap on phones, and Quest controllers (table below).
 - **XR modes:** Flat, Immersive (OpenXR loader active) and Augmented (ARKit or ARCore loader; detection only).
 

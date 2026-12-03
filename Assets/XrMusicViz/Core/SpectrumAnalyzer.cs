@@ -4,10 +4,13 @@ namespace XrMusicViz.Core
 {
     /// <summary>
     /// Turns a mono window of audio into smoothed, log-spaced band levels plus loudness, onset (flux),
-    /// bass/mid/treble and beat features. Allocation-free per frame.
+    /// bass/mid/treble, multi-range beats, spectral centroid and a downsampled waveform.
+    /// Allocation-free per frame.
     /// </summary>
     public sealed class SpectrumAnalyzer
     {
+        public const int DefaultWaveformSamples = 128;
+
         const float PowerFloorDb = -120f;
         const float FixedCeilingDb = -12f;
         const float FluxGain = 4f;
@@ -19,9 +22,12 @@ namespace XrMusicViz.Core
         readonly float[] _power;      // amplitude squared per bin, bins 0 .. N/2 - 1
         readonly float[] _bandDb;
         readonly float[] _previousBands;
+        readonly float[] _rawBandMeans;
         readonly int[] _bandFirstBin;
         readonly int[] _bandLastBin;
-        readonly BeatDetector _beat = new BeatDetector();
+        readonly BeatDetector _bassBeat = new BeatDetector();
+        readonly BeatDetector _midBeat = new BeatDetector();
+        readonly BeatDetector _trebleBeat = new BeatDetector();
 
         readonly float _requestedMinHz;
         readonly float _requestedMaxHz;
@@ -35,9 +41,11 @@ namespace XrMusicViz.Core
         float _pulse;
         float _time;
 
-        public SpectrumAnalyzer(int sampleRate, int fftSize = 2048, int bandCount = 48, float minHz = 40f, float maxHz = 16000f)
+        public SpectrumAnalyzer(int sampleRate, int fftSize = 2048, int bandCount = 48, float minHz = 40f, float maxHz = 16000f,
+            int waveformSamples = DefaultWaveformSamples)
         {
             if (bandCount < 3) throw new ArgumentOutOfRangeException(nameof(bandCount));
+            if (waveformSamples < 8) throw new ArgumentOutOfRangeException(nameof(waveformSamples));
             _fft = new Fft(fftSize);
             _window = HannWindow(fftSize);
             _re = new float[fftSize];
@@ -45,11 +53,16 @@ namespace XrMusicViz.Core
             _power = new float[fftSize / 2];
             _bandDb = new float[bandCount];
             _previousBands = new float[bandCount];
+            _rawBandMeans = new float[bandCount];
             _bandFirstBin = new int[bandCount];
             _bandLastBin = new int[bandCount];
-            Features = new AudioFeatures(bandCount);
+            Features = new AudioFeatures(bandCount, waveformSamples);
             _requestedMinHz = minHz;
             _requestedMaxHz = maxHz;
+            _midBeat.Threshold = 1.55f;
+            _trebleBeat.Threshold = 1.65f;
+            _midBeat.MinIntervalSeconds = 0.14f;
+            _trebleBeat.MinIntervalSeconds = 0.12f;
             SetSampleRate(sampleRate);
         }
 
@@ -73,6 +86,15 @@ namespace XrMusicViz.Core
         public float CeilingFallDbPerSecond { get; set; } = 8f;
         public float BassCutoffHz { get; set; } = 150f;
         public float PulseDecayPerSecond { get; set; } = 4f;
+
+        /// <summary>
+        /// Blends each band's mean toward its peak bin (0 = pure mean, 1 = pure peak).
+        /// Mirrors third-octave peak-influence knobs without copying reference code.
+        /// </summary>
+        public float BandPeakInfluence { get; set; } = 0.35f;
+
+        /// <summary>Minimum rise in normalized band level to mark <see cref="AudioFeatures.BandBeats"/>.</summary>
+        public float BandBeatRise { get; set; } = 0.12f;
 
         /// <summary>Recomputes the band layout for a new sample rate. Cheap; call whenever the source changes.</summary>
         public void SetSampleRate(int sampleRate)
@@ -125,6 +147,8 @@ namespace XrMusicViz.Core
             dt = Math.Max(dt, 1e-4f);
             _time += dt;
 
+            FillWaveform(mono);
+
             float sumSquares = 0f;
             for (int i = 0; i < _re.Length; i++)
             {
@@ -144,17 +168,23 @@ namespace XrMusicViz.Core
             }
 
             float frameMaxDb = float.NegativeInfinity;
+            float peakInfluence = CoreMath.Clamp01(BandPeakInfluence);
             for (int b = 0; b < _bandDb.Length; b++)
             {
                 double sum = 0;
+                float peak = 0f;
                 int count = 0;
                 for (int k = _bandFirstBin[b]; k <= _bandLastBin[b]; k++)
                 {
-                    sum += _power[k];
+                    float p = _power[k];
+                    sum += p;
+                    if (p > peak) peak = p;
                     count++;
                 }
                 float mean = count > 0 ? (float)(sum / count) : 0f;
-                float db = mean > 0f ? 10f * (float)Math.Log10(mean) : PowerFloorDb;
+                float blended = mean + (peak - mean) * peakInfluence;
+                _rawBandMeans[b] = blended;
+                float db = blended > 0f ? 10f * (float)Math.Log10(blended) : PowerFloorDb;
                 db = Math.Max(db, PowerFloorDb);
                 _bandDb[b] = db;
                 if (db > frameMaxDb) frameMaxDb = db;
@@ -177,6 +207,7 @@ namespace XrMusicViz.Core
                 Features.Bands[b] = current;
 
                 float rise = current - _previousBands[b];
+                Features.BandBeats[b] = rise >= BandBeatRise;
                 if (rise > 0f) fluxSum += rise;
                 _previousBands[b] = current;
 
@@ -185,6 +216,7 @@ namespace XrMusicViz.Core
             Features.Flux = CoreMath.Clamp01(fluxSum / _bandDb.Length * FluxGain);
 
             float rms = (float)Math.Sqrt(sumSquares / mono.Length);
+            Features.Rms = CoreMath.Clamp01(rms * 2.5f);
             float rmsDb = 20f * (float)Math.Log10(rms + 1e-9f);
             float loudnessTarget = CoreMath.Clamp01((rmsDb - FloorDb) / -FloorDb);
             _loudness += (loudnessTarget - _loudness)
@@ -194,17 +226,58 @@ namespace XrMusicViz.Core
             Features.Bass = Average(Features.Bands, 0, _bassBandEnd);
             Features.Mid = Average(Features.Bands, _bassBandEnd, _midBandEnd);
             Features.Treble = Average(Features.Bands, _midBandEnd, Features.BandCount);
+            Features.Centroid = ComputeCentroid();
 
             float bassEnergy = 0f;
             for (int k = 1; k < _bassBins && k < _power.Length; k++) bassEnergy += _power[k];
-            bool beat = _beat.Update(bassEnergy, dt, out float strength);
+            bool beat = _bassBeat.Update(bassEnergy, dt, out float strength);
+
+            float midEnergy = Average(_rawBandMeans, _bassBandEnd, _midBandEnd);
+            float trebleEnergy = Average(_rawBandMeans, _midBandEnd, _rawBandMeans.Length);
+            bool midBeat = _midBeat.Update(midEnergy, dt, out _);
+            bool trebleBeat = _trebleBeat.Update(trebleEnergy, dt, out _);
 
             _pulse = Math.Max(0f, _pulse - PulseDecayPerSecond * dt);
             if (beat) _pulse = Math.Max(_pulse, strength);
             Features.Beat = beat;
+            Features.MidBeat = midBeat;
+            Features.TrebleBeat = trebleBeat;
             Features.BeatStrength = beat ? strength : 0f;
             Features.Pulse = _pulse;
             Features.Time = _time;
+        }
+
+        void FillWaveform(float[] mono)
+        {
+            float[] wave = Features.Waveform;
+            int samples = wave.Length;
+            float step = mono.Length / (float)samples;
+            for (int i = 0; i < samples; i++)
+            {
+                int index = CoreMath.Clamp((int)(i * step), 0, mono.Length - 1);
+                wave[i] = mono[index];
+            }
+        }
+
+        float ComputeCentroid()
+        {
+            double weighted = 0;
+            double total = 0;
+            float binHz = SampleRate / (float)_fft.Size;
+            for (int k = 1; k < _power.Length; k++)
+            {
+                float p = _power[k];
+                weighted += p * (k * binHz);
+                total += p;
+            }
+
+            if (total <= 1e-12) return 0f;
+            double hz = weighted / total;
+            double logMin = Math.Log(MinHz);
+            double logMax = Math.Log(MaxHz);
+            if (hz <= MinHz) return 0f;
+            if (hz >= MaxHz) return 1f;
+            return CoreMath.Clamp01((float)((Math.Log(hz) - logMin) / (logMax - logMin)));
         }
 
         double LowerEdgeHz(int band)

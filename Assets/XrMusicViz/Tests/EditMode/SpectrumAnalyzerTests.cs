@@ -80,5 +80,78 @@ namespace XrMusicViz.Tests
 
             Assert.That(analyzer.MaxHz, Is.EqualTo(maxAt48k).Within(0.5f));
         }
+
+        [Test]
+        public void Process_FillsWaveformBufferFromMonoWindow()
+        {
+            var analyzer = new SpectrumAnalyzer(SampleRate, FftSize, Bands);
+            var window = new float[FftSize];
+            for (int i = 0; i < window.Length; i++)
+            {
+                window[i] = (i / (float)window.Length) * 2f - 1f;
+            }
+
+            analyzer.Process(window, 1f / 60f);
+
+            Assert.That(analyzer.Features.Waveform.Length, Is.EqualTo(SpectrumAnalyzer.DefaultWaveformSamples));
+            Assert.That(analyzer.Features.Waveform[0], Is.EqualTo(window[0]).Within(1e-5f));
+            Assert.That(analyzer.Features.Waveform[analyzer.Features.Waveform.Length - 1], Is.Not.EqualTo(0f));
+        }
+
+        [Test]
+        public void HighSine_PushesCentroidTowardTreble()
+        {
+            var analyzer = new SpectrumAnalyzer(SampleRate, FftSize, Bands);
+            var low = ToneWindow(220f);
+            var high = ToneWindow(6000f);
+
+            float lowCentroid = 0f;
+            float highCentroid = 0f;
+            for (int frame = 0; frame < 40; frame++)
+            {
+                analyzer.Process(low, 1f / 60f);
+                lowCentroid = analyzer.Features.Centroid;
+            }
+
+            analyzer = new SpectrumAnalyzer(SampleRate, FftSize, Bands);
+            for (int frame = 0; frame < 40; frame++)
+            {
+                analyzer.Process(high, 1f / 60f);
+                highCentroid = analyzer.Features.Centroid;
+            }
+
+            Assert.That(highCentroid, Is.GreaterThan(lowCentroid + 0.15f));
+        }
+
+        [Test]
+        public void BassPulseTrain_CanFireBassBeatWithoutAlwaysFiringTrebleBeat()
+        {
+            var analyzer = new SpectrumAnalyzer(SampleRate, FftSize, Bands);
+            var silence = new float[FftSize];
+            var kick = ToneWindow(80f);
+            int bassBeats = 0;
+            int trebleBeats = 0;
+
+            for (int frame = 0; frame < 240; frame++)
+            {
+                float[] window = frame % 30 == 0 ? kick : silence;
+                analyzer.Process(window, 1f / 60f);
+                if (analyzer.Features.Beat) bassBeats++;
+                if (analyzer.Features.TrebleBeat) trebleBeats++;
+            }
+
+            Assert.That(bassBeats, Is.GreaterThan(0));
+            Assert.That(trebleBeats, Is.LessThan(bassBeats));
+        }
+
+        static float[] ToneWindow(float frequency)
+        {
+            var window = new float[FftSize];
+            for (int i = 0; i < window.Length; i++)
+            {
+                window[i] = 0.6f * (float)Math.Sin(2.0 * Math.PI * frequency * i / SampleRate);
+            }
+            return window;
+        }
     }
 }
