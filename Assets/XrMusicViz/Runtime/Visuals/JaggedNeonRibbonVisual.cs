@@ -27,8 +27,8 @@ namespace XrMusicViz.Visuals
                 _ribbons[i] = VisualUtil.MakeLine(Root, $"Ribbon {i}", Context.BarMaterial, 0.03f, Points);
             }
 
-            _particleMat = VisualUtil.ParticleMaterial(Context.BarMaterial);
-            _bloom = VisualUtil.MakeGlowParticles(Root, "Bloom", _particleMat, 160);
+            _particleMat = VisualUtil.CreateOwnedParticleMaterial(Context.BarMaterial);
+            _bloom = VisualUtil.MakeRichParticles(Root, "Bloom", _particleMat, 200, trails: true, lifetime: 1.6f);
             var shape = _bloom.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(2.2f, 0.4f, 0.6f);
@@ -40,7 +40,7 @@ namespace XrMusicViz.Visuals
             var emission = _bloom.emission;
             emission.rateOverTime = 20f + 160f * features.Flux + (features.Beat ? 120f : 0f);
             var main = _bloom.main;
-            main.startColor = VisualUtil.Glow(palette, 0.65f, 0.6f + features.Pulse);
+            main.startColor = VisualUtil.Emissive(palette, 0.65f, 0.6f + features.Pulse, 2f);
 
             for (int r = 0; r < Ribbons; r++)
             {

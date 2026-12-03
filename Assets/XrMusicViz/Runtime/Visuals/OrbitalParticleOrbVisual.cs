@@ -4,7 +4,7 @@ using XrMusicViz.Look;
 
 namespace XrMusicViz.Visuals
 {
-    /// <summary>Overhead orbital particle orb with sweeping trails and stem-like energy rings.</summary>
+    /// <summary>Overhead orbital particle orb with sweeping trails, bloom shells, and stem-like energy rings.</summary>
     public sealed class OrbitalParticleOrbVisual : VisualBase
     {
         const int Trails = 6;
@@ -12,8 +12,10 @@ namespace XrMusicViz.Visuals
 
         ParticleSystem _particles;
         Material _particleMat;
+        Material _additiveMat;
         LineRenderer[] _trails;
         LineRenderer[] _shells;
+        Renderer[] _bloomShells;
         Transform _core;
         Renderer _coreRenderer;
         readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
@@ -25,8 +27,9 @@ namespace XrMusicViz.Visuals
         protected override void OnBuild()
         {
             _scratch = new Vector3[TrailPoints];
-            _particleMat = VisualUtil.ParticleMaterial(Context.BarMaterial);
-            _particles = VisualUtil.MakeGlowParticles(Root, "Orb Particles", _particleMat, 220);
+            _particleMat = VisualUtil.CreateOwnedParticleMaterial(Context.BarMaterial);
+            _additiveMat = VisualUtil.AdditiveMaterial(Context.BarMaterial);
+            _particles = VisualUtil.MakeRichParticles(Root, "Orb Particles", _particleMat, 280, trails: true, lifetime: 2f);
 
             GameObject core = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             VisualUtil.StripCollider(core);
@@ -35,6 +38,7 @@ namespace XrMusicViz.Visuals
             _core.localPosition = new Vector3(0f, -0.35f, 0f);
             _core.localScale = Vector3.one * 0.28f;
             _coreRenderer = VisualUtil.PrepRenderer(core, Context.BarMaterial);
+            _bloomShells = VisualUtil.MakeBloomShells(_core, _additiveMat != null ? _additiveMat : Context.BarMaterial, 3, 0.4f);
 
             _trails = new LineRenderer[Trails];
             for (int i = 0; i < Trails; i++)
@@ -55,12 +59,21 @@ namespace XrMusicViz.Visuals
             _spin += dt * (20f + 60f * features.Loudness);
             float pulse = 1f + 0.45f * features.Pulse;
             _core.localScale = Vector3.one * (0.22f + 0.2f * features.Loudness) * pulse;
-            VisualUtil.SetColor(_coreRenderer, _block, VisualUtil.Glow(palette, 0.55f, 0.8f + features.Pulse));
+            VisualUtil.SetColor(_coreRenderer, _block, VisualUtil.Emissive(palette, 0.55f, 0.8f + features.Pulse, 2.3f));
+
+            for (int i = 0; i < _bloomShells.Length; i++)
+            {
+                float t = i / (float)Mathf.Max(1, _bloomShells.Length - 1);
+                _bloomShells[i].transform.localScale = Vector3.one * ((0.4f + t * 0.5f) * (1f + 0.3f * features.Bass));
+                Color bc = VisualUtil.Emissive(palette, 0.3f + t * 0.4f, 0.4f + features.Loudness, 1.6f);
+                bc.a = 0.12f + 0.14f * (1f - t);
+                VisualUtil.SetColor(_bloomShells[i], _block, bc);
+            }
 
             var emission = _particles.emission;
-            emission.rateOverTime = 40f + 180f * features.Loudness;
+            emission.rateOverTime = 40f + 200f * features.Loudness + (features.Beat ? 80f : 0f);
             var main = _particles.main;
-            main.startColor = VisualUtil.Glow(palette, 0.4f + 0.2f * Mathf.Sin(features.Time), features.Loudness);
+            main.startColor = VisualUtil.Emissive(palette, 0.4f + 0.2f * Mathf.Sin(features.Time), features.Loudness, 2f);
             main.startSize = 0.03f + 0.06f * features.Treble;
             var shape = _particles.shape;
             shape.radius = 0.25f + 0.35f * features.Bass;
@@ -78,7 +91,7 @@ namespace XrMusicViz.Visuals
                     _scratch[i] = new Vector3(Mathf.Cos(a) * radius, y, Mathf.Sin(a) * radius * Mathf.Cos(tilt * 0.5f));
                 }
                 _trails[t].SetPositions(_scratch);
-                Color c = VisualUtil.Glow(palette, t / (float)Trails, 0.5f + features.Loudness * 0.5f);
+                Color c = VisualUtil.Emissive(palette, t / (float)Trails, 0.5f + features.Loudness * 0.5f, 1.7f);
                 _trails[t].startColor = c;
                 _trails[t].endColor = new Color(c.r, c.g, c.b, 0.15f);
                 _trails[t].widthMultiplier = 0.008f + 0.02f * features.Pulse;
@@ -104,6 +117,7 @@ namespace XrMusicViz.Visuals
         {
             if (_particleMat != null && _particleMat != Context.BarMaterial) Object.Destroy(_particleMat);
             _particleMat = null;
+            _additiveMat = null;
         }
     }
 }
