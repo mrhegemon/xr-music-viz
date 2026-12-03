@@ -28,6 +28,7 @@ The Asset Store pages were read from their listing data only: title, publisher, 
 | 9 | Audio Visualize Anything, Asset Store 190384 | Asset Store package | Asset Store EULA | n/a | n/a | Benchmark for breadth of visual styles |
 | 10 | [OfficialIncubo/BeatDrop-Music-Visualizer](https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer) | MilkDrop2 standalone (C++) | BSD-3-Clause (engine) | n/a | active | Hard cuts / waveforms ideas only |
 | 11 | Audio Visualizer, Asset Store 47866 | Asset Store package | Asset Store EULA | n/a | n/a | Multi-range beats + waveform shape benchmark |
+| 12 | Magic Leap Tónandi (articles only) | AR music organisms | n/a (press, not code) | n/a | n/a | Inspiration for six original chandelier organisms |
 
 ## Per-reference review
 
@@ -132,3 +133,10 @@ The Asset Store pages were read from their listing data only: title, publisher, 
 - Test strategy for DSP and device performance.
 
 These gaps are the reason the plan has its own sections for them.
+
+### 12. Magic Leap Tónandi (inspiration only)
+
+Public writing about Sigur Rós / Magic Leap *Tónandi*: [Mike Tucker](https://mike-tucker.com/tonandi/), [Flood Magazine](https://floodmagazine.com/52543/a-visit-to-tonandi-sigur-ross-virtual-world/), [Pitchfork](https://pitchfork.com/features/article/is-secretive-virtual-reality-startup-magic-leap-dreaming-up-the-future-of-music/), [TechRadar](https://www.techradar.com/news/magic-leaps-mysterious-augmented-reality-device-could-put-a-big-focus-on-music). Organisms in a room that answer music and touch.
+
+- **Take:** the idea of a few distinct organisms — a filament field, a branching body with a beat ring, a set of radial creatures, a hand-drawn light trail, a wire sheet you can push, and a hovering membrane.
+- **Avoid:** footage, stills as textures, and any reconstruction of their scene code. None of that was copied. Filament Meadow, Crimson Branch, Tendril Quartet, Lumen Trail, Wire Terrain, and Neural Veil are original Built-in-pipeline visuals on the existing analyzer and hands pointer.
