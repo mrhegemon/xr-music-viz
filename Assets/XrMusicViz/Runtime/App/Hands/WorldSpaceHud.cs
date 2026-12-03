@@ -18,7 +18,8 @@ namespace XrMusicViz.App.Hands
             CyclePalette,
             CycleBackground,
             Recenter,
-            TogglePin
+            TogglePin,
+            CycleFeel
         }
 
         struct Button
@@ -81,8 +82,9 @@ namespace XrMusicViz.App.Hands
                 MakeButton("Visual", "Visual", Action.CycleVisual, new Vector3(-0.11f, -0.02f, -0.025f)),
                 MakeButton("Palette", "Palette", Action.CyclePalette, new Vector3(0.11f, -0.02f, -0.025f)),
                 MakeButton("Background", "Background", Action.CycleBackground, new Vector3(0.33f, -0.02f, -0.025f)),
-                MakeButton("Recenter", "Recenter", Action.Recenter, new Vector3(-0.16f, -0.16f, -0.025f)),
-                MakeButton("Pin", "Pin", Action.TogglePin, new Vector3(0.16f, -0.16f, -0.025f))
+                MakeButton("Feel", "Feel", Action.CycleFeel, new Vector3(-0.33f, -0.16f, -0.025f)),
+                MakeButton("Recenter", "Recenter", Action.Recenter, new Vector3(0f, -0.16f, -0.025f)),
+                MakeButton("Pin", "Pin", Action.TogglePin, new Vector3(0.33f, -0.16f, -0.025f))
             };
         }
 
@@ -92,16 +94,27 @@ namespace XrMusicViz.App.Hands
             if (_root != null) _root.gameObject.SetActive(visible);
         }
 
-        public void SetStatus(string mode, string source, string visual, string palette, string background, bool pinned, bool handsActive)
+        public void SetStatus(string mode, string source, string visual, string palette, string background, bool pinned, bool handsActive, string music, string feel)
         {
             if (_statusMesh == null) return;
             string hands = handsActive ? "Hands" : "Controllers";
-            _statusMesh.text = HudCopy.WorldBlock(mode, hands, source, visual, palette, background, pinned);
+            _statusMesh.text = HudCopy.WorldBlock(mode, hands, source, visual, palette, background, pinned, music);
+            if (_hintMesh != null && !string.IsNullOrEmpty(music))
+            {
+                _hintMesh.text = music;
+            }
 
             for (int i = 0; i < _buttons.Length; i++)
             {
-                if (_buttons[i].Action != Action.TogglePin || _buttons[i].Label == null) continue;
-                _buttons[i].Label.text = pinned ? "Unpin" : "Pin";
+                if (_buttons[i].Label == null) continue;
+                if (_buttons[i].Action == Action.TogglePin)
+                {
+                    _buttons[i].Label.text = pinned ? "Unpin" : "Pin";
+                }
+                else if (_buttons[i].Action == Action.CycleFeel)
+                {
+                    _buttons[i].Label.text = string.IsNullOrEmpty(feel) ? "Feel" : feel;
+                }
             }
         }
 

@@ -126,12 +126,16 @@ Layout previews of the twelve new fixtures (drawn from the same geometry; not a 
 |---|---|---|---|---|---|
 | Next audio source (Mic / Demo / **Loopback** / clips) | Poke **Source** | **Next** on Source | `S` | | Right primary (A) |
 | Next visualization | Poke **Visual** | **Next** on Visual | `V` | Tap outside the panel | Right secondary (B) |
+| Previous visualization | | | `,` | | |
+| Feel (Calm / Normal / Live) | Poke **Feel** | **Cycle** on Feel | `[` `]` | | |
 | Next palette | Poke **Palette** | **Next** on Palette | `P` | | Left primary (X) |
 | Next background | Poke **Background** | **Next** on Background | `B` | | Left secondary (Y) |
 | Recentre overhead | Poke **Recenter** | **Place** | `R` | | Menu button |
 | Pin / unpin | Poke **Pin** | **Toggle** | `G` | | |
 | Move chandelier | Pinch near stage | | | | Grip near stage |
 | Scale chandelier | Two-hand pinch | | | | Two grips near stage |
+
+The Feel row is the music meter: bass, mid, and treble, the tempo once a few beats land, and how hard the chandelier reacts. Calm is the reduced-motion end. Live pushes peaks to full. It does not spin the view.
 
 ![On-screen panel](docs/expansion-review/01-hud-desktop.png)
 
