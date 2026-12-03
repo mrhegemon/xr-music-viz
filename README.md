@@ -12,7 +12,8 @@ A 3D music visualization suite for XR that reacts to live audio. Targets Meta Qu
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
 - **Visualizations:** Overhead chandelier set with rich FX (particles, bloom proxies, trails, stem/band layers) plus legacy Radial Bars and Spectrogram Panel. See [Visualizations](#visualizations) below and Project store `docs/viz-fx-upgrade.md`.
 - **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough.
-- **Input:** keyboard in the editor, tap on phones, and Quest controllers (table below).
+- **Input:** **hands-first** (XR Hands poke HUD + pinch grab/scale), Quest controllers A/B/X/Y as fallback, keyboard in the editor, tap on phones.
+- **World-space HUD:** in-headset status + poke buttons (Source / Visual / Palette / Look / Recenter / Pin). Desktop `OnGUI` is a mirror only.
 - **XR modes:** Flat, Immersive (OpenXR loader active) and Augmented (ARKit or ARCore loader; detection only).
 
 ## Visualizations
@@ -44,15 +45,18 @@ Review stills (concept previews; swap for Editor captures when available):
 
 ## Controls
 
-| Action | Keyboard | Touch | Quest controllers |
-|---|---|---|---|
-| Next audio source | `S` | | Right primary (A) |
-| Next visualization | `V` | Tap | Right secondary (B) |
-| Next palette | `P` | | Left primary (X) |
-| Toggle background | `B` | | Left secondary (Y) |
-| Recentre the visualizer | `R` | | Planned |
+| Action | Hands | Keyboard | Touch | Quest controllers |
+|---|---|---|---|---|
+| Next audio source | Poke **Source** | `S` | | Right primary (A) |
+| Next visualization | Poke **Visual** | `V` | Tap | Right secondary (B) |
+| Next palette | Poke **Palette** | `P` | | Left primary (X) |
+| Toggle background | Poke **Look** | `B` | | Left secondary (Y) |
+| Recentre the visualizer | Poke **Recenter** | `R` | | Menu button |
+| Pin / unpin chandelier | Poke **Pin** | | | |
+| Move chandelier | Pinch near stage | | | Grip near stage |
+| Scale chandelier | Two-hand pinch | | | Two grips near stage |
 
-The visualizer is placed 2.5 m in front of the viewer after startup. Recentre if you move.
+Overhead chandeliers sit above and slightly forward after startup. Recentre or grab/pin if you move. Hands UX details: Project store `docs/hands-ux.md` (screenshots in `media/asap-ux/`).
 
 ## Requirements
 
