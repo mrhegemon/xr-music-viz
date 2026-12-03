@@ -151,10 +151,22 @@ MonoBehaviour:
   barMaterial: {fileID: 2100000, guid: 6dc42c92bcd5c4c4297789919e357e5d, type: 2}
   texturedMaterial: {fileID: 2100000, guid: 0d64689ac4b7b49f39495494455ba8be, type: 2}
   backgroundMaterial: {fileID: 2100000, guid: 643f6a1d9e3dc4cad98656de0988e973, type: 2}
-  demoClips: []
-  preferMicrophone: 1
+  demoClips:
+  - {fileID: 8300000, guid: b16f3c4c059dc47ce8bbe9a60cc70a34, type: 3}
+  - {fileID: 8300000, guid: 9b8c7a836c2a743fd990a82473224294, type: 3}
+  - {fileID: 8300000, guid: f80b0eb6bcdef4c46b69f2964f932ff9, type: 3}
+  - {fileID: 8300000, guid: 2782f99255d9940b6834ee0e6566794f, type: 3}
+  - {fileID: 8300000, guid: 28a7ffce553154274a008addd218c00a, type: 3}
+  - {fileID: 8300000, guid: bb709613705ec4aa18a5c7eef551a96e, type: 3}
+  - {fileID: 8300000, guid: c3bd46dee63c44c56a4840c473fe7651, type: 3}
+  preferMicrophone: 0
+  loadStreamingAssetsClips: 0
   palettes: []
   visualDistance: 2.5
+  chandelierHeight: 2
+  chandelierForward: 0.25
+  overheadChandeliers: 1
+  defaultPassthroughInImmersive: 1
 --- !u!4 &1304173322
 Transform:
   m_ObjectHideFlags: 0
@@ -181,6 +193,7 @@ GameObject:
   - component: {fileID: 2020187478}
   - component: {fileID: 2020187477}
   - component: {fileID: 2020187476}
+  - component: {fileID: 2020187479}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -206,7 +219,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.02, g: 0.02, b: 0.04, a: 1}
+  m_BackGroundColor: {r: 0.02, g: 0.02, b: 0.04, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -256,12 +269,86 @@ Transform:
   m_GameObject: {fileID: 2020187475}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2020187479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020187475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2fadf230d1919748a9aa21d40f74619, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.XR.TrackedPoseDriver
+  m_TrackingType: 0
+  m_UpdateType: 0
+  m_IgnoreTrackingState: 0
+  m_PositionInput:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Position
+      m_Type: 0
+      m_ExpectedControlType: Vector3
+      m_Id: 98d09efe-df56-4ca7-9eb6-d62743875ff4
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: 0}
+  m_RotationInput:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Rotation
+      m_Type: 0
+      m_ExpectedControlType: Quaternion
+      m_Id: 473134e0-d834-49e2-81ff-bb740435a684
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: 0}
+  m_TrackingStateInput:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Tracking State
+      m_Type: 0
+      m_ExpectedControlType: Integer
+      m_Id: d8686196-813d-4356-b2c2-7a610a4eaa99
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: 0}
+  m_PositionAction:
+    m_Name: 
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: df90687c-3ab0-4af3-8893-940fd1b6a902
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+    m_Priority: 0
+  m_RotationAction:
+    m_Name: 
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 1955483c-9a0a-465e-aabc-9e733514f156
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+    m_Priority: 0
 --- !u!1 &2125068708
 GameObject:
   m_ObjectHideFlags: 0

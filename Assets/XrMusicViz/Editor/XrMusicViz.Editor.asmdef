@@ -3,7 +3,15 @@
     "rootNamespace": "XrMusicViz.EditorTools",
     "references": [
         "XrMusicViz.Core",
-        "XrMusicViz.Runtime"
+        "XrMusicViz.Runtime",
+        "Unity.XR.Management",
+        "Unity.XR.Management.Editor",
+        "Unity.XR.OpenXR",
+        "Unity.XR.OpenXR.Editor",
+        "Unity.XR.OpenXR.Features.MetaQuestSupport",
+        "Unity.XR.ARCore",
+        "Unity.XR.ARKit",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

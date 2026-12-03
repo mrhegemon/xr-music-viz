@@ -12,10 +12,14 @@ Working notes for whoever picks this up next. Plan decisions live in [PLAN.md](P
 | EditMode tests | **Pass**: 13 of 13 | `Unity -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile tests.log` |
 | PlayMode smoke test | **Pass**: 1 of 1. Runs the real app on the demo signal, cycles visuals, palettes and backgrounds, and fails on any error log | `Unity -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults play.xml -logFile play.log` |
 | Editor run with a real microphone | **Not run** | Press Play in the editor and check that the HUD shows "Microphone" after you allow access |
-| Android build (Quest or phone) | **Not run** | Needs the Android build modules and an XR setup (see §3) |
-| iOS build | **Not run** | Needs iOS Build Support. Only `AndroidPlayer` was installed on the machine where M0 was built |
-| Run on Quest 3 | **Not run** | |
-| Run on iPhone or Android phone | **Not run** | |
+| Android build (Quest) | **Pass** (2026-11-30): development APK `Builds/Quest/XRMusicViz.apk` (~65 MB). OpenXR + Meta Quest Support + Touch profiles enabled by ProjectSetup. Needs Unity Hub running for licensing, Android SDK licenses accepted, and the VR activity merge in `Assets/Plugins/Android/AndroidManifest.xml` | `Unity -batchmode -nographics -projectPath . -executeMethod XrMusicViz.EditorTools.QuestBuild.BuildFromBatch -buildOutput Builds/Quest/XRMusicViz.apk -logFile Logs/quest-build.log -quit` |
+| Install and launch on Quest 3 | **Pass after theme fix** (2026-11-30): first APK crashed with `IllegalStateException: You need to use a Theme.AppCompat theme` on `UnityPlayerGameActivity`. Fixed by merging `android:theme="@style/BaseUnityGameActivityTheme"`. Redeployed APK cold-starts focused/idle with no crash on `2G0YC1ZF8G02NG`. Put the headset on to confirm Immersive mode and mic | `metavr -d <serial> app install Builds/Quest/XRMusicViz.apk` then `metavr -d <serial> app launch com.mrhegemon.xrmusicviz --cold-start --wait-for-idle --verify` |
+| Meta XR Simulator (macOS) | **Pass** when OpenXR runtime is active and `openxr_loader.dylib` is in the app bundle (`SimulatorBuild` copies it post-build). Standalone OpenXR; player at `Builds/Simulator/XRMusicViz.app`. Frontend port 33794. Docs: [Unity XR Simulator getting started](https://developers.meta.com/vr/documentation/unity/xrsim-getting-started/) | `metavr xrsim runtime activate` or simulator UI toggle → `metavr xrsim app ensure-running` → build/open player → `metavr xrsim runtime status` |
+| Android XR Emulator (Studio) | **APK installs; OpenXR session not supported.** `XR_Glasses` AVD is present. Unity OpenXR Android XR APK builds via `AndroidXrBuild`; Google/Unity: emulator does not support OpenXR/Unity XR sessions. Need a physical Android XR device | `Unity … -executeMethod XrMusicViz.EditorTools.AndroidXrBuild.BuildFromBatch` → `Builds/AndroidXR/XRMusicViz.apk` |
+| Android AR (ARCore) | **APK built** (2026-11-30): `Builds/AndroidAR/XRMusicViz.apk`. AR Foundation + ARCore 6.6.2; `AndroidArBuild` switches Android loader to ARCore. Installed on `XR_Glasses` AVD and Unity engine started; phone AVD (`Medium_Phone_API_36.1`) needs wipe/space for a clean install. Real AR: [Google AR Emulator](https://developers.google.com/ar/develop/c/emulator) or Pixel/Galaxy | `Unity … -executeMethod XrMusicViz.EditorTools.AndroidArBuild.BuildFromBatch` |
+| iOS (ARKit) | **Simulator build + launch** (2026-11-30): iOS module installed; ARKit loader configured; `Builds/iOSSimulator` + ARM64 Simulator `.app` runs on iPhone 17 Pro Simulator. AR camera not available in Simulator (Flat). Device IPA/Xcode next on connected iPhone with team `68U45V853Y` | `Unity … -executeMethod XrMusicViz.EditorTools.IosBuild.BuildFromBatch -simulator 1` then `xcodebuild` / `simctl` |
+| visionOS (windowed) | **Simulator run** (2026-11-30): visionOS module installed; `Builds/visionOS` + Simulator app shows Flat + Radial Bars. Immersive/PolySpatial blocked on Unity Personal (needs Pro). RoomPlan Swift excluded for visionOS | `Unity … -executeMethod XrMusicViz.EditorTools.VisionOsBuild.BuildFromBatch` |
+| Run on iPhone or Android phone (hardware) | **Partial** — Quest 3 yes; physical iPhone/Android phone AR not confirmed this pass | Device build + install |
 
 Unity editor used for M0: **6000.3.14f1**. The package versions in `Packages/manifest.json` resolve for that editor. Some AR packages were deliberately left out until Phase 1 (see §5).
 
@@ -48,17 +52,15 @@ Things that are plausible from the documentation but not yet confirmed on hardwa
 
 ---
 
-## 3. XR setup steps (manual, one time)
+## 3. XR setup and Quest deploy
 
-The repository does not yet contain generated XR Plug-in Management assets. Set these up in the editor once. Automating them with the XR Management editor API is a candidate for the backlog, but we have not verified that API.
+XR Plug-in Management for Android is now generated by **XR Music Viz > Apply Project Setup** (also `ProjectSetup.ApplyFromBatch` / `QuestBuild.BuildFromBatch`). That creates `Assets/XR/XRGeneralSettingsPerBuildTarget.asset`, assigns the OpenXR loader, and enables Meta Quest Support plus Oculus Touch and Meta Quest Touch Plus profiles. Sources: Meta docs [XR Plugin Management for Meta VR](https://developers.meta.com/horizon/documentation/unity/unity-xr-plugin/) (updated 2026-10-07) and Unity OpenXR Meta Quest Support.
 
-1. **Install the platform modules** in Unity Hub for editor 6000.3.14f1: Android Build Support (includes the SDK and NDK tools Unity needs), and iOS Build Support for iPhone builds.
-2. **Project Settings → XR Plug-in Management:**
-   - Android tab: check **OpenXR**. Under the OpenXR settings, add the **Meta Quest** feature group and enable the Meta Quest feature in the list.
-   - iOS tab: leave Apple ARKit unchecked for now (AR packages come in Phase 1).
-3. **Project Settings → Player → Other Settings → Active Input Handling:** set to **Input System Package (New)** (or Both). The repository already sets this (`activeInputHandler: 1`), so confirm it stays set after you open the project.
-4. **Build Profiles:** create one Android profile for Quest (Android, OpenXR on) and one for phones later (Android, ARCore on, Phase 1).
-5. **Quest developer setup:** enable developer mode in the Meta Horizon app, connect with USB, and use **Build And Run**.
+1. **Install the platform modules** in Unity Hub for editor 6000.3.14f1: Android Build Support (SDK/NDK), and iOS Build Support when needed.
+2. **Accept Android SDK licenses** on the Unity-bundled SDK if Gradle fails with license errors (`sdkmanager --licenses` and install `platforms;android-32`).
+3. Keep **Unity Hub running** for batch builds so the licensing client is available.
+4. Run **XR Music Viz > Apply Project Setup**, or build with **XR Music Viz > Build Quest APK** / `QuestBuild.BuildFromBatch`.
+5. Deploy: `metavr -d <serial> app install Builds/Quest/XRMusicViz.apk` then `metavr -d <serial> app launch com.mrhegemon.xrmusicviz`.
 6. **iOS:** set your development team in Signing, then build the Xcode project and run from Xcode.
 
 ---
@@ -122,7 +124,7 @@ Grouped by area. Items marked **(M1)** etc. match PLAN §14.
 
 ## 5. Deliberately left out of M0
 
-- **AR Foundation, ARKit and ARCore packages.** Not in the manifest yet. The code detects Augmented mode by loader name (`ARKitLoader`, `ARCoreLoader`) so it compiles without them. Add the packages in the Phase 1 change, along with the AR setup code and tap placement.
+- **AR Foundation, ARKit and ARCore packages.** Added after M0 for multi-platform builds (`6.6.2`). Runtime still only *detects* Augmented mode by loader name; plane/tap placement is not implemented yet.
 - **Quest passthrough.** Not implemented. The Meta OpenXR package provides passthrough through its OpenXR features. Confirm the exact feature name in the installed package before writing code, because we have not checked it.
 - **URP.** Not used yet. The owner approved moving to URP at M1 if the effects need it (PLAN D3). Check the URP package version for Unity 6000.3 in the registry at that point.
 - **Store assets** (icons, splash, screenshots). Not created.

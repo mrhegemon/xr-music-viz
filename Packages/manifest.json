@@ -37,6 +37,11 @@
     "com.unity.modules.xr": "1.0.0",
     "com.unity.multiplayer.center": "1.0.1",
     "com.unity.test-framework": "1.4.6",
+    "com.unity.xr.androidxr-openxr": "1.4.2",
+    "com.unity.xr.arcore": "6.6.2",
+    "com.unity.xr.arfoundation": "6.6.2",
+    "com.unity.xr.arkit": "6.6.2",
+    "com.unity.xr.hands": "1.7.3",
     "com.unity.xr.management": "4.7.0",
     "com.unity.xr.meta-openxr": "2.7.0",
     "com.unity.xr.openxr": "1.19.0"

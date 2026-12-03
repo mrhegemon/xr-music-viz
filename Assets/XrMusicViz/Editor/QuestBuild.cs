@@ -1,0 +1,81 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace XrMusicViz.EditorTools
+{
+    /// <summary>
+    /// Builds an Android ARM64 APK for Meta Quest. Run ProjectSetup first so OpenXR is enabled.
+    /// </summary>
+    public static class QuestBuild
+    {
+        const string DefaultApkPath = "Builds/Quest/XRMusicViz.apk";
+
+        [MenuItem("XR Music Viz/Build Quest APK")]
+        public static void BuildFromMenu()
+        {
+            BuildApk(DefaultApkPath, development: true);
+        }
+
+        /// <summary>
+        /// Command-line:
+        /// Unity -batchmode -nographics -projectPath . -executeMethod XrMusicViz.EditorTools.QuestBuild.BuildFromBatch -quit
+        /// Optional: -buildOutput Builds/Quest/XRMusicViz.apk
+        /// </summary>
+        public static void BuildFromBatch()
+        {
+            ProjectSetup.Apply();
+            string output = GetArg("-buildOutput") ?? DefaultApkPath;
+            bool development = GetArg("-development") != "0";
+            BuildApk(output, development);
+        }
+
+        public static void BuildApk(string relativeOrAbsolutePath, bool development)
+        {
+            string outputPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), relativeOrAbsolutePath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? "Builds/Quest");
+
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+            EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/Scenes/Main.unity" },
+                locationPathName = outputPath,
+                target = BuildTarget.Android,
+                targetGroup = BuildTargetGroup.Android,
+                options = development
+                    ? BuildOptions.Development | BuildOptions.AllowDebugging
+                    : BuildOptions.None
+            };
+
+            Debug.Log($"XR Music Viz: building Quest APK → {outputPath} (development={development})");
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildSummary summary = report.summary;
+
+            if (summary.result != BuildResult.Succeeded)
+            {
+                throw new Exception($"XR Music Viz: Quest APK build failed: {summary.result} ({summary.totalErrors} errors)");
+            }
+
+            Debug.Log($"XR Music Viz: Quest APK ready at {outputPath} ({summary.totalSize} bytes, {summary.totalTime})");
+        }
+
+        static string GetArg(string name)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (string.Equals(args[i], name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return args[i + 1];
+                }
+            }
+
+            return null;
+        }
+    }
+}
