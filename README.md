@@ -40,23 +40,54 @@ Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review pa
 ## What works today
 
 - **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, looped Inspector / StreamingAssets clips. System / loopback capture is plumbed for permissions and documented by the audio stream (see sibling docs below).
-- **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands, smoothing, auto gain, loudness, RMS, onset, bass/mid/treble, spectral centroid, waveform buffer, multi-band beat detectors.
-- **Visualizations:** Overhead chandelier set (crown / multi-ring / terrain / waveforms / particles / parity visuals / richer FX) plus legacy Radial Bars and Spectrogram Panel.
-- **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough.
-- **Input:** keyboard in the editor, tap on phones, Quest controllers (table below).
-- **XR modes:** Flat, Immersive (OpenXR), Augmented (ARKit / ARCore detection).
+- **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
+- **Visualizations:** Overhead chandelier set with rich FX (particles, bloom proxies, trails, stem/band layers) plus legacy Radial Bars and Spectrogram Panel. See [Visualizations](#visualizations) below and Project store `docs/viz-fx-upgrade.md`.
+- **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough.
+- **Input:** **hands-first** (XR Hands poke HUD + pinch grab/scale), Quest controllers A/B/X/Y as fallback, keyboard in the editor, tap on phones.
+- **World-space HUD:** in-headset status + poke buttons (Source / Visual / Palette / Look / Recenter / Pin). Desktop `OnGUI` is a mirror only.
+- **XR modes:** Flat, Immersive (OpenXR loader active) and Augmented (ARKit or ARCore loader; detection only).
+
+## Visualizations
+
+Overhead chandeliers hang above the head (AR passthrough or VR void). Cycle with **[V]** / tap / right B. Palettes **[P]**, sources **[S]** are unchanged.
+
+| Cluster | Modes |
+|---|---|
+| Spectrum fixtures | Crown Bars, Multi-Ring Spectrum, Pillar Field, Radial Bars |
+| Waves / terrain | Ripple Terrain, Dual-Hub Wave Bridge, Circular Wave Halo, Sphere Wave Cage, Synthwave Canopy, Spectrogram Canopy / Panel |
+| Particles / bloom / trails | Orbital Particle Orb, Jagged Neon Ribbons, Pulse Starburst, Hard-Cut Burst, **Bloom Nova**, **Particle Cascade Canopy**, **Aurora Ribbon Bloom** |
+| Stem / feedback layers | Spiral Ribbons, Tiered Halos, **Stem Band Layers**, **Feedback Trail Vortex** |
+
+FX helpers live in `VisualUtil` (rich particles with trails, motion trails, additive bloom shells, feedback afterimage buffers). Clears stay black/transparent for passthrough — viz draws only emissive geometry.
+
+Review stills (concept previews; swap for Editor captures when available):
+
+![Crown Bars FX](docs/asap-viz/crown-bars-fx-preview.jpg)
+
+![Bloom Nova](docs/asap-viz/bloom-nova-preview.jpg)
+
+![Stem Band Layers](docs/asap-viz/stem-band-layers-preview.jpg)
+
+![Feedback Trail Vortex](docs/asap-viz/feedback-trail-vortex-preview.jpg)
+
+![Particle Cascade Canopy](docs/asap-viz/particle-cascade-canopy-preview.jpg)
+
+![Aurora Ribbon Bloom](docs/asap-viz/aurora-ribbon-bloom-preview.jpg)
 
 ## Controls
 
-| Action | Keyboard | Touch | Quest controllers |
-|---|---|---|---|
-| Next audio source | `S` | | Right primary (A) |
-| Next visualization | `V` | Tap | Right secondary (B) |
-| Next palette | `P` | | Left primary (X) |
-| Toggle background | `B` | | Left secondary (Y) |
-| Recentre the visualizer | `R` | | Planned |
+| Action | Hands | Keyboard | Touch | Quest controllers |
+|---|---|---|---|---|
+| Next audio source | Poke **Source** | `S` | | Right primary (A) |
+| Next visualization | Poke **Visual** | `V` | Tap | Right secondary (B) |
+| Next palette | Poke **Palette** | `P` | | Left primary (X) |
+| Toggle background | Poke **Look** | `B` | | Left secondary (Y) |
+| Recentre the visualizer | Poke **Recenter** | `R` | | Menu button |
+| Pin / unpin chandelier | Poke **Pin** | | | |
+| Move chandelier | Pinch near stage | | | Grip near stage |
+| Scale chandelier | Two-hand pinch | | | Two grips near stage |
 
-The visualizer is placed 2.5 m in front of the viewer after startup (chandeliers sit overhead). Recentre if you move.
+Overhead chandeliers sit above and slightly forward after startup. Recentre or grab/pin if you move. Hands UX details: Project store `docs/hands-ux.md` (screenshots in `media/asap-ux/`).
 
 ## Requirements
 
@@ -103,10 +134,10 @@ Assets/
     Core/              engine-free DSP
     Runtime/
       Audio/           IAudioInput: microphone, demo, clips (+ loopback when merged)
-      Visuals/         chandelier + legacy visualizations
+      Visuals/         chandelier + FX helpers + legacy visualizations
       Look/            palettes and backgrounds
-      App/             MusicVizApp, XR mode detection
-    Editor/            ProjectSetup, per-platform builds, Apple capabilities
+      App/             MusicVizApp, XR mode detection, Hands (HUD / poke / grab)
+    Editor/            ProjectSetup, per-platform builds, Apple capabilities, HandsUxCapture
     Tests/
   Plugins/
     Android/           RECORD_AUDIO + MODIFY_AUDIO_SETTINGS (+ Quest VR activity merge)
@@ -115,7 +146,8 @@ Assets/
   Scenes/Main.unity
 docs/
   PLAN.md  REFERENCES.md  NOTES.md  LICENSING.md
-  media/                 README screenshots (mirrors Project store asap-devices)
+  media/                 platform screenshots (asap-devices mirror)
+  asap-viz/              viz FX review stills
 ```
 
 ## Related docs (Project store)
@@ -125,7 +157,7 @@ In the Music Viz XR Cursor Project store (not committed here):
 - All-device package — `docs/all-devices-readme.md` · `media/asap-devices/`
 - Loopback / system audio — `docs/loopback-audio.md` · `media/asap-audio/`
 - Viz FX upgrade — `docs/viz-fx-upgrade.md` · `media/asap-viz/`
-- Hands UX — pending
+- Hands UX — `docs/hands-ux.md` · `media/asap-ux/` (merged via #7)
 - Also: `docs/visualizer-parity.md`, `docs/chandelier-visualizers.md`, `docs/multi-platform-status.md`
 
 ## Privacy

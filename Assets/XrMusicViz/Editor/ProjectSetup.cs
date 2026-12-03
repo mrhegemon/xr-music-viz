@@ -285,6 +285,8 @@ namespace XrMusicViz.EditorTools
         const string MetaSessionFeatureId = "com.unity.openxr.feature.arfoundation-meta-session";
         const string CompositionLayersFeatureId = "com.unity.openxr.feature.compositionlayers";
         const string MetaLifeCycleFeatureId = "MetaOpenXR-OpenXRLifeCycle";
+        const string HandTrackingFeatureId = "com.unity.openxr.feature.input.handtracking";
+        const string MetaHandTrackingAimFeatureId = "com.unity.openxr.feature.input.metahandtrackingaim";
 
         /// <summary>
         /// Enables OpenXR as the XR loader for a build target.
@@ -337,6 +339,10 @@ namespace XrMusicViz.EditorTools
 
             EnableOpenXrFeature(group, OculusTouchControllerProfile.featureId);
             EnableOpenXrFeature(group, MetaQuestTouchPlusControllerProfile.featureId);
+            // Hands-first UX: OpenXR Hand Tracking + Meta aim (pinch) for Quest/Meta OpenXR targets
+            // and Standalone (Meta XR Simulator). Always attempt — missing features log a warning.
+            EnableOpenXrFeature(group, HandTrackingFeatureId);
+            EnableOpenXrFeature(group, MetaHandTrackingAimFeatureId);
 
             // Android XR package registers OpenXR features; enable any whose id contains "androidxr".
             if (enableAndroidXrFeatures)
@@ -345,6 +351,7 @@ namespace XrMusicViz.EditorTools
             }
 
             EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, perTarget, true);
+            AssetDatabase.SaveAssets();
         }
 
         static void EnableAndroidXrOpenXrFeatures(BuildTargetGroup group)

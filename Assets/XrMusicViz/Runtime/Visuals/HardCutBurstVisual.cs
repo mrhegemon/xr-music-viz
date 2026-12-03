@@ -55,8 +55,8 @@ namespace XrMusicViz.Visuals
             _inner = VisualUtil.MakeLine(_rig, "Inner", Context.BarMaterial, 0.014f, OrbitPoints);
             _inner.loop = true;
 
-            _particleMat = VisualUtil.ParticleMaterial(Context.BarMaterial);
-            _burst = VisualUtil.MakeGlowParticles(_rig, "Cut Burst", _particleMat, 120);
+            _particleMat = VisualUtil.CreateOwnedParticleMaterial(Context.BarMaterial);
+            _burst = VisualUtil.MakeRichParticles(_rig, "Cut Burst", _particleMat, 160, trails: true, lifetime: 0.85f);
             var emission = _burst.emission;
             emission.rateOverTime = 0f;
         }
