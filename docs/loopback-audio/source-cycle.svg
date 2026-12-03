@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0c141a"/>
+      <stop offset="100%" stop-color="#1a222c"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#7dffb3"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="48" y="56" fill="#e8eef4" font-family="Georgia, serif" font-size="28">[S] audio source cycle</text>
+  <text x="48" y="92" fill="#8fa3b5" font-family="Helvetica, Arial, sans-serif" font-size="15">Loopback is first-class alongside Microphone, Demo signal, and clips</text>
+
+  <g font-family="Helvetica, Arial, sans-serif">
+    <rect x="80" y="200" width="220" height="100" rx="12" fill="#1c2a36" stroke="#3d5568"/>
+    <text x="120" y="255" fill="#e8eef4" font-size="20">Microphone</text>
+
+    <line x1="300" y1="250" x2="360" y2="250" stroke="#7dffb3" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="370" y="200" width="220" height="100" rx="12" fill="#1c2a36" stroke="#3d5568"/>
+    <text x="420" y="255" fill="#e8eef4" font-size="20">Demo signal</text>
+
+    <line x1="590" y1="250" x2="650" y2="250" stroke="#7dffb3" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="660" y="190" width="240" height="120" rx="12" fill="#143028" stroke="#7dffb3" stroke-width="2"/>
+    <text x="720" y="245" fill="#7dffb3" font-size="22">Loopback</text>
+    <text x="700" y="280" fill="#9fb0c3" font-size="14">system / YouTube / Spotify</text>
+
+    <line x1="900" y1="250" x2="960" y2="250" stroke="#7dffb3" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="970" y="200" width="220" height="100" rx="12" fill="#1c2a36" stroke="#3d5568"/>
+    <text x="1035" y="255" fill="#e8eef4" font-size="20">Clip (…)</text>
+  </g>
+
+  <rect x="80" y="400" width="1110" height="220" rx="10" fill="#141e26" stroke="#2f4150"/>
+  <text x="110" y="450" fill="#e8eef4" font-family="Helvetica, Arial, sans-serif" font-size="18">Selection rules</text>
+  <text x="110" y="495" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">• Only available sources are offered (iOS omits Loopback).</text>
+  <text x="110" y="530" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">• Selecting Loopback calls Start() → permission / BlackHole / capture.</text>
+  <text x="110" y="565" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">• MusicVizApp.SelectLoopback() and LoopbackHudLine support world-space HUD hooks.</text>
+  <text x="110" y="600" fill="#d7e2ee" font-family="Helvetica, Arial, sans-serif" font-size="15">• Keyboard [S] · Quest right primary (A) · same cycle as before.</text>
+</svg>

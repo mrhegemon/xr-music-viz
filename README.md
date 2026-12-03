@@ -10,14 +10,14 @@ A 3D music visualization suite for XR that reacts to live audio. Overhead chande
 
 ## Platform matrix
 
-| Platform | Menu / batch | XR | Mic + future loopback plumbing | Status |
+| Platform | Menu / batch | XR | Mic + Loopback | Status |
 |---|---|---|---|---|
-| **Quest 3** | Build Quest APK | OpenXR + Meta | `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS` | APK built · ran on hardware |
-| **Android AR** | Build Android AR APK | ARCore | mic + camera | APK built · ran on XR_Glasses AVD |
-| **Android XR** | Build Android XR APK | OpenXR + Android XR | same Android mic perms | APK installs · need physical HMD (emulator has no Unity OpenXR) |
-| **iOS AR** | Build iOS… / Simulator | ARKit | `NSMicrophoneUsageDescription` + Privacy Manifest | Simulator launch OK · device AR next |
-| **visionOS** | Build visionOS… | Windowed player | same Apple usage strings | Simulator Flat OK · PolySpatial needs Unity Pro |
-| **macOS simulator** | Build macOS Simulator Player | Standalone OpenXR + Meta | mic usage string + `audio-input` entitlements | Meta XR Simulator OK |
+| **Quest 3** | Build Quest APK | OpenXR + Meta | mic + best-effort AudioPlaybackCapture | APK built · ran on hardware |
+| **Android AR** | Build Android AR APK | ARCore | mic + MediaProjection loopback (API 29+) | APK built · ran on XR_Glasses AVD |
+| **Android XR** | Build Android XR APK | OpenXR + Android XR | same Android mic/loopback perms | APK installs · need physical HMD (emulator has no Unity OpenXR) |
+| **iOS AR** | Build iOS… / Simulator | ARKit | mic only (no 3P system audio) | Simulator launch OK · device AR next |
+| **visionOS** | Build visionOS… | Windowed player | mic only (no 3P system audio) | Simulator Flat OK · PolySpatial needs Unity Pro |
+| **macOS simulator** | Build macOS Simulator Player | Standalone OpenXR + Meta | mic + BlackHole/Multi-Output loopback | Meta XR Simulator OK |
 
 Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review package: `docs/all-devices-readme.md` · `media/asap-devices/` (Cursor Project store, not this git tree).
 
@@ -39,7 +39,7 @@ Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review pa
 
 ## What works today
 
-- **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, looped Inspector / StreamingAssets clips. System / loopback capture is plumbed for permissions and documented by the audio stream (see sibling docs below).
+- **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, **Loopback / system audio** (YouTube/Spotify/browser where the OS allows), and looped Inspector / StreamingAssets clips.
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
 - **Visualizations:** Overhead chandelier set with rich FX (particles, bloom proxies, trails, stem/band layers) plus legacy Radial Bars and Spectrogram Panel. See [Visualizations](#visualizations) below and Project store `docs/viz-fx-upgrade.md`.
 - **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough.
@@ -78,7 +78,7 @@ Review stills (concept previews; swap for Editor captures when available):
 
 | Action | Hands | Keyboard | Touch | Quest controllers |
 |---|---|---|---|---|
-| Next audio source | Poke **Source** | `S` | | Right primary (A) |
+| Next audio source (Mic / Demo / **Loopback** / clips) | Poke **Source** | `S` | | Right primary (A) |
 | Next visualization | Poke **Visual** | `V` | Tap | Right secondary (B) |
 | Next palette | Poke **Palette** | `P` | | Left primary (X) |
 | Toggle background | Poke **Look** | `B` | | Left secondary (Y) |
@@ -133,7 +133,7 @@ Assets/
   XrMusicViz/
     Core/              engine-free DSP
     Runtime/
-      Audio/           IAudioInput: microphone, demo, clips (+ loopback when merged)
+      Audio/           IAudioInput: microphone, demo, loopback, clips
       Visuals/         chandelier + FX helpers + legacy visualizations
       Look/            palettes and backgrounds
       App/             MusicVizApp, XR mode detection, Hands (HUD / poke / grab)
@@ -150,6 +150,25 @@ docs/
   asap-viz/              viz FX review stills
 ```
 
+## Loopback / system audio
+
+Drive visuals from music playing in **YouTube, Spotify, or a browser** (or any other app) when the platform allows system capture. Press **`[S]`** / poke **Source** until **Source: Loopback**. Details, platform limits, and setup: [docs/LOOPBACK.md](docs/LOOPBACK.md).
+
+| Platform | Path |
+|---|---|
+| Android 10+ | MediaProjection consent + `AudioPlaybackCapture` (apps may opt out) |
+| Quest | Same Android path, best-effort (opt-outs / headset limits common) |
+| macOS | BlackHole / Multi-Output virtual device (ScreenCaptureKit guidance in the doc) |
+| iOS / visionOS | Not available for third-party apps — use Mic, Demo, or clips |
+
+![Loopback capturing HUD](docs/loopback-audio/hud-loopback-capturing.svg)
+
+![Source cycle including Loopback](docs/loopback-audio/source-cycle.svg)
+
+![Platform matrix](docs/loopback-audio/platform-matrix.svg)
+
+![Permission and device-missing states](docs/loopback-audio/hud-loopback-permission.svg)
+
 ## Related docs (Project store)
 
 In the Music Viz XR Cursor Project store (not committed here):
@@ -162,7 +181,7 @@ In the Music Viz XR Cursor Project store (not committed here):
 
 ## Privacy
 
-Microphone (and system audio when the user allows capture) is analysed **on the device**. It is not recorded, stored, or uploaded. Android / Quest declare `RECORD_AUDIO`; iOS / visionOS / macOS ship microphone usage strings; iOS includes a Privacy Manifest with tracking off.
+Microphone and loopback audio are analysed **on the device**. They are not recorded, stored, or uploaded. Android / Quest declare `RECORD_AUDIO` (+ MediaProjection consent for loopback); iOS / visionOS / macOS ship microphone usage strings; iOS includes a Privacy Manifest with tracking off.
 
 ## Credits and references
 

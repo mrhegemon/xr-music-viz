@@ -64,6 +64,9 @@ namespace XrMusicViz.App
         XrMode _xrMode;
         GUIStyle _hudStyle;
 
+        // --- Loopback audio (system capture) region: owned by the loopback stream; keep diffs minimal. ---
+        LoopbackInput _loopback;
+
         #region Hands UX
         readonly HandsPointer _handsPointer = new HandsPointer();
         readonly WorldSpaceHud _worldHud = new WorldSpaceHud();
@@ -108,6 +111,9 @@ namespace XrMusicViz.App
             _vrRoom.Attach(transform, _context.BarMaterial);
             _sources.Add(new MicrophoneInput());
             _sources.Add(new SyntheticInput(MicrophoneInput.PreferredSampleRate));
+            // Loopback is first-class in the [S] cycle when the platform can attempt it (iOS stays hidden).
+            _loopback = new LoopbackInput();
+            if (_loopback.IsAvailable) _sources.Add(_loopback);
             foreach (AudioClip clip in demoClips)
             {
                 if (clip != null) _sources.Add(new ClipInput(clip));
@@ -233,6 +239,10 @@ namespace XrMusicViz.App
             Camera head = Camera.main;
             if (head != null) _vrRoom.FollowHead(head.transform);
 
+            // Loopback: poll native permission / capture even while awaiting consent.
+            if (_source is LoopbackInput activeLoopback) activeLoopback.Tick();
+            else _loopback?.Tick();
+
             #region Hands UX
             if (_chandelier.Pinned || _chandelier.IsManipulating)
             {
@@ -341,9 +351,16 @@ namespace XrMusicViz.App
 
         void RefreshWorldHudStatus()
         {
+            string source = _source?.DisplayName ?? "none";
+            // Loopback status rides the existing Source line — no Hands UX ownership.
+            if (_source is LoopbackInput && _loopback != null)
+            {
+                source = $"{source} ({LoopbackStatusPresenter.StateLabel(_loopback.State)})";
+            }
+
             _worldHud.SetStatus(
                 _xrMode.ToString(),
-                _source?.DisplayName ?? "none",
+                source,
                 _visual?.Name ?? "none",
                 _palettes != null && _palettes.Length > 0 ? _palettes[_paletteIndex].Name : "none",
                 _background.Mode.ToString(),
@@ -392,6 +409,21 @@ namespace XrMusicViz.App
 
         /// <summary>Used by automation / recording scripts.</summary>
         public void SelectVisualByIndex(int index) => ActivateVisual(index);
+
+        /// <summary>World-space HUD / hands UX can bind this without owning the capture path.</summary>
+        public string LoopbackHudLine =>
+            _loopback != null ? LoopbackStatusPresenter.FormatHudLine(_loopback) : "Loopback: (none)";
+
+        /// <summary>True when Loopback is the active [S] source.</summary>
+        public bool IsLoopbackSelected => _source is LoopbackInput;
+
+        /// <summary>Selects Loopback when available (triggers permission / device setup on Start).</summary>
+        public bool SelectLoopback()
+        {
+            if (_loopback == null || !_loopback.IsAvailable) return false;
+            SelectSource(_loopback);
+            return true;
+        }
 
         /// <summary>Used by automation / recording scripts. Matches clip name substring (case-insensitive).</summary>
         public bool SelectClipByName(string nameSubstring)
@@ -559,6 +591,11 @@ namespace XrMusicViz.App
                 $"Visual: {_visual?.Name}   [V or tap] change    Palette: {_palettes[_paletteIndex].Name}   [P] change", _hudStyle);
             GUI.Label(new Rect(12, 54, 1200, 20),
                 $"Background: {_background.Mode}   [B]/[T]    Recentre [R]/menu    {hands} · stage {pin} · poke HUD in XR", _hudStyle);
+            // Loopback status / permissions / errors — flat HUD hook; world-space HUD uses LoopbackHudLine via Source.
+            if (_loopback != null && (_source is LoopbackInput || _loopback.State != LoopbackCaptureState.Idle))
+            {
+                GUI.Label(new Rect(12, 76, 1400, 40), LoopbackHudLine, _hudStyle);
+            }
         }
 
         static Material FallbackMaterial(string shaderName)
