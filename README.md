@@ -2,7 +2,7 @@
 
 A 3D music visualization suite for XR that reacts to live audio. Overhead chandelier visuals in AR passthrough and VR, with a flat fallback everywhere.
 
-**Status:** overhead chandeliers plus the room-scale Tónandi organisms, for Quest, phone AR, Android XR, visionOS (windowed), the macOS OpenXR simulator, and a resizable desktop window. Forty-one visuals, six palettes, four backgrounds. Hands poke and pinch when a headset is tracking; the on-screen panel covers desktop and phones. The plan is in [docs/PLAN.md](docs/PLAN.md). A 2026-12-02 reference re-review is in [Review notes](#review-notes-2026-12-02).
+**Status:** overhead chandeliers plus the room-scale Tónandi organisms and four flocks, for Quest, phone AR, Android XR, visionOS (windowed), the macOS OpenXR simulator, and a resizable desktop window. Forty-five visuals, six palettes, four backgrounds. Hands poke and pinch when a headset is tracking; the on-screen panel covers desktop and phones. The plan is in [docs/PLAN.md](docs/PLAN.md). A 2026-12-02 reference re-review is in [Review notes](#review-notes-2026-12-02).
 
 **Targets:** Meta Quest 3 · Android AR (ARCore) · Android XR · iOS AR (ARKit) · visionOS (windowed) · macOS Meta XR Simulator.
 
@@ -43,7 +43,7 @@ Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review pa
 
 - **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, **Loopback / system audio** (YouTube/Spotify/browser where the OS allows), and looped Inspector / StreamingAssets clips.
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
-- **Visualizations:** 41 modes. Indices 0–21 are the shipped chandeliers (Radial Bars at 20, Spectrogram Panel at 21). Tónandi organisms stay at 22–28. The twelve expansion chandeliers follow in their original order at 29–40.
+- **Visualizations:** 45 modes. Indices 0–21 are the shipped chandeliers (Radial Bars at 20, Spectrogram Panel at 21). Tónandi organisms stay at 22–28. The twelve expansion chandeliers follow at 29–40. Four flocks follow at 41–44.
 - **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough. Solid / Gradient / Synthwave show a simple VR room cue on desktop and in VR. Passthrough hides it.
 - **Input:** hands-first in XR (poke HUD, pinch grab, two-hand scale), Quest controllers A/B/X/Y, keyboard, and the on-screen buttons. A tap outside the panel still cycles visuals.
 - **UI:** world-space HUD and an on-screen panel. Both show source, visual, palette, background, pin, and recenter.
@@ -61,6 +61,7 @@ Overhead chandeliers hang above the head (AR passthrough or VR void). Cycle with
 | Stem / feedback layers | Spiral Ribbons, Tiered Halos, Stem Band Layers, Feedback Trail Vortex |
 | Tónandi organisms (22–28) | **Filament Meadow**, **Crimson Branch**, **Tendril Quartet**, **Lumen Trail**, **Wire Terrain**, **Neural Veil**, **Tónandi Grove** |
 | Expansion chandeliers (29–40) | **Crystal Drops**, **Helix Lanterns**, **Pendulum Crown**, **Arc Lattice**, **Lotus Canopy**, **Comet Halo**, **Rain Veil**, **Kaleidoscope Fan**, **Gyro Gimbal**, **Constellation Mobile**, **Wave Curtain**, **Chroma Flower** |
+| Flocks (41–44) | **Spore Flock**, **Lantern School**, **Kite Swarm**, **Firefly Drift** |
 
 FX helpers live in `VisualUtil` (rich particles with trails, motion trails, additive bloom shells, feedback afterimage buffers). Clears stay black/transparent for passthrough — viz draws only emissive geometry.
 
@@ -81,6 +82,17 @@ Six organisms at indices 22–28. Indices 0–21 are unchanged (Filament Meadow 
 The grove is the scene-sized mode: a meadow about 6.5 m across, a wire sheet about 6.6 m across, a branch and ring a couple of metres tall, and the other organisms spread through that volume. Strands are ribbon meshes, so the whole grove stays under about 70 renderers. That fits the plan ceilings for Quest 3 (150 draws / 200k triangles, 72 Hz floor) and phones (100 draws / 150k triangles), and it fits XREAL Aura (Snapdragon Reality Elite, 1920×1200 per eye, 70° view, up to 120 Hz). Aura is optical see-through with a narrower view, so the content is emissive ribbons you turn and walk through, not a solid wall. The 70° cone does not hold the whole field at once.
 
 The three touch creatures are **Lumen Trail**, **Wire Terrain**, and **Neural Veil**. On desktop the mouse is mapped into the chandelier volume (a level gaze never hits the overhead plane). Hold the left button to pinch or draw. In XR the same path uses the hands pointer, with controllers when hands are not tracked. The chandelier does not spin the camera.
+
+### Flocks
+
+Four schools appended after Chroma Flower. They share one steering model: separation, alignment, and cohesion. Bass sets cruise speed, mids tighten the school, treble pushes neighbors apart, and a beat adds a dash. A nearby pointer scatters them. A pinch draws them in.
+
+| # | Name | Body | Steering |
+|---|---|---|---|
+| 41 | Spore Flock | 48 short motes in a tight ball | Strong cohesion, short neighbor range |
+| 42 | Lantern School | 36 longer ribbons with a forward bias | Alignment leads |
+| 43 | Kite Swarm | 24 wide kites on a flat plane | Wider spacing, tails stay level |
+| 44 | Firefly Drift | 40 slow blinkers that bob | Soft alignment, treble sets the blink |
 
 Gallery (sim renders of the shipped geometry — the same positions the ribbons use — not headset captures; Unity 6000.3.14f1 was not available to record the player):
 

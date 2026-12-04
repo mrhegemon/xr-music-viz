@@ -49,7 +49,11 @@ namespace XrMusicViz.Visuals
                 new GyroGimbalVisual(),
                 new ConstellationMobileVisual(),
                 new WaveCurtainVisual(),
-                new ChromaFlowerVisual()
+                new ChromaFlowerVisual(),
+                new SporeFlockVisual(),
+                new LanternSchoolVisual(),
+                new KiteSwarmVisual(),
+                new FireflyDriftVisual()
             };
         }
     }
