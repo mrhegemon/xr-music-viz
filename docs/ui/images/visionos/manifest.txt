@@ -1,0 +1,35 @@
+note: visionos simulator windowed
+mode: Flat
+platform: VisionOS
+resolution: 1280x720
+primary: onscreen-panel
+capture: unity-game-view
+file: onscreen-panel.png music="Normal  B---- M---- T----  -- bpm" source="Clip (dopamine-by-kv)" visual="Crown Bars" palette="Synthwave" background="Solid" feel="Normal" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/onscreen-panel.png
+file: world-hud.png music="Normal  B---- M---- T----  -- bpm" source="Clip (dopamine-by-kv)" visual="Crown Bars" palette="Synthwave" background="Solid" feel="Normal" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/world-hud.png
+source-from: Clip (dopamine-by-kv)
+source-to: Clip (elevation-by-damtaro)
+file: source.png music="Normal  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Crown Bars" palette="Synthwave" background="Solid" feel="Normal" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/source.png
+visual-from: Crown Bars
+visual-to: Multi-Ring Spectrum
+palette-from: Synthwave
+palette-to: Ocean
+file: visual-palette.png music="Normal  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Solid" feel="Normal" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/visual-palette.png
+feel-calm: Calm
+file: feel-calm.png music="Calm  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Solid" feel="Calm" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/feel-calm.png
+feel-normal: Normal
+file: feel-normal.png music="Normal  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Solid" feel="Normal" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/feel-normal.png
+feel-live: Live
+file: feel-live.png music="Live  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Solid" feel="Live" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/feel-live.png
+meter-source: Demo signal
+music-line: Normal  B#### M##-- T#---  133 bpm  BEAT
+music-beat-frame: True
+music-bpm: 133
+file: music-meter.png music="Normal  B#### M##-- T#---  133 bpm  BEAT" source="Demo signal" visual="Multi-Ring Spectrum" palette="Ocean" background="Solid" feel="Normal" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/music-meter.png
+background-from: Solid
+background-to: Gradient
+file: background.png music="Normal  B###- M#--- T----  126 bpm" source="Demo signal" visual="Multi-Ring Spectrum" palette="Ocean" background="Gradient" feel="Normal" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/background.png
+recenter: PlaceStage
+file: recenter.png music="Normal  B###- M#--- T#---  126 bpm" source="Demo signal" visual="Multi-Ring Spectrum" palette="Ocean" background="Gradient" feel="Normal" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/recenter.png
+loopback-selected: False
+loopback-line: Loopback [iOS]: unsupported — iOS / visionOS: system audio capture is unavailable for third-party apps. Use Microphone, Demo signal, or clips.
+file: loopback-status.png music="Normal  B###- M#--- T----  123 bpm" source="Demo signal" visual="Multi-Ring Spectrum" palette="Ocean" background="Gradient" feel="Normal" saved=/Users/liam/Library/Developer/CoreSimulator/Devices/60A5580F-E61B-4987-B959-7254BAA2D575/data/Containers/Data/Application/BD695218-44B9-4B61-97D6-41F9E900428E/Documents/ui-screens/loopback-status.png
