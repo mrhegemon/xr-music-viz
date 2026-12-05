@@ -67,7 +67,11 @@ namespace XrMusicViz.Core
             new Entry("GyroGimbalVisual", "Gyro Gimbal"),
             new Entry("ConstellationMobileVisual", "Constellation Mobile"),
             new Entry("WaveCurtainVisual", "Wave Curtain"),
-            new Entry("ChromaFlowerVisual", "Chroma Flower")
+            new Entry("ChromaFlowerVisual", "Chroma Flower"),
+            new Entry("SporeFlockVisual", "Spore Flock"),
+            new Entry("LanternSchoolVisual", "Lantern School"),
+            new Entry("KiteSwarmVisual", "Kite Swarm"),
+            new Entry("FireflyDriftVisual", "Firefly Drift")
         };
 
         public const int FilamentMeadow = 22;
@@ -90,6 +94,10 @@ namespace XrMusicViz.Core
         public const int ConstellationMobile = 38;
         public const int WaveCurtain = 39;
         public const int ChromaFlower = 40;
+        public const int SporeFlock = 41;
+        public const int LanternSchool = 42;
+        public const int KiteSwarm = 43;
+        public const int FireflyDrift = 44;
 
         public static int Count => Entries.Length;
 
@@ -100,9 +108,9 @@ namespace XrMusicViz.Core
 
         public static void Validate()
         {
-            if (Entries.Length != 41)
+            if (Entries.Length != 45)
             {
-                throw new InvalidOperationException("catalog length " + Entries.Length + " != 41");
+                throw new InvalidOperationException("catalog length " + Entries.Length + " != 45");
             }
 
             var seen = new HashSet<string>();
@@ -143,7 +151,11 @@ namespace XrMusicViz.Core
             Expect(Entries[ConstellationMobile].DisplayName == "Constellation Mobile", "constellation");
             Expect(Entries[WaveCurtain].DisplayName == "Wave Curtain", "curtain");
             Expect(Entries[ChromaFlower].DisplayName == "Chroma Flower", "flower");
-            Expect(ChromaFlower == Entries.Length - 1, "flower is last");
+            Expect(Entries[SporeFlock].DisplayName == "Spore Flock", "spore flock");
+            Expect(Entries[LanternSchool].DisplayName == "Lantern School", "lantern school");
+            Expect(Entries[KiteSwarm].DisplayName == "Kite Swarm", "kite swarm");
+            Expect(Entries[FireflyDrift].DisplayName == "Firefly Drift", "firefly drift");
+            Expect(FireflyDrift == Entries.Length - 1, "firefly drift is last");
         }
 
         internal static void Expect(bool ok, string message)

@@ -14,6 +14,7 @@ namespace XrMusicViz.Core
             VisualCatalogContract.Validate();
             ValidateAppSource(musicVizAppSource);
             TonandiSimChecks.Run();
+            FlockChecks.Run();
         }
 
         public static void ValidateAppSource(string source)
