@@ -254,5 +254,53 @@ namespace XrMusicViz.App.Hands
             return mesh;
         }
 
+        /// <summary>Screen rect of the world HUD in top-left GUI space, for screenshot crops.</summary>
+        public bool TryScreenRect(Camera cam, float padding, out Rect guiRect)
+        {
+            guiRect = default;
+            if (cam == null || _root == null || !_visible) return false;
+
+            Renderer[] renderers = _root.GetComponentsInChildren<Renderer>();
+            if (renderers == null || renderers.Length == 0) return false;
+
+            float minX = float.MaxValue;
+            float minY = float.MaxValue;
+            float maxX = float.MinValue;
+            float maxY = float.MinValue;
+            bool any = false;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] == null) continue;
+                Bounds bounds = renderers[i].bounds;
+                Vector3 center = bounds.center;
+                Vector3 extents = bounds.extents;
+                for (int xi = -1; xi <= 1; xi += 2)
+                {
+                    for (int yi = -1; yi <= 1; yi += 2)
+                    {
+                        for (int zi = -1; zi <= 1; zi += 2)
+                        {
+                            Vector3 world = center + Vector3.Scale(extents, new Vector3(xi, yi, zi));
+                            Vector3 screen = cam.WorldToScreenPoint(world);
+                            if (screen.z <= 0.01f) continue;
+                            any = true;
+                            if (screen.x < minX) minX = screen.x;
+                            if (screen.y < minY) minY = screen.y;
+                            if (screen.x > maxX) maxX = screen.x;
+                            if (screen.y > maxY) maxY = screen.y;
+                        }
+                    }
+                }
+            }
+
+            if (!any || maxX - minX < 8f || maxY - minY < 8f) return false;
+            minX -= padding;
+            minY -= padding;
+            maxX += padding;
+            maxY += padding;
+            guiRect = new Rect(minX, Screen.height - maxY, maxX - minX, maxY - minY);
+            return true;
+        }
+
     }
 }

@@ -1,0 +1,52 @@
+# UI screen audit
+
+Captured **5 Dec 2026, morning** (America/Los_Angeles) on LiamBook, Unity **6000.3.14f1**, from `origin/main` (`e860caa`).
+
+Each file below is one device. Shots are one UI surface or one panel state, not a single frame of the whole scene. Where a target did not produce pixels, the page says so.
+
+| Device | What was captured | Page |
+|---|---|---|
+| Desktop / macOS windowed | Editor Game view, Flat, 1600×900. On-screen panel, world HUD, source, visual/palette, Feel, meter, loopback, background, recenter | [desktop-macos.md](desktop-macos.md) |
+| Quest 3 (`2G0YC1ZF8G02NG`) | Tour ran on the headset (Immersive). Game-view PNGs were black. Not a worn compositor capture | [quest-3.md](quest-3.md) |
+| Android phone AR (ARCore) | Not run. No phone connected, emulator not booted, ARCore APK not rebuilt | [android-phone-ar.md](android-phone-ar.md) |
+| Android XR | Profile APK built and installed on the XREAL puck. OpenXR started, then the 1536×960 window was removed before the UI drew. Screencap black. Emulator not booted | [android-xr.md](android-xr.md) |
+| iOS AR | Not run. Simulator was shut down; no new Xcode build | [ios-ar.md](ios-ar.md) |
+| visionOS windowed | Not run. Simulator was shut down; Unity Personal, so windowed only | [visionos.md](visionos.md) |
+| XREAL optical see-through | No XREAL loader profile. Puck `V1L66AP118619B` is XREAL hardware. Android XR APK installed; UI did not stay on screen. Not a worn-glasses shot | [xreal.md](xreal.md) |
+
+## Run the tour again
+
+**XR Music Viz > Capture UI Screens** enters Play mode on `Assets/Scenes/Main.unity`, forces a 1600×900 Game view, and writes one PNG per state under `Builds/UiScreens/editor`.
+
+On this Mac the system OpenXR runtime is Meta XR Simulator (`/usr/local/share/openxr/1/active_runtime.json`). `metavr xrsim runtime deactivate` needs an administrator password, so the menu turns Standalone XR startup off for that play session and turns it back on when the capture exits. That keeps the desktop shots Flat.
+
+Batch, with a display (no `-nographics`, no `-quit`; the capture closes the editor):
+
+```bash
+/Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity \
+  -projectPath . \
+  -executeMethod XrMusicViz.EditorTools.UiScreenCapture.CaptureFromBatch \
+  -uiCaptureDir docs/ui/images/desktop-macos \
+  -uiCaptureNote "editor flat windowed" \
+  -logFile Logs/ui-capture.log
+```
+
+Any player build:
+
+```bash
+-uiCapture <directory> -uiCaptureQuit -uiCaptureHold 0.2 -uiCaptureNote "label"
+```
+
+Android, including Quest:
+
+```bash
+am start -n com.mrhegemon.xrmusicviz/com.unity3d.player.UnityPlayerGameActivity \
+  -a android.intent.action.MAIN -c com.oculus.intent.category.VR \
+  --es uiCapture persistent --es uiCaptureQuit 1 --es uiCaptureNote "quest-3"
+```
+
+`uiCapture=persistent` writes `ui-screens/` under the app's external files directory and copies the same files to `/sdcard/Download/xrmusicviz-ui/` when that directory is writable. A file named `ui-capture.request` in persistent data also starts the tour.
+
+States, in order: on-screen panel, world HUD, source, visual + palette, Feel Calm, Feel Normal, Feel Live, music meter (demo signal, waits for a BEAT frame), background, recenter, loopback. Panel shots hide the world HUD, and the world-HUD shot hides the screen panel, so each file is one surface. In play both are on screen together.
+
+Do not pass `-quit` to `-runTests`. Do not enable the Quest OpenXR, ARCore, and Android XR loaders in one Android settings asset. Do not assign SimulationLoader beside the Standalone OpenXR loader.

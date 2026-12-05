@@ -1,0 +1,35 @@
+note: quest-3
+mode: Immersive
+platform: Android
+resolution: 4128x2208
+primary: world-hud
+capture: unity-game-view
+file: onscreen-panel.png music="Normal  B---- M---- T----  -- bpm" source="Clip (dopamine-by-kv)" visual="Crown Bars" palette="Synthwave" background="Passthrough" feel="Normal" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/onscreen-panel.png
+file: world-hud.png music="Normal  B---- M---- T----  -- bpm" source="Clip (dopamine-by-kv)" visual="Crown Bars" palette="Synthwave" background="Passthrough" feel="Normal" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/world-hud.png
+source-from: Clip (dopamine-by-kv)
+source-to: Clip (elevation-by-damtaro)
+file: source.png music="Normal  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Crown Bars" palette="Synthwave" background="Passthrough" feel="Normal" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/source.png
+visual-from: Crown Bars
+visual-to: Multi-Ring Spectrum
+palette-from: Synthwave
+palette-to: Ocean
+file: visual-palette.png music="Normal  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Passthrough" feel="Normal" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/visual-palette.png
+feel-calm: Calm
+file: feel-calm.png music="Calm  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Passthrough" feel="Calm" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/feel-calm.png
+feel-normal: Normal
+file: feel-normal.png music="Normal  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Passthrough" feel="Normal" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/feel-normal.png
+feel-live: Live
+file: feel-live.png music="Live  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Passthrough" feel="Live" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/feel-live.png
+meter-source: Demo signal
+music-line: Normal  B###- M##-- T#---  144 bpm  BEAT
+music-beat-frame: True
+music-bpm: 144
+file: music-meter.png music="Normal  B###- M##-- T#---  144 bpm  BEAT" source="Demo signal" visual="Multi-Ring Spectrum" palette="Ocean" background="Passthrough" feel="Normal" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/music-meter.png
+background-from: Passthrough
+background-to: Gradient
+file: background.png music="Normal  B###- M#--- T----  144 bpm" source="Demo signal" visual="Multi-Ring Spectrum" palette="Ocean" background="Gradient" feel="Normal" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/background.png
+recenter: PlaceStage
+file: recenter.png music="Normal  B###- M#--- T----  154 bpm" source="Demo signal" visual="Multi-Ring Spectrum" palette="Ocean" background="Gradient" feel="Normal" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/recenter.png
+loopback-selected: True
+loopback-line: Loopback [Quest]: awaiting permission — Waiting for MediaProjection consent…
+file: loopback-status.png music="Normal  B---- M---- T----  154 bpm" source="Loopback" visual="Multi-Ring Spectrum" palette="Ocean" background="Gradient" feel="Normal" saved=/storage/emulated/0/Android/data/com.mrhegemon.xrmusicviz/files/ui-screens/loopback-status.png

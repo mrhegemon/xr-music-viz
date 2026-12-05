@@ -1,0 +1,35 @@
+note: editor flat windowed
+mode: Flat
+platform: OSXEditor
+resolution: 1600x900
+primary: onscreen-panel
+capture: unity-game-view
+file: onscreen-panel.png music="Normal  B---- M---- T----  -- bpm" source="Clip (dopamine-by-kv)" visual="Crown Bars" palette="Synthwave" background="Solid" feel="Normal" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/onscreen-panel.png
+file: world-hud.png music="Normal  B---- M---- T----  -- bpm" source="Clip (dopamine-by-kv)" visual="Crown Bars" palette="Synthwave" background="Solid" feel="Normal" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/world-hud.png
+source-from: Clip (dopamine-by-kv)
+source-to: Clip (elevation-by-damtaro)
+file: source.png music="Normal  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Crown Bars" palette="Synthwave" background="Solid" feel="Normal" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/source.png
+visual-from: Crown Bars
+visual-to: Multi-Ring Spectrum
+palette-from: Synthwave
+palette-to: Ocean
+file: visual-palette.png music="Normal  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Solid" feel="Normal" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/visual-palette.png
+feel-calm: Calm
+file: feel-calm.png music="Calm  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Solid" feel="Calm" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/feel-calm.png
+feel-normal: Normal
+file: feel-normal.png music="Normal  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Solid" feel="Normal" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/feel-normal.png
+feel-live: Live
+file: feel-live.png music="Live  B---- M---- T----  -- bpm" source="Clip (elevation-by-damtaro)" visual="Multi-Ring Spectrum" palette="Ocean" background="Solid" feel="Live" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/feel-live.png
+meter-source: Demo signal
+music-line: Normal  B###- M#--- T#---  60 bpm  BEAT
+music-beat-frame: True
+music-bpm: 60
+file: music-meter.png music="Normal  B###- M#--- T#---  60 bpm  BEAT" source="Demo signal" visual="Multi-Ring Spectrum" palette="Ocean" background="Solid" feel="Normal" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/music-meter.png
+background-from: Solid
+background-to: Gradient
+file: background.png music="Normal  B###- M#--- T#---  60 bpm" source="Demo signal" visual="Multi-Ring Spectrum" palette="Ocean" background="Gradient" feel="Normal" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/background.png
+recenter: PlaceStage
+file: recenter.png music="Normal  B###- M#--- T----  60 bpm" source="Demo signal" visual="Multi-Ring Spectrum" palette="Ocean" background="Gradient" feel="Normal" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/recenter.png
+loopback-selected: True
+loopback-line: Loopback [Simulated]: capturing — Simulated loopback capturing.
+file: loopback-status.png music="Normal  B#--- M---- T----  60 bpm" source="Loopback" visual="Multi-Ring Spectrum" palette="Ocean" background="Gradient" feel="Normal" saved=/Users/liam/devel/xr-music-viz/docs/ui/images/desktop-macos/loopback-status.png

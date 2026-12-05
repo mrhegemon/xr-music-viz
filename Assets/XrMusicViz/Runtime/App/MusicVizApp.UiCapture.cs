@@ -1,0 +1,359 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using XrMusicViz.Audio;
+using XrMusicViz.Core;
+using XrMusicViz.Look;
+
+namespace XrMusicViz.App
+{
+    public sealed partial class MusicVizApp
+    {
+        bool _uiCaptureRunning;
+        string _uiCaptureDirectory;
+        bool _uiCaptureHideScreen;
+
+        public bool UiCaptureReady => _ready;
+
+        /// <summary>Editor menu entry. Players use <see cref="UiCaptureLaunch"/> from Boot instead.</summary>
+        public void RunUiScreenCapture(string directory, bool quitWhenDone, float holdSeconds, string note)
+        {
+            if (_uiCaptureRunning || !_ready) return;
+            StartCoroutine(CaptureUiScreens(directory, quitWhenDone, holdSeconds, note));
+        }
+
+        IEnumerator CaptureUiScreens(string directory, bool quitWhenDone, float holdSeconds, string note)
+        {
+            _uiCaptureRunning = true;
+            UiCaptureLaunch.Completed = false;
+            if (string.IsNullOrEmpty(directory)) directory = UiCaptureLaunch.PersistentDirectory();
+            _uiCaptureDirectory = directory;
+            Directory.CreateDirectory(directory);
+
+            if (UseWindowedResolution())
+            {
+                Screen.SetResolution(1600, 900, FullScreenMode.Windowed);
+                yield return null;
+            }
+
+            // Opening placement runs for 1.5 s. Wait it out so the HUD sits in its rest pose.
+            yield return new WaitForSecondsRealtime(2.1f);
+
+            bool immersive = _xrMode == XrMode.Immersive;
+            var lines = new List<string>
+            {
+                "note: " + (note ?? ""),
+                "mode: " + _xrMode,
+                "platform: " + Application.platform,
+                "resolution: " + Screen.width + "x" + Screen.height,
+                "primary: " + (immersive ? "world-hud" : "onscreen-panel"),
+                "capture: unity-game-view"
+            };
+
+            // Panel shots hide the world HUD, and the world-HUD shot hides the screen panel,
+            // so each file is one surface. In play both are visible at once.
+            _worldHud.SetVisible(false);
+            _uiCaptureHideScreen = false;
+            yield return null;
+            yield return Shoot("onscreen-panel", PanelRect(false), lines, holdSeconds);
+
+            _uiCaptureHideScreen = true;
+            _worldHud.SetVisible(true);
+            _hudStatusDirty = true;
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Shoot("world-hud", WorldRectOrFull(), lines, holdSeconds);
+            // Flat/phone: remaining shots are the on-screen panel. Immersive: they are the world HUD.
+            _uiCaptureHideScreen = immersive;
+            _worldHud.SetVisible(immersive);
+            yield return null;
+
+            string sourceBefore = _source?.DisplayName ?? "none";
+            CycleSource();
+            yield return null;
+            lines.Add("source-from: " + sourceBefore);
+            lines.Add("source-to: " + (_source?.DisplayName ?? "none"));
+            yield return Shoot("source", StateRect(immersive), lines, holdSeconds);
+
+            string visualBefore = _visual?.Name ?? "none";
+            string paletteBefore = PaletteName();
+            SelectVisualByIndex(_visualIndex + 1);
+            CyclePalette();
+            yield return null;
+            lines.Add("visual-from: " + visualBefore);
+            lines.Add("visual-to: " + (_visual?.Name ?? "none"));
+            lines.Add("palette-from: " + paletteBefore);
+            lines.Add("palette-to: " + PaletteName());
+            yield return Shoot("visual-palette", StateRect(immersive), lines, holdSeconds);
+
+            yield return ShootFeel(0, "feel-calm", immersive, lines, holdSeconds);
+            yield return ShootFeel(1, "feel-normal", immersive, lines, holdSeconds);
+            yield return ShootFeel(2, "feel-live", immersive, lines, holdSeconds);
+
+            SelectSyntheticDemo();
+            yield return new WaitForSecondsRealtime(0.3f);
+            lines.Add("meter-source: " + (_source?.DisplayName ?? "none"));
+            yield return ShootMusicMeter(immersive, lines, holdSeconds);
+
+            BackgroundController.BackgroundMode backgroundBefore = _background.Mode;
+            BackgroundController.BackgroundMode backgroundNext = backgroundBefore == BackgroundController.BackgroundMode.Gradient
+                ? BackgroundController.BackgroundMode.Synthwave
+                : BackgroundController.BackgroundMode.Gradient;
+            UiSetBackground(backgroundNext);
+            yield return null;
+            lines.Add("background-from: " + backgroundBefore);
+            lines.Add("background-to: " + _background.Mode);
+            yield return Shoot("background", StateRect(immersive), lines, holdSeconds);
+
+            _chandelier.SetPinned(false);
+            _placementTimer = 0f;
+            PlaceStage();
+            _hudStatusDirty = true;
+            yield return null;
+            lines.Add("recenter: PlaceStage");
+            yield return Shoot("recenter", StateRect(immersive), lines, holdSeconds);
+
+            bool selectedLoopback = SelectLoopback();
+            lines.Add("loopback-selected: " + selectedLoopback);
+            yield return new WaitForSecondsRealtime(0.45f);
+            lines.Add("loopback-line: " + LoopbackHudLine);
+            yield return Shoot("loopback-status", immersive ? StateRect(true) : PanelRect(true), lines, holdSeconds);
+            _worldHud.SetVisible(true);
+
+            var manifest = new StringBuilder();
+            for (int i = 0; i < lines.Count; i++) manifest.AppendLine(lines[i]);
+            File.WriteAllText(Path.Combine(directory, "manifest.txt"), manifest.ToString());
+            TryExportCopies(directory);
+            Debug.Log("UI-CAPTURE-DONE " + directory);
+            UiCaptureLaunch.Completed = true;
+
+            if (quitWhenDone)
+            {
+                yield return new WaitForSecondsRealtime(0.4f);
+                Application.Quit();
+            }
+        }
+
+        IEnumerator ShootFeel(int index, string name, bool immersive, List<string> lines, float holdSeconds)
+        {
+            UiSetFeel(index);
+            yield return null;
+            lines.Add(name + ": " + MusicReadout.FeelNames[MusicReadout.WrapFeel(_feelIndex)]);
+            yield return Shoot(name, StateRect(immersive), lines, holdSeconds);
+        }
+
+        IEnumerator ShootMusicMeter(bool immersive, List<string> lines, float holdSeconds)
+        {
+            UiSetFeel(1);
+            float deadline = Time.realtimeSinceStartup + 8f;
+            bool caughtBeat = false;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                yield return new WaitForEndOfFrame();
+                if (_analyzer != null && _analyzer.Features != null && _analyzer.Features.Beat)
+                {
+                    caughtBeat = true;
+                    break;
+                }
+            }
+
+            lines.Add("music-line: " + CurrentMusicLine());
+            lines.Add("music-beat-frame: " + caughtBeat);
+            lines.Add("music-bpm: " + _tempo.Bpm);
+            yield return ShootImmediate("music-meter", StateRect(immersive), lines, holdSeconds);
+        }
+
+        IEnumerator Shoot(string name, Rect guiRect, List<string> lines, float holdSeconds)
+        {
+            _hudStatusDirty = true;
+            RefreshWorldHudStatus();
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            Announce(name);
+            if (holdSeconds > 0f) yield return new WaitForSecondsRealtime(holdSeconds);
+            yield return new WaitForEndOfFrame();
+            lines.Add(Describe(name, SaveCrop(name, guiRect)));
+        }
+
+        IEnumerator ShootImmediate(string name, Rect guiRect, List<string> lines, float holdSeconds)
+        {
+            _hudStatusDirty = true;
+            RefreshWorldHudStatus();
+            Announce(name);
+            lines.Add(Describe(name, SaveCrop(name, guiRect)));
+            if (holdSeconds > 0f) yield return new WaitForSecondsRealtime(holdSeconds);
+        }
+
+        void Announce(string name)
+        {
+            Debug.Log("UI-CAPTURE-STATE " + name);
+            try
+            {
+                File.WriteAllText(Path.Combine(_uiCaptureDirectory, "current.txt"), name);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("XR Music Viz: ui capture state file: " + ex.Message);
+            }
+        }
+
+        string Describe(string name, string path)
+        {
+            return "file: " + name + ".png"
+                + " music=\"" + CurrentMusicLine() + "\""
+                + " source=\"" + (_source?.DisplayName ?? "none") + "\""
+                + " visual=\"" + (_visual?.Name ?? "none") + "\""
+                + " palette=\"" + PaletteName() + "\""
+                + " background=\"" + _background.Mode + "\""
+                + " feel=\"" + MusicReadout.FeelNames[MusicReadout.WrapFeel(_feelIndex)] + "\""
+                + " saved=" + path;
+        }
+
+        Rect StateRect(bool immersive)
+        {
+            if (!immersive) return PanelRect(false);
+            return WorldRectOr(PanelRect(false));
+        }
+
+        Rect PanelRect(bool includeLoopbackLine)
+        {
+            Rect safe = Screen.safeArea;
+            float safeTop = Screen.height - (safe.y + safe.height);
+            float maxWidth = Mathf.Max(320f, safe.width - 24f);
+            ScreenHudLayout.RectF panel = ScreenHudLayout.Panel(safe.x + 12f, safeTop + 12f);
+            if (panel.W > maxWidth) panel.W = maxWidth;
+            var rect = new Rect(panel.X - 8f, panel.Y - 8f, panel.W + 16f, panel.H + 16f);
+            if (includeLoopbackLine)
+            {
+                float lineY = 12f + ScreenHudLayout.PanelHeight + 8f;
+                float bottom = Mathf.Max(rect.yMax, lineY + 56f);
+                rect.height = bottom - rect.y;
+            }
+
+            return ClampToScreen(rect);
+        }
+
+        Rect WorldRectOrFull()
+        {
+            return WorldRectOr(new Rect(0f, 0f, Screen.width, Screen.height));
+        }
+
+        Rect WorldRectOr(Rect fallback)
+        {
+            Camera cam = Camera.main;
+            if (_worldHud.TryScreenRect(cam, 16f, out Rect world) && world.width >= 40f && world.height >= 40f)
+            {
+                return ClampToScreen(world);
+            }
+
+            return ClampToScreen(fallback);
+        }
+
+        static Rect ClampToScreen(Rect rect)
+        {
+            float x = Mathf.Clamp(rect.x, 0f, Mathf.Max(0f, Screen.width - 1f));
+            float y = Mathf.Clamp(rect.y, 0f, Mathf.Max(0f, Screen.height - 1f));
+            float w = Mathf.Clamp(rect.width, 1f, Screen.width - x);
+            float h = Mathf.Clamp(rect.height, 1f, Screen.height - y);
+            return new Rect(x, y, w, h);
+        }
+
+        string SaveCrop(string name, Rect guiRect)
+        {
+            Texture2D full = ScreenCapture.CaptureScreenshotAsTexture();
+            Texture2D shot = CropGui(full, guiRect);
+            string path = Path.Combine(_uiCaptureDirectory, name + ".png");
+            File.WriteAllBytes(path, shot.EncodeToPNG());
+            Destroy(shot);
+            Destroy(full);
+            return path;
+        }
+
+        static Texture2D CropGui(Texture2D full, Rect gui)
+        {
+            if (full == null) return new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            int x = Mathf.Clamp(Mathf.FloorToInt(gui.x), 0, Mathf.Max(0, full.width - 1));
+            int guiY = Mathf.Clamp(Mathf.FloorToInt(gui.y), 0, Mathf.Max(0, full.height - 1));
+            int w = Mathf.Clamp(Mathf.CeilToInt(gui.width), 1, full.width - x);
+            int h = Mathf.Clamp(Mathf.CeilToInt(gui.height), 1, full.height - guiY);
+            int texY = full.height - guiY - h;
+            if (texY < 0)
+            {
+                h += texY;
+                texY = 0;
+            }
+
+            if (w < 1) w = 1;
+            if (h < 1) h = 1;
+            Color[] pixels = full.GetPixels(x, texY, w, h);
+            var cropped = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            cropped.SetPixels(pixels);
+            cropped.Apply();
+            return cropped;
+        }
+
+        void SelectSyntheticDemo()
+        {
+            for (int i = 0; i < _sources.Count; i++)
+            {
+                if (_sources[i] is SyntheticInput)
+                {
+                    SelectSource(_sources[i]);
+                    return;
+                }
+            }
+        }
+
+        void UiSetFeel(int index)
+        {
+            _feelIndex = MusicReadout.WrapFeel(index);
+            _hudStatusDirty = true;
+        }
+
+        void UiSetBackground(BackgroundController.BackgroundMode mode)
+        {
+            _background.SetMode(mode);
+            SyncPassthroughWithBackground();
+            _hudStatusDirty = true;
+        }
+
+        string PaletteName()
+        {
+            if (_palettes == null || _palettes.Length == 0) return "none";
+            return _palettes[_paletteIndex].Name;
+        }
+
+        static bool UseWindowedResolution()
+        {
+            if (Application.isEditor) return true;
+            return Application.platform == RuntimePlatform.OSXPlayer
+                || Application.platform == RuntimePlatform.WindowsPlayer
+                || Application.platform == RuntimePlatform.LinuxPlayer;
+        }
+
+        static void TryExportCopies(string directory)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            string export = "/sdcard/Download/xrmusicviz-ui";
+            try
+            {
+                Directory.CreateDirectory(export);
+                string[] files = Directory.GetFiles(directory);
+                for (int i = 0; i < files.Length; i++)
+                {
+                    File.Copy(files[i], Path.Combine(export, Path.GetFileName(files[i])), true);
+                }
+
+                Debug.Log("UI-CAPTURE-EXPORT " + export);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("UI-CAPTURE-EXPORT failed: " + ex.Message);
+            }
+#else
+            Debug.Log("UI-CAPTURE-DIR " + directory);
+#endif
+        }
+    }
+}

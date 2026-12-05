@@ -18,7 +18,7 @@ namespace XrMusicViz.App
     /// On-screen panel buttons mirror those actions. Touch outside the panel cycles visuals.
     /// Hands: poke world-space HUD; pinch-grab / two-hand scale chandelier; controllers A/B/X/Y still work.
     /// </summary>
-    public sealed class MusicVizApp : MonoBehaviour
+    public sealed partial class MusicVizApp : MonoBehaviour
     {
         [Header("Assets (created by XR Music Viz > Apply Project Setup)")]
         [SerializeField] private Material barMaterial;
@@ -208,6 +208,12 @@ namespace XrMusicViz.App
             _ready = true;
 
             Debug.Log($"XR Music Viz: mode={_xrMode}, source={_source?.DisplayName ?? "none"}, sources={_sources.Count}, visual={_visual?.Name}");
+
+            if (UiCaptureLaunch.TryConsume(out string uiDir, out bool uiQuit, out float uiHold, out string uiNote))
+            {
+                yield return CaptureUiScreens(uiDir, uiQuit, uiHold, uiNote);
+                yield break;
+            }
 
             string captureDir = GetArg("-captureDir");
             if (!string.IsNullOrEmpty(captureDir))
@@ -734,7 +740,7 @@ namespace XrMusicViz.App
 
         void OnGUI()
         {
-            if (!_ready) return;
+            if (!_ready || _uiCaptureHideScreen) return;
             bool primary = DevicePresentation.OnScreenHudIsPrimary(ToSurface(_xrMode));
             ScreenControlHud.Action action = _screenHud.Draw(
                 _xrMode.ToString(),

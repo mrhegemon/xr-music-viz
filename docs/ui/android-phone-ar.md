@@ -1,0 +1,9 @@
+# Android phone AR (ARCore)
+
+**Not run this pass.**
+
+`metavr device list` showed a Quest 3 and an Android XR puck. No phone. The phone AVD `Medium_Phone_API_36.1` was not booted. `AndroidArBuild` was not run, so there is no ARCore APK of this UI.
+
+The on-screen panel is the primary control on Augmented (ARKit/ARCore) the same way it is on the desktop Flat view. Phone AR would also show the world HUD in front of the camera, and the camera background when ARCore is actually tracking. A stock phone emulator does not provide that camera. This page would have said so if the UI had been launched there.
+
+Loader rule: the ARCore APK is built by `AndroidArBuild`, which assigns ARCore alone for that build and restores the Quest OpenXR loader afterward. It is not combined with the Android XR loader in source control.
