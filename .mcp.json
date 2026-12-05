@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "unity": {
+      "command": "unity",
+      "args": ["mcp", "--tool-groups", "--project-path", "."]
+    },
+    "metavr": {
+      "command": "metavr",
+      "args": ["mcp", "server"]
+    }
+  }
+}

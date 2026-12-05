@@ -78,6 +78,32 @@ namespace XrMusicViz.Visuals
             }
         }
 
+        /// <summary>
+        /// Tapered ribbon with a colour ramp from root to tip, so a strand reads as a thin dark stem
+        /// that ends in a lit bud instead of a flat uniform bar.
+        /// </summary>
+        public void WriteGradient(int polyline, float[] src, int firstPoint, Color root, Color tip, float rootWidth, float tipWidth)
+        {
+            int b = polyline * _points * 2;
+            for (int s = 0; s < _points; s++)
+            {
+                int o = (firstPoint + s) * 3;
+                float x = src[o];
+                float y = src[o + 1];
+                float z = src[o + 2];
+                Side(src, firstPoint, s, out float nx, out float nz);
+                float t = _points <= 1 ? 1f : s / (float)(_points - 1);
+                float k = t * t * t; // light gathers at the tip
+                float half = 0.5f * (rootWidth + (tipWidth - rootWidth) * t);
+                int v = b + s * 2;
+                Vertices[v] = new Vector3(x + nx * half, y, z + nz * half);
+                Vertices[v + 1] = new Vector3(x - nx * half, y, z - nz * half);
+                Color c = Color.LerpUnclamped(root, tip, k);
+                Colors[v] = c;
+                Colors[v + 1] = c;
+            }
+        }
+
         public void WriteSegment(int polyline, Vector3 a, Vector3 b, Color color, float width)
         {
             int v = polyline * _points * 2;

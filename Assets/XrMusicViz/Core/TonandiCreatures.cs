@@ -143,16 +143,25 @@ namespace XrMusicViz.Core
             {
                 int col = i % Columns;
                 int row = i / Columns;
-                float u = col / (float)(Columns - 1);
-                float v = row / (float)(Rows - 1);
+                // Scatter off the grid: a lattice reads as man-made, a jittered clump reads as growth.
+                float h0 = Hash(i * 3 + 1), h1 = Hash(i * 3 + 2), h2 = Hash(i * 3 + 3);
+                float u = (col + 0.5f + (h0 - 0.5f) * 0.95f) / Columns;
+                float v = (row + 0.5f + (h1 - 0.5f) * 0.95f) / Rows;
                 float x = (u - 0.5f) * XrDeviceBudget.MeadowExtentX;
                 float z = (v - 0.5f) * XrDeviceBudget.MeadowExtentZ;
+                // Clumps: denser, longer tufts where low-frequency noise is high.
+                float clump = 0.5f + 0.5f * (float)Math.Sin(x * 1.3f + 0.7f) * (float)Math.Cos(z * 1.7f - 0.3f);
                 float band = CreatureHands.SampleBand(features, (u + v) * 0.5f);
                 int wave = (i * 5) % features.Waveform.Length;
                 float waveBend = features.Waveform[wave] * 0.04f;
-                float length = (0.1f + 0.48f * features.Bass + 0.36f * band + 0.14f * features.Mid) * 1.7f;
-                float sway = (float)Math.Sin(_phase * 1.6f + col * 0.7f + row) * (0.03f + 0.16f * features.Bass);
-                float flutter = (float)Math.Sin(_phase * 4.2f + row * 1.3f) * (0.015f + 0.09f * features.Mid) + waveBend;
+                float genes = 0.55f + 0.9f * h2 * (0.4f + 0.6f * clump);
+                float length = (0.1f + 0.48f * features.Bass + 0.36f * band + 0.14f * features.Mid) * 1.7f * genes;
+                // Wind: two travelling waves across the field, so gusts roll through instead of every blade nodding together.
+                float gust = (float)Math.Sin(_phase * 1.3f - x * 0.9f - z * 0.35f) + 0.5f * (float)Math.Sin(_phase * 2.1f + z * 1.4f - x * 0.2f + h0 * 6f);
+                float sway = gust * (0.03f + 0.14f * features.Bass);
+                float flutter = (float)Math.Sin(_phase * 4.2f + h1 * 12f) * (0.015f + 0.09f * features.Mid) + waveBend;
+                float leanX = (h0 - 0.5f) * 0.18f;
+                float leanZ = (h1 - 0.5f) * 0.18f;
                 float pushX = 0f;
                 float pushZ = 0f;
                 float pushMag = Part(x, z, primary, secondary, ref pushX, ref pushZ);
@@ -161,37 +170,56 @@ namespace XrMusicViz.Core
                     float t = s / (float)(Segments - 1);
                     float curve = t * t;
                     int o = (i * Segments + s) * 3;
-                    Points[o] = x + (sway + pushX) * curve;
-                    Points[o + 1] = -0.05f - length * t;
-                    Points[o + 2] = z + (flutter + pushZ) * curve;
+                    Points[o] = x + (sway + pushX + leanX) * curve;
+                    Points[o + 1] = -0.05f - length * t + (pushMag * 0.6f) * curve;
+                    Points[o + 2] = z + (flutter + pushZ + leanZ) * curve;
                 }
 
-                Levels[i] = band;
+                Levels[i] = band * (0.6f + 0.4f * h2);
                 lengthSum += length;
                 if (pushMag > pushMax) pushMax = pushMag;
             }
 
             for (int s = 0; s < Stalks; s++)
             {
-                float ang = s / (float)Stalks * (float)(Math.PI * 2.0) + 0.4f;
-                float rad = 1.2f + (s % 3) * 0.55f;
+                float hs = Hash(1000 + s);
+                float ang = s / (float)Stalks * (float)(Math.PI * 2.0) + 0.4f + (hs - 0.5f) * 0.4f;
+                float rad = 1.2f + (s % 3) * 0.55f + hs * 0.3f;
                 float sx = (float)Math.Cos(ang) * rad;
                 float sz = (float)Math.Sin(ang) * rad * 0.72f;
-                float length = 0.7f + 1.35f * features.Mid + 0.4f * features.Bass;
+                float length = (0.7f + 1.35f * features.Mid + 0.4f * features.Bass) * (0.75f + 0.5f * hs);
                 float sway = (float)Math.Sin(_phase * 1.1f + s) * (0.08f + 0.2f * features.Bass);
+                // Fiddlehead: the last third curls back on itself; the curl opens with the mids.
+                float curl = (2.4f - 1.6f * features.Mid) * (0.7f + 0.6f * hs);
+                float dirX = (float)Math.Cos(ang + 1.3f), dirZ = (float)Math.Sin(ang + 1.3f);
                 for (int p = 0; p < Segments; p++)
                 {
                     float t = p / (float)(Segments - 1);
+                    float bend = t > 0.6f ? (t - 0.6f) / 0.4f : 0f;
+                    float a = bend * curl;
+                    float r = length * 0.18f;
                     int o = (s * Segments + p) * 3;
-                    StalkPoints[o] = sx + sway * t * t;
-                    StalkPoints[o + 1] = -0.05f - length * t;
-                    StalkPoints[o + 2] = sz;
+                    StalkPoints[o] = sx + sway * t * t + dirX * r * (float)Math.Sin(a);
+                    StalkPoints[o + 1] = -0.05f - length * Math.Min(t, 0.6f) / 0.6f * 0.82f - r * (1f - (float)Math.Cos(a)) * -1f;
+                    StalkPoints[o + 2] = sz + dirZ * r * (float)Math.Sin(a);
                 }
             }
 
             SpectrumResponse = lengthSum / Filaments;
             HandResponse = pushMax;
             MoteRate = 40f + 320f * features.Treble + (features.Beat || features.TrebleBeat ? 140f : 0f);
+        }
+
+        static float Hash(int n)
+        {
+            unchecked
+            {
+                uint h = (uint)n * 2654435761u;
+                h ^= h >> 15;
+                h *= 2246822519u;
+                h ^= h >> 13;
+                return (h & 0xFFFFFF) / 16777215f;
+            }
         }
 
         static float Part(float x, float z, CreatureHand primary, CreatureHand secondary, ref float pushX, ref float pushZ)

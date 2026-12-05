@@ -13,7 +13,7 @@ namespace XrMusicViz.Core
     {
         public const int MeadowColumns = 32;
         public const int MeadowRows = 20;
-        public const int MeadowSegments = 6;
+        public const int MeadowSegments = 9;
         public const int MeadowStalks = 12;
         public const int MeadowParticles = 640;
         public const float MeadowExtentX = 6.5f;

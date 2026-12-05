@@ -65,8 +65,10 @@ namespace XrMusicViz.Visuals
             for (int i = 0; i < FilamentMeadowSim.Filaments; i++)
             {
                 float level = _sim.Levels[i];
-                Color tip = VisualUtil.Emissive(palette, 0.75f, 0.4f + level, 1.7f);
-                _blades.Write(i, _sim.Points, i * FilamentMeadowSim.Segments, tip, 0.012f + 0.018f * level);
+                Color tip = VisualUtil.Emissive(palette, 0.6f + 0.35f * level, 0.55f + level, 2.1f);
+                Color root = VisualUtil.Emissive(palette, 0.15f, 0.12f, 0.6f);
+                root.a = 0.18f;
+                _blades.WriteGradient(i, _sim.Points, i * FilamentMeadowSim.Segments, root, tip, 0.004f, 0.011f + 0.016f * level);
             }
 
             _blades.Upload();
@@ -74,7 +76,9 @@ namespace XrMusicViz.Visuals
             for (int i = 0; i < FilamentMeadowSim.Stalks; i++)
             {
                 Color stalk = VisualUtil.Emissive(palette, 0.7f, 0.5f + features.Mid, 1.7f);
-                _stalks.Write(i, _sim.StalkPoints, i * FilamentMeadowSim.Segments, stalk, 0.02f + 0.02f * features.Mid);
+                Color stem = stalk * 0.45f;
+                stem.a = 0.5f;
+                _stalks.WriteGradient(i, _sim.StalkPoints, i * FilamentMeadowSim.Segments, stem, stalk, 0.03f, 0.012f + 0.01f * features.Mid);
                 int tip = i * FilamentMeadowSim.Segments + FilamentMeadowSim.Segments - 1;
                 CreatureDraw.Place(_heads[i], _sim.StalkPoints, tip);
                 _heads[i].localScale = Vector3.one * (0.07f + 0.08f * features.Mid + (features.Beat ? 0.03f : 0f));

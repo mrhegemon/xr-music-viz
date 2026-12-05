@@ -756,9 +756,11 @@ namespace XrMusicViz.App
             // Loopback status sits under the on-screen panel. The world HUD gets the same line via Source.
             if (_loopback != null && (_source is LoopbackInput || _loopback.State != LoopbackCaptureState.Idle))
             {
-                _hudStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
-                float y = 12f + ScreenHudLayout.PanelHeight + 8f;
-                GUI.Label(new Rect(12, y, 1400, 40), LoopbackHudLine, _hudStyle);
+                float s = ScreenHudLayout.UiScale(Screen.dpi, Screen.height);
+                _hudStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = true, normal = { textColor = new Color(0.8f, 0.88f, 0.95f, 0.9f) } };
+                _hudStyle.fontSize = Mathf.RoundToInt(11f * s);
+                float y = _screenHud.BottomPixels + 6f * s;
+                GUI.Label(new Rect(Screen.safeArea.x + 14f * s, y, ScreenHudLayout.PanelWidth * s, 40f * s), LoopbackHudLine, _hudStyle);
             }
         }
 

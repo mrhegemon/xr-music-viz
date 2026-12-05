@@ -219,15 +219,15 @@ namespace XrMusicViz.App
         Rect PanelRect(bool includeLoopbackLine)
         {
             Rect safe = Screen.safeArea;
+            float k = ScreenHudLayout.UiScale(Screen.dpi, Screen.height);
             float safeTop = Screen.height - (safe.y + safe.height);
-            float maxWidth = Mathf.Max(320f, safe.width - 24f);
-            ScreenHudLayout.RectF panel = ScreenHudLayout.Panel(safe.x + 12f, safeTop + 12f);
-            if (panel.W > maxWidth) panel.W = maxWidth;
-            var rect = new Rect(panel.X - 8f, panel.Y - 8f, panel.W + 16f, panel.H + 16f);
+            float w = Mathf.Min(ScreenHudLayout.PanelWidth * k, safe.width - 24f * k);
+            float h = (_screenHud.Collapsed ? ScreenHudLayout.HeaderHeight : ScreenHudLayout.PanelHeight) * k;
+            var rect = new Rect(safe.x + 4f * k, safeTop + 4f * k, w + 16f * k, h + 16f * k);
             if (includeLoopbackLine)
             {
-                float lineY = 12f + ScreenHudLayout.PanelHeight + 8f;
-                float bottom = Mathf.Max(rect.yMax, lineY + 56f);
+                float lineY = rect.yMax;
+                float bottom = Mathf.Max(rect.yMax, lineY + 48f * k);
                 rect.height = bottom - rect.y;
             }
 

@@ -16,7 +16,7 @@ namespace XrMusicViz.Core
         public static string RecenterLine() => "Recenter: overhead";
 
         public static string DesktopFooter =>
-            "Keys   S source    V next    , previous    P palette    B background    G pin    R recenter    [ ] feel";
+            "S src · V/, visual · P pal · B bg · G pin · R center · [ ] feel";
 
         public static string FeelLine(string feel) => "Feel: " + Clean(feel);
 
@@ -64,10 +64,19 @@ namespace XrMusicViz.Core
     /// <summary>Pixel layout for the on-screen control panel. Origin is top-left, same as OnGUI.</summary>
     public static class ScreenHudLayout
     {
-        public const float PanelWidth = 560f;
-        public const float HeaderHeight = 28f;
-        public const float RowHeight = 28f;
-        public const float FooterHeight = 24f;
+        // Logical points; ScreenControlHud scales by UiScale so the panel is the same physical size on every display.
+        public const float PanelWidth = 288f;
+        public const float HeaderHeight = 30f;
+        public const float RowHeight = 26f;
+        public const float FooterHeight = 18f;
+        public const float Pad = 10f;
+
+        /// <summary>Points-to-pixels factor: 1 at 160 dpi, clamped so desktop never balloons and phones stay legible.</summary>
+        public static float UiScale(float dpi, float screenHeight)
+        {
+            float byDpi = dpi > 1f ? dpi / 160f : screenHeight / 900f;
+            return byDpi < 0.85f ? 0.85f : (byDpi > 3f ? 3f : byDpi);
+        }
         public const int RowCount = 7;
 
         public static readonly string[] Labels =
@@ -114,10 +123,10 @@ namespace XrMusicViz.Core
         {
             return new RectF
             {
-                X = panel.X + panel.W - 88f,
+                X = panel.X + 4f,
                 Y = panel.Y + HeaderHeight + (row * RowHeight),
-                W = 76f,
-                H = RowHeight - 4f
+                W = panel.W - 8f,
+                H = RowHeight - 2f
             };
         }
 
@@ -125,10 +134,10 @@ namespace XrMusicViz.Core
         {
             return new RectF
             {
-                X = panel.X + 118f,
+                X = panel.X + 92f,
                 Y = panel.Y + HeaderHeight + (row * RowHeight),
-                W = panel.W - 118f - 96f,
-                H = RowHeight - 4f
+                W = panel.W - 92f - 26f,
+                H = RowHeight - 2f
             };
         }
 

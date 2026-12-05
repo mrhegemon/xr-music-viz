@@ -44,6 +44,7 @@
     "com.unity.xr.hands": "1.7.3",
     "com.unity.xr.management": "4.7.0",
     "com.unity.xr.meta-openxr": "2.7.0",
-    "com.unity.xr.openxr": "1.19.0"
+    "com.unity.xr.openxr": "1.19.0",
+    "com.unity.pipeline": "1.0.1"
   }
 }
