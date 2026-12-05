@@ -64,6 +64,8 @@ namespace XrMusicViz.App
         XrMode _xrMode;
         GUIStyle _hudStyle;
         readonly ScreenControlHud _screenHud = new ScreenControlHud();
+        readonly TempoEstimator _tempo = new TempoEstimator();
+        int _feelIndex = 1;
 
         // --- Loopback audio (system capture) region: owned by the loopback stream; keep diffs minimal. ---
         LoopbackInput _loopback;
@@ -267,6 +269,8 @@ namespace XrMusicViz.App
             if (!ready) Array.Clear(_window, 0, _window.Length);
 
             _analyzer.Process(_window, dt);
+            _tempo.Tick(_analyzer.Features.Beat, dt);
+            MusicReadout.Apply(_analyzer.Features, MusicReadout.FeelGain[MusicReadout.WrapFeel(_feelIndex)]);
             _background.Tick(_analyzer.Features.Loudness, _analyzer.Features.Pulse, dt);
             if (_visual != null) _visual.Tick(_analyzer.Features, _palettes[_paletteIndex], dt);
         }
@@ -283,6 +287,9 @@ namespace XrMusicViz.App
             {
                 if (keyboard.sKey.wasPressedThisFrame) CycleSource();
                 if (keyboard.vKey.wasPressedThisFrame) ActivateVisual(_visualIndex + 1);
+                if (keyboard.commaKey.wasPressedThisFrame) ActivateVisual(_visualIndex - 1);
+                if (keyboard.leftBracketKey.wasPressedThisFrame) CycleFeel(-1);
+                if (keyboard.rightBracketKey.wasPressedThisFrame) CycleFeel(1);
                 if (keyboard.pKey.wasPressedThisFrame) CyclePalette();
                 if (keyboard.bKey.wasPressedThisFrame) ToggleBackground();
                 if (keyboard.rKey.wasPressedThisFrame) PlaceStage();
@@ -335,6 +342,9 @@ namespace XrMusicViz.App
                     break;
                 case WorldSpaceHud.Action.CycleVisual:
                     ActivateVisual(_visualIndex + 1);
+                    break;
+                case WorldSpaceHud.Action.CycleFeel:
+                    CycleFeel(1);
                     break;
                 case WorldSpaceHud.Action.CyclePalette:
                     CyclePalette();
@@ -430,9 +440,28 @@ namespace XrMusicViz.App
                 _palettes != null && _palettes.Length > 0 ? _palettes[_paletteIndex].Name : "none",
                 _background.Mode.ToString(),
                 _chandelier.Pinned,
-                _handsPointer.HandsSubsystemActive);
+                _handsPointer.HandsSubsystemActive,
+                CurrentMusicLine(),
+                MusicReadout.FeelNames[MusicReadout.WrapFeel(_feelIndex)]);
         }
         #endregion
+
+        void CycleFeel(int direction)
+        {
+            _feelIndex = MusicReadout.WrapFeel(_feelIndex + direction);
+            _hudStatusDirty = true;
+        }
+
+        string CurrentMusicLine()
+        {
+            AudioFeatures features = _analyzer != null ? _analyzer.Features : null;
+            if (features == null)
+            {
+                return MusicReadout.Line(0f, 0f, 0f, false, 0, _feelIndex);
+            }
+
+            return MusicReadout.Line(features.Bass, features.Mid, features.Treble, features.Beat, _tempo.Bpm, _feelIndex);
+        }
 
         void CyclePalette()
         {
@@ -672,6 +701,9 @@ namespace XrMusicViz.App
                 case ScreenControlHud.Action.CycleVisual:
                     ActivateVisual(_visualIndex + 1);
                     break;
+                case ScreenControlHud.Action.CycleFeel:
+                    CycleFeel(1);
+                    break;
                 case ScreenControlHud.Action.CyclePalette:
                     CyclePalette();
                     break;
@@ -711,7 +743,8 @@ namespace XrMusicViz.App
                 _palettes[_paletteIndex].Name,
                 _background.Mode.ToString(),
                 _chandelier.Pinned,
-                primary);
+                primary,
+                CurrentMusicLine());
             ApplyScreenAction(action);
 
             // Loopback status sits under the on-screen panel. The world HUD gets the same line via Source.

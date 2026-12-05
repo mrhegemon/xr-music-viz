@@ -25,6 +25,10 @@ namespace XrMusicViz.Core
             Expect(block.Contains("Recenter"), "recenter hint");
             Expect(HudCopy.PinLine(false) == "Pin: free", "pin free");
             Expect(HudCopy.DesktopFooter.Contains("G pin"), "pin key");
+            Expect(HudCopy.DesktopFooter.Contains("[ ] feel"), "feel keys");
+            string withMusic = HudCopy.WorldBlock("Flat", "Keyboard", "Demo Signal", "Crystal Drops", "Synthwave", "Solid", true, "Calm  B####");
+            Expect(withMusic.Contains("Source: Demo Signal"), "music block keeps source");
+            Expect(withMusic.EndsWith("Calm  B####"), "music line");
             Expect(HudCopy.SourceLine(null) == "Source: none", "empty source");
             Expect(HudCopy.Fit("abcdefghijklmnopqrstuvwxyz", 8) == "abcde...", "fit");
         }
@@ -38,6 +42,8 @@ namespace XrMusicViz.Core
             Expect(ScreenHudLayout.Labels[3] == "Background", "background label");
             Expect(ScreenHudLayout.Labels[4] == "Pin", "pin label");
             Expect(ScreenHudLayout.Labels[5] == "Recenter", "recenter label");
+            Expect(ScreenHudLayout.Labels[6] == "Feel", "feel label");
+            Expect(ScreenHudLayout.Actions[6] == "Cycle", "feel action");
 
             ScreenHudLayout.RectF panel = ScreenHudLayout.Panel(16f, 12f);
             ScreenHudLayout.RectF previous = default;
