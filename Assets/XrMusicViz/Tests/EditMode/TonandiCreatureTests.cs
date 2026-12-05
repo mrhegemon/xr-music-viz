@@ -31,6 +31,12 @@ namespace XrMusicViz.Tests
             Assert.That(new WireTerrainVisual().Name, Is.EqualTo("Wire Terrain"));
             Assert.That(new NeuralVeilVisual().Name, Is.EqualTo("Neural Veil"));
             Assert.That(new TonandiGroveVisual().Name, Is.EqualTo("Tónandi Grove"));
+            Assert.That(new SporeFlockVisual().Name, Is.EqualTo("Spore Flock"));
+            Assert.That(new LanternSchoolVisual().Name, Is.EqualTo("Lantern School"));
+            Assert.That(new KiteSwarmVisual().Name, Is.EqualTo("Kite Swarm"));
+            Assert.That(new FireflyDriftVisual().Name, Is.EqualTo("Firefly Drift"));
+            Assert.That(VisualCatalogContract.SporeFlock, Is.EqualTo(41));
+            Assert.That(VisualCatalogContract.FireflyDrift, Is.EqualTo(44));
             Assert.That(VisualCatalogContract.FilamentMeadow, Is.EqualTo(22));
             Assert.That(VisualCatalogContract.NeuralVeil, Is.EqualTo(27));
             Assert.That(VisualCatalogContract.TonandiGrove, Is.EqualTo(28));
@@ -195,6 +201,25 @@ namespace XrMusicViz.Tests
             visual.Tick(loud, palette, 0.05f);
             Assert.That(visual.Meadow.HandResponse, Is.GreaterThan(0.12f));
             Assert.That(visual.SpectrumResponse, Is.GreaterThan(0.2f));
+            Cleanup(visual, root);
+        }
+
+        [Test]
+        public void Flocks_SpeedUpWithBassAndAnswerAHand()
+        {
+            Assert.DoesNotThrow(FlockChecks.Run);
+            var visual = new SporeFlockVisual();
+            Transform root = Build(visual);
+            Palette palette = Palette.Presets()[0];
+            for (int i = 0; i < 20; i++) visual.Tick(Tone(0.05f, 0.05f, 0.05f, false), palette, 0.05f);
+            float low = visual.SpectrumResponse;
+            for (int i = 0; i < 20; i++) visual.Tick(Tone(0.92f, 0.84f, 0.7f, false), palette, 0.05f);
+            Assert.That(visual.SpectrumResponse, Is.GreaterThan(low));
+            Assert.That(visual.Alignment, Is.GreaterThan(0.1f));
+            visual.SetHandPoints(Pinch(0f, 0f, 0f), default);
+            visual.Tick(Tone(0.92f, 0.84f, 0.7f, false), palette, 0.05f);
+            Assert.That(visual.HandResponse, Is.GreaterThan(0.02f));
+            Assert.That(visual.AgentCount, Is.EqualTo(48));
             Cleanup(visual, root);
         }
 
