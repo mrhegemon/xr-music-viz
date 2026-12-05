@@ -156,7 +156,7 @@ namespace XrMusicViz.EditorTools
                     // without expanding all seven tracks to PCM in a Quest/phone build.
                     sample.loadType = AudioClipLoadType.CompressedInMemory;
                     sample.compressionFormat = AudioCompressionFormat.Vorbis;
-                    importer.preloadAudioData = false;
+                    sample.preloadAudioData = false;
                     importer.defaultSampleSettings = sample;
                     importer.forceToMono = false;
                     importer.SaveAndReimport();

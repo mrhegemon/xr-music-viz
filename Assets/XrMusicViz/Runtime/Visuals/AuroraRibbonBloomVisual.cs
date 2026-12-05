@@ -2,7 +2,7 @@ using UnityEngine;
 using XrMusicViz.Core;
 using XrMusicViz.Look;
 
-namespace XrMusicViz/Visuals
+namespace XrMusicViz.Visuals
 {
     /// <summary>
     /// Overhead aurora of layered ribbons with bloom particle sheets and trailing stems for bass/mid/treble.
