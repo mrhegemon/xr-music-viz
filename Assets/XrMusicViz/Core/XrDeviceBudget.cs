@@ -16,6 +16,7 @@ namespace XrMusicViz.Core
         public const int MeadowSegments = 9;
         public const int MeadowStalks = 12;
         public const int MeadowParticles = 640;
+        public const int MurmurationMotes = 900;
         public const float MeadowExtentX = 6.5f;
         public const float MeadowExtentZ = 4.5f;
 
