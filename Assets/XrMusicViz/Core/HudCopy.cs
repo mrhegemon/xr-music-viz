@@ -16,7 +16,9 @@ namespace XrMusicViz.Core
         public static string RecenterLine() => "Recenter: overhead";
 
         public static string DesktopFooter =>
-            "Keys   S source    V visual    P palette    B background    G pin    R recenter";
+            "Keys   S source    V next    , previous    P palette    B background    G pin    R recenter    [ ] feel";
+
+        public static string FeelLine(string feel) => "Feel: " + Clean(feel);
 
         public static string WorldBlock(
             string mode,
@@ -32,6 +34,21 @@ namespace XrMusicViz.Core
                 + PaletteLine(Fit(palette, 28)) + "\n"
                 + BackgroundLine(Fit(background, 16)) + "    " + (pinned ? "PINNED" : "free") + "\n"
                 + Clean(mode) + "  ·  " + Clean(hands) + "  ·  Recenter places it overhead";
+        }
+
+        public static string WorldBlock(
+            string mode,
+            string hands,
+            string source,
+            string visual,
+            string palette,
+            string background,
+            bool pinned,
+            string music)
+        {
+            string block = WorldBlock(mode, hands, source, visual, palette, background, pinned);
+            if (string.IsNullOrEmpty(music)) return block;
+            return block + "\n" + music;
         }
 
         public static string Fit(string value, int max)
@@ -51,16 +68,16 @@ namespace XrMusicViz.Core
         public const float HeaderHeight = 28f;
         public const float RowHeight = 28f;
         public const float FooterHeight = 24f;
-        public const int RowCount = 6;
+        public const int RowCount = 7;
 
         public static readonly string[] Labels =
         {
-            "Source", "Visual", "Palette", "Background", "Pin", "Recenter"
+            "Source", "Visual", "Palette", "Background", "Pin", "Recenter", "Feel"
         };
 
         public static readonly string[] Actions =
         {
-            "Next", "Next", "Next", "Next", "Toggle", "Place"
+            "Next", "Next", "Next", "Next", "Toggle", "Place", "Cycle"
         };
 
         public static float PanelHeight => HeaderHeight + (RowCount * RowHeight) + FooterHeight + 8f;
