@@ -10,8 +10,8 @@ Each file below is one device. Shots are one UI surface or one panel state, not 
 | Quest 3 (`2G0YC1ZF8G02NG`) | Tour ran on the headset (Immersive). Game-view PNGs were black. Not a worn compositor capture | [quest-3.md](quest-3.md) |
 | Android phone AR (ARCore) | Not run. No phone connected, emulator not booted, ARCore APK not rebuilt | [android-phone-ar.md](android-phone-ar.md) |
 | Android XR | Profile APK built and installed on the XREAL puck. OpenXR started, then the 1536×960 window was removed before the UI drew. Screencap black. Emulator not booted | [android-xr.md](android-xr.md) |
-| iOS AR | Not run. Simulator was shut down; no new Xcode build | [ios-ar.md](ios-ar.md) |
-| visionOS windowed | Not run. Simulator was shut down; Unity Personal, so windowed only | [visionos.md](visionos.md) |
+| iOS AR | iPhone 17 Pro Simulator, Flat 1206×2622. Panel states are readable. No ARKit camera. Loopback line overlaps the palette row | [ios-ar.md](ios-ar.md) |
+| visionOS windowed | Apple Vision Pro Simulator, Flat 1280×720. Panel states are readable. Unity Personal, so no immersive space | [visionos.md](visionos.md) |
 | XREAL optical see-through | No XREAL loader profile. Puck `V1L66AP118619B` is XREAL hardware. Android XR APK installed; UI did not stay on screen. Not a worn-glasses shot | [xreal.md](xreal.md) |
 
 ## Run the tour again
