@@ -17,7 +17,8 @@ namespace XrMusicViz.App
             CyclePalette,
             CycleBackground,
             TogglePin,
-            Recenter
+            Recenter,
+            CycleFeel
         }
 
         GUIStyle _label;
@@ -34,7 +35,7 @@ namespace XrMusicViz.App
             return _hasPanel && ScreenHudLayout.ContainsPanel(_panel, x, y);
         }
 
-        public Action Draw(string mode, string source, string visual, string palette, string background, bool pinned, bool primary)
+        public Action Draw(string mode, string source, string visual, string palette, string background, bool pinned, bool primary, string feel)
         {
             EnsureStyles();
             Rect safe = Screen.safeArea;
@@ -59,7 +60,8 @@ namespace XrMusicViz.App
                 HudCopy.Fit(palette, 32),
                 HudCopy.Fit(background, 24),
                 pinned ? "pinned" : "free",
-                "overhead"
+                "overhead",
+                HudCopy.Fit(feel, 48)
             };
 
             Action fired = Action.None;
@@ -95,7 +97,8 @@ namespace XrMusicViz.App
                 case 2: return Action.CyclePalette;
                 case 3: return Action.CycleBackground;
                 case 4: return Action.TogglePin;
-                default: return Action.Recenter;
+                case 5: return Action.Recenter;
+                default: return Action.CycleFeel;
             }
         }
 
