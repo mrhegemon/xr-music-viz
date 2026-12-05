@@ -47,7 +47,7 @@ namespace XrMusicViz.Visuals
             _coreRenderers = new Renderer[TendrilQuartetSim.Creatures];
             for (int i = 0; i < _cores.Length; i++)
             {
-                GameObject core = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                GameObject core = CreatureDraw.Orb();
                 VisualUtil.StripCollider(core);
                 core.name = $"Core {i}";
                 core.transform.SetParent(Root, false);
@@ -72,7 +72,7 @@ namespace XrMusicViz.Visuals
                 Color color = VisualUtil.Emissive(palette, Hue[c], 0.35f + energy, 1.8f);
                 CreatureDraw.Place(_cores[c], _sim.Core, c);
                 _cores[c].localScale = Vector3.one * (0.12f + 0.22f * energy);
-                VisualUtil.SetColor(_coreRenderers[c], _block, color);
+                CreatureDraw.SetHushed(_coreRenderers[c], _block, color);
                 for (int t = 0; t < per; t++)
                 {
                     int index = c * per + t;

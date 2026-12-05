@@ -73,7 +73,7 @@ namespace XrMusicViz.Visuals
             col.enabled = false;
             var mrend = _murmuration.GetComponent<ParticleSystemRenderer>();
             mrend.renderMode = ParticleSystemRenderMode.Stretch;
-            mrend.velocityScale = 0.06f;
+            mrend.velocityScale = 0.04f;
             mrend.lengthScale = 1.6f;
             _flockParticles = new ParticleSystem.Particle[MurmurationSim.Count];
         }
@@ -124,7 +124,7 @@ namespace XrMusicViz.Visuals
                 c.a = 0.55f + 0.45f * shade;
                 _flockParticles[i].position = new Vector3(p[o], p[o + 1], p[o + 2]);
                 _flockParticles[i].velocity = new Vector3(v[o], v[o + 1], v[o + 2]);
-                _flockParticles[i].startSize = 0.03f + 0.025f * shade;
+                _flockParticles[i].startSize = 0.012f + 0.01f * shade;
                 _flockParticles[i].startColor = c;
                 _flockParticles[i].remainingLifetime = 10f;
                 _flockParticles[i].startLifetime = 10f;

@@ -87,7 +87,7 @@ namespace XrMusicViz.Core
         static void Leader(float t, out float x, out float y, out float z)
         {
             x = 2.2f * (float)Math.Sin(t * 0.53f) + 0.7f * (float)Math.Sin(t * 1.31f + 1f);
-            y = -1.0f + 0.45f * (float)Math.Sin(t * 0.77f + 2f) + 0.2f * (float)Math.Sin(t * 1.9f);
+            y = 0.2f + 0.45f * (float)Math.Sin(t * 0.77f + 2f) + 0.2f * (float)Math.Sin(t * 1.9f);
             z = 1.4f * (float)Math.Sin(t * 0.41f + 0.5f) + 0.5f * (float)Math.Cos(t * 1.13f);
         }
 

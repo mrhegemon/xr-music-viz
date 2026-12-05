@@ -35,7 +35,7 @@ namespace XrMusicViz.Visuals
             _stroke = VisualUtil.MakeLine(Root, "Stroke", Context.BarMaterial, 0.02f, 2);
             _wisp = VisualUtil.MakeLine(Root, "Idle Wisp", Context.BarMaterial, 0.008f, LumenTrailSim.WispPoints);
 
-            GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            GameObject head = CreatureDraw.Orb();
             VisualUtil.StripCollider(head);
             head.name = "Pen";
             head.transform.SetParent(Root, false);
@@ -53,7 +53,7 @@ namespace XrMusicViz.Visuals
         public override void Tick(AudioFeatures features, Palette palette, float dt)
         {
             _sim.Tick(features, PrimaryCreature, SecondaryCreature, dt);
-            Color ink = VisualUtil.Emissive(palette, _sim.ColorT, 0.55f + features.Loudness, 2.2f);
+            Color ink = CreatureDraw.Hush(VisualUtil.Emissive(palette, _sim.ColorT, 0.55f + features.Loudness, 2.2f));
             if (_sim.Count >= 2)
             {
                 _stroke.positionCount = _sim.Count;
@@ -73,7 +73,7 @@ namespace XrMusicViz.Visuals
                 }
 
                 _stroke.enabled = true;
-                CreatureDraw.Paint(_stroke, ink, _sim.Width);
+                CreatureDraw.Paint(_stroke, ink, _sim.Width * 0.5f);
             }
             else
             {
@@ -87,8 +87,8 @@ namespace XrMusicViz.Visuals
 
             _head.localPosition = HeadLocal;
             _head.localScale = Vector3.one * (0.035f + _sim.Width);
-            VisualUtil.SetColor(_headRenderer, _block, ink);
-            _headTrail.widthMultiplier = _sim.Width;
+            CreatureDraw.SetHushed(_headRenderer, _block, ink);
+            _headTrail.widthMultiplier = _sim.Width * 0.3f;
             _headTrail.startColor = ink;
             Color fade = ink;
             fade.a = 0f;

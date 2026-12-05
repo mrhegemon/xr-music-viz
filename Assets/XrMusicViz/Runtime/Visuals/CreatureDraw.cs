@@ -58,6 +58,7 @@ namespace XrMusicViz.Visuals
 
         public void Write(int polyline, float[] src, int firstPoint, Color color, float width)
         {
+            color = CreatureDraw.Hush(color);
             int b = polyline * _points * 2;
             float half = width * 0.5f;
             for (int s = 0; s < _points; s++)
@@ -84,6 +85,8 @@ namespace XrMusicViz.Visuals
         /// </summary>
         public void WriteGradient(int polyline, float[] src, int firstPoint, Color root, Color tip, float rootWidth, float tipWidth)
         {
+            root = CreatureDraw.Hush(root);
+            tip = CreatureDraw.Hush(tip);
             int b = polyline * _points * 2;
             for (int s = 0; s < _points; s++)
             {
@@ -106,6 +109,7 @@ namespace XrMusicViz.Visuals
 
         public void WriteSegment(int polyline, Vector3 a, Vector3 b, Color color, float width)
         {
+            color = CreatureDraw.Hush(color);
             int v = polyline * _points * 2;
             float dx = b.x - a.x;
             float dz = b.z - a.z;
@@ -196,6 +200,34 @@ namespace XrMusicViz.Visuals
         public static void Place(Transform transform, float[] src, int point)
         {
             transform.localPosition = Point(src, point);
+        }
+
+        /// <summary>
+        /// Pull a palette colour halfway to a cool, pale grey-teal. Tónandi's light is mostly
+        /// desaturated with colour held back for the brightest tips; full palette hues read as neon.
+        /// </summary>
+        public static Color Hush(Color c)
+        {
+            float lum = 0.3f * c.r + 0.55f * c.g + 0.15f * c.b;
+            var pale = new Color(lum * 0.82f, lum * 1.0f, lum * 0.98f, c.a);
+            float keep = Mathf.Clamp01(0.35f + 0.25f * (lum - 1f)); // the hottest light keeps more hue
+            return Color.Lerp(pale, c, keep);
+        }
+
+        public static void SetHushed(Renderer r, MaterialPropertyBlock block, Color c) => VisualUtil.SetColor(r, block, Hush(c));
+
+        static Mesh _orbMesh;
+
+        /// <summary>Open wire orb (unit diameter) to stand in for a solid sphere primitive.</summary>
+        public static GameObject Orb()
+        {
+            if (_orbMesh == null) _orbMesh = LatticePod.Build(6, 8, 0.45f);
+            var go = new GameObject("Orb");
+            go.AddComponent<MeshFilter>().sharedMesh = _orbMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return go;
         }
 
         public static Material RibbonMaterial(Material fallback)

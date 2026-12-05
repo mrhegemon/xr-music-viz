@@ -41,7 +41,7 @@ namespace XrMusicViz.Visuals
             _blobRenderers = new Renderer[NeuralVeilSim.Blobs];
             for (int i = 0; i < _blobs.Length; i++)
             {
-                GameObject blob = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                GameObject blob = CreatureDraw.Orb();
                 VisualUtil.StripCollider(blob);
                 blob.name = $"Membrane {i}";
                 blob.transform.SetParent(Root, false);
@@ -65,7 +65,7 @@ namespace XrMusicViz.Visuals
             {
                 CreatureDraw.Place(_blobs[i], _sim.BlobPos, i);
                 _blobs[i].localScale = Vector3.one * _sim.BlobScale[i];
-                VisualUtil.SetColor(_blobRenderers[i], _block, i == 0 ? core : body);
+                CreatureDraw.SetHushed(_blobRenderers[i], _block, i == 0 ? core : body);
             }
 
             for (int i = 0; i < NeuralVeilSim.Filaments; i++)
