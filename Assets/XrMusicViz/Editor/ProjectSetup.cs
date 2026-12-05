@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using XrMusicViz.Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.XR.Management;
@@ -126,25 +127,15 @@ namespace XrMusicViz.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        static readonly string[] DemoAudioFiles =
-        {
-            "dopamine-by-kv.mp3",
-            "elevation-by-damtaro.mp3",
-            "fading-horizon-by-mehul-choudhary.mp3",
-            "lose-you-by-hotham.mp3",
-            "sunfade-by-roa-music.mp3",
-            "te-quiero-by-peyruis.mp3",
-            "teddy-bear-by-sakura-girl.mp3"
-        };
-
         static AudioClip[] EnsureDemoAudioClips()
         {
             EnsureFolder("Assets/XrMusicViz", "Audio");
             string audioFolder = "Assets/XrMusicViz/Audio";
             var clips = new List<AudioClip>();
 
-            foreach (string fileName in DemoAudioFiles)
+            foreach (DemoTracks.Entry entry in DemoTracks.All)
             {
+                string fileName = entry.FileName;
                 string assetPath = $"{audioFolder}/{fileName}";
                 if (!File.Exists(assetPath))
                 {
@@ -161,8 +152,11 @@ namespace XrMusicViz.EditorTools
                 if (AssetImporter.GetAtPath(assetPath) is AudioImporter importer)
                 {
                     AudioImporterSampleSettings sample = importer.defaultSampleSettings;
-                    sample.loadType = AudioClipLoadType.DecompressOnLoad;
-                    sample.compressionFormat = AudioCompressionFormat.PCM;
+                    // Compressed in memory stays readable by ClipWindowReader.GetData
+                    // without expanding all seven tracks to PCM in a Quest/phone build.
+                    sample.loadType = AudioClipLoadType.CompressedInMemory;
+                    sample.compressionFormat = AudioCompressionFormat.Vorbis;
+                    importer.preloadAudioData = false;
                     importer.defaultSampleSettings = sample;
                     importer.forceToMono = false;
                     importer.SaveAndReimport();

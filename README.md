@@ -41,7 +41,7 @@ Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review pa
 
 ## What works today
 
-- **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, **Loopback / system audio** (YouTube/Spotify/browser where the OS allows), and looped Inspector / StreamingAssets clips.
+- **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, **Loopback / system audio** (YouTube/Spotify/browser where the OS allows), and seven bundled sample tracks (Dopamine, Elevation, Fading Horizon, Lose You, Sunfade, Te Quiero, Teddy Bear). The app starts on Dopamine. `[S]` cycles the rest. Credits and the ID3 copyright tags are in [docs/LICENSING.md](docs/LICENSING.md).
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
 - **Visualizations:** 45 modes. Indices 0–21 are the shipped chandeliers (Radial Bars at 20, Spectrogram Panel at 21). Tónandi organisms stay at 22–28. The twelve expansion chandeliers follow at 29–40. Four flocks follow at 41–44.
 - **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough. Solid / Gradient / Synthwave show a simple VR room cue on desktop and in VR. Passthrough hides it.
@@ -274,4 +274,4 @@ Informed by public projects listed in [docs/REFERENCES.md](docs/REFERENCES.md). 
 
 ## Licence
 
-The repository is private and should not be redistributed. Demo music is licensed under PolyForm Noncommercial 1.0.0. The code licence has not been chosen yet. See [docs/LICENSING.md](docs/LICENSING.md).
+The repository is private and should not be redistributed. Sample tracks and their embedded copyright tags are listed in [docs/LICENSING.md](docs/LICENSING.md). The code licence has not been chosen yet.
