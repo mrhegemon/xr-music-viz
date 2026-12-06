@@ -88,6 +88,7 @@ namespace XrMusicViz.App
         {
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             _xrMode = XrModeDetector.Detect();
+            BindHeadTracking(Camera.main);
             _palettes = palettes != null && palettes.Length > 0 ? palettes : Palette.Presets();
 
             _analyzer = new SpectrumAnalyzer(MicrophoneInput.PreferredSampleRate);
@@ -337,6 +338,35 @@ namespace XrMusicViz.App
         #region Hands UX
         float _handsLogTimer;
 
+        /// <summary>
+        /// The scene's TrackedPoseDriver ships with empty actions, so the camera never moved:
+        /// everything rendered head-locked. Bind it to the HMD (and handheld AR) pose here.
+        /// </summary>
+        static void BindHeadTracking(Camera cam)
+        {
+            if (cam == null) return;
+            var tpd = cam.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
+            if (tpd == null) tpd = cam.gameObject.AddComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
+            if (tpd.positionInput.action != null && tpd.positionInput.action.bindings.Count > 0) return;
+
+            var pos = new UnityEngine.InputSystem.InputAction("Head Position", expectedControlType: "Vector3");
+            pos.AddBinding("<XRHMD>/centerEyePosition");
+            pos.AddBinding("<HandheldARInputDevice>/devicePosition");
+            var rot = new UnityEngine.InputSystem.InputAction("Head Rotation", expectedControlType: "Quaternion");
+            rot.AddBinding("<XRHMD>/centerEyeRotation");
+            rot.AddBinding("<HandheldARInputDevice>/deviceRotation");
+            var state = new UnityEngine.InputSystem.InputAction("Head Tracking State", expectedControlType: "Integer");
+            state.AddBinding("<XRHMD>/trackingState");
+
+            tpd.positionInput = new UnityEngine.InputSystem.InputActionProperty(pos);
+            tpd.rotationInput = new UnityEngine.InputSystem.InputActionProperty(rot);
+            tpd.trackingStateInput = new UnityEngine.InputSystem.InputActionProperty(state);
+            pos.Enable();
+            rot.Enable();
+            state.Enable();
+            Debug.Log("XR Music Viz: bound head tracking to XRHMD centre eye.");
+        }
+
         void TickHandsUx(Camera head, float dt)
         {
             _handsPointer.Tick();
@@ -344,7 +374,7 @@ namespace XrMusicViz.App
             if (_handsLogTimer <= 0f)
             {
                 _handsLogTimer = 3f;
-                Debug.Log($"XR Music Viz hands: subsystem={_handsPointer.HandsSubsystemActive} L={_handsPointer.Left.Tracked}/{_handsPointer.Left.IsHand} {_handsPointer.Left.Position} R={_handsPointer.Right.Tracked}/{_handsPointer.Right.IsHand} {_handsPointer.Right.Position} hud={( _worldHud.Root != null ? _worldHud.Root.position.ToString() : "-")}");
+                Debug.Log($"XR Music Viz hands: subsystem={_handsPointer.HandsSubsystemActive} L={_handsPointer.Left.Tracked}/{_handsPointer.Left.IsHand} {_handsPointer.Left.Position} R={_handsPointer.Right.Tracked}/{_handsPointer.Right.IsHand} {_handsPointer.Right.Position} head={(head != null ? head.transform.position.ToString() : "-")} hud={( _worldHud.Root != null ? _worldHud.Root.position.ToString() : "-")}");
             }
             _chandelier.Tick(_handsPointer.Left, _handsPointer.Right, dt);
 
