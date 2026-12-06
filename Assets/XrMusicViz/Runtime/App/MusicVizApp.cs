@@ -374,7 +374,7 @@ namespace XrMusicViz.App
             if (_handsLogTimer <= 0f)
             {
                 _handsLogTimer = 3f;
-                Debug.Log($"XR Music Viz hands: subsystem={_handsPointer.HandsSubsystemActive} L={_handsPointer.Left.Tracked}/{_handsPointer.Left.IsHand} {_handsPointer.Left.Position} R={_handsPointer.Right.Tracked}/{_handsPointer.Right.IsHand} {_handsPointer.Right.Position} head={(head != null ? head.transform.position.ToString() : "-")} hud={( _worldHud.Root != null ? _worldHud.Root.position.ToString() : "-")}");
+                Debug.Log($"XR Music Viz hands: subsystem={_handsPointer.HandsSubsystemActive} L={_handsPointer.Left.Tracked}/{_handsPointer.Left.IsHand} {_handsPointer.Left.Position} R={_handsPointer.Right.Tracked}/{_handsPointer.Right.IsHand} {_handsPointer.Right.Position} head={(head != null ? head.transform.position.ToString() : "-")} pinch={_handsPointer.Left.Pinching}/{_handsPointer.Right.Pinching} aim={_handsPointer.Left.AimValid}/{_handsPointer.Right.AimValid} depth={_worldHud.NearestDepth:F3} hud={( _worldHud.Root != null ? _worldHud.Root.position.ToString() : "-")}");
             }
             _chandelier.Tick(_handsPointer.Left, _handsPointer.Right, dt);
 
