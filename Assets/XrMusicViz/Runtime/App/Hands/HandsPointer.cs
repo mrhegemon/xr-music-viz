@@ -18,6 +18,10 @@ namespace XrMusicViz.App.Hands
             public bool Pinching;
             public float PinchStrength;
             public bool IsHand;
+            /// <summary>Far-pointing ray (Meta aim pose, shoulder-to-knuckle fallback, or controller forward).</summary>
+            public bool AimValid;
+            public Vector3 AimOrigin;
+            public Vector3 AimDirection;
         }
 
         public TipState Left;
@@ -80,6 +84,7 @@ namespace XrMusicViz.App.Hands
             tip.Tracked = false;
             tip.Pinching = false;
             tip.PinchStrength = 0f;
+            tip.AimValid = false;
 
             if (!hand.isTracked) return;
 
@@ -108,12 +113,36 @@ namespace XrMusicViz.App.Hands
             }
 
             TryMetaAimPinch(handedness, ref tip, ref pinchLatch);
+            if (!tip.AimValid) FallbackAim(handedness, hand, ref tip);
+        }
+
+        static void FallbackAim(Handedness handedness, XRHand hand, ref TipState tip)
+        {
+            Camera cam = Camera.main;
+            if (cam == null || !hand.GetJoint(XRHandJointID.IndexProximal).TryGetPose(out Pose knuckle)) return;
+            Transform h = cam.transform;
+            Vector3 flatRight = Vector3.ProjectOnPlane(h.right, Vector3.up).normalized;
+            Vector3 shoulder = h.position + Vector3.down * 0.18f + flatRight * (handedness == Handedness.Left ? -0.16f : 0.16f);
+            Vector3 dir = knuckle.position - shoulder;
+            if (dir.sqrMagnitude < 1e-4f) return;
+            tip.AimValid = true;
+            tip.AimOrigin = knuckle.position;
+            tip.AimDirection = dir.normalized;
         }
 
         static void TryMetaAimPinch(Handedness handedness, ref TipState tip, ref bool pinchLatch)
         {
             MetaAimHand aim = handedness == Handedness.Left ? MetaAimHand.left : MetaAimHand.right;
             if (aim == null || !aim.added) return;
+
+            MetaAimFlags aimFlags = (MetaAimFlags)aim.aimFlags.ReadValue();
+            if ((aimFlags & MetaAimFlags.Valid) != 0)
+            {
+                Quaternion r = aim.deviceRotation.ReadValue();
+                tip.AimValid = true;
+                tip.AimOrigin = aim.devicePosition.ReadValue();
+                tip.AimDirection = r * Vector3.forward;
+            }
 
             float indexPinch = aim.pinchStrengthIndex.ReadValue();
             if (indexPinch > tip.PinchStrength) tip.PinchStrength = indexPinch;
@@ -130,6 +159,7 @@ namespace XrMusicViz.App.Hands
         void SampleController(XRNode node, ref TipState tip, ref bool pinchLatch)
         {
             tip.IsHand = false;
+            tip.AimValid = false;
             tip.Tracked = false;
             tip.Pinching = false;
             tip.PinchStrength = 0f;
@@ -142,6 +172,9 @@ namespace XrMusicViz.App.Hands
             // Tip slightly forward of the controller for poke / grab.
             tip.Tracked = true;
             tip.Position = pos + rot * new Vector3(0f, 0f, 0.06f);
+            tip.AimValid = true;
+            tip.AimOrigin = pos;
+            tip.AimDirection = rot * Vector3.forward;
 
             float grip = 0f;
             float trigger = 0f;

@@ -216,7 +216,10 @@ namespace XrMusicViz.Visuals
             var velocity = ps.velocityOverLifetime;
             velocity.enabled = true;
             velocity.space = ParticleSystemSimulationSpace.Local;
+            // All three axes must share a curve mode or Unity logs an error every frame.
+            velocity.x = new ParticleSystem.MinMaxCurve(0f, 0f);
             velocity.y = new ParticleSystem.MinMaxCurve(-0.15f, 0.05f);
+            velocity.z = new ParticleSystem.MinMaxCurve(0f, 0f);
 
             if (trails)
             {

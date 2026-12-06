@@ -88,6 +88,7 @@ namespace XrMusicViz.App
         {
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             _xrMode = XrModeDetector.Detect();
+            BindHeadTracking(Camera.main);
             _palettes = palettes != null && palettes.Length > 0 ? palettes : Palette.Presets();
 
             _analyzer = new SpectrumAnalyzer(MicrophoneInput.PreferredSampleRate);
@@ -335,9 +336,46 @@ namespace XrMusicViz.App
         }
 
         #region Hands UX
+        float _handsLogTimer;
+
+        /// <summary>
+        /// The scene's TrackedPoseDriver ships with empty actions, so the camera never moved:
+        /// everything rendered head-locked. Bind it to the HMD (and handheld AR) pose here.
+        /// </summary>
+        static void BindHeadTracking(Camera cam)
+        {
+            if (cam == null) return;
+            var tpd = cam.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
+            if (tpd == null) tpd = cam.gameObject.AddComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
+            if (tpd.positionInput.action != null && tpd.positionInput.action.bindings.Count > 0) return;
+
+            var pos = new UnityEngine.InputSystem.InputAction("Head Position", expectedControlType: "Vector3");
+            pos.AddBinding("<XRHMD>/centerEyePosition");
+            pos.AddBinding("<HandheldARInputDevice>/devicePosition");
+            var rot = new UnityEngine.InputSystem.InputAction("Head Rotation", expectedControlType: "Quaternion");
+            rot.AddBinding("<XRHMD>/centerEyeRotation");
+            rot.AddBinding("<HandheldARInputDevice>/deviceRotation");
+            var state = new UnityEngine.InputSystem.InputAction("Head Tracking State", expectedControlType: "Integer");
+            state.AddBinding("<XRHMD>/trackingState");
+
+            tpd.positionInput = new UnityEngine.InputSystem.InputActionProperty(pos);
+            tpd.rotationInput = new UnityEngine.InputSystem.InputActionProperty(rot);
+            tpd.trackingStateInput = new UnityEngine.InputSystem.InputActionProperty(state);
+            pos.Enable();
+            rot.Enable();
+            state.Enable();
+            Debug.Log("XR Music Viz: bound head tracking to XRHMD centre eye.");
+        }
+
         void TickHandsUx(Camera head, float dt)
         {
             _handsPointer.Tick();
+            _handsLogTimer -= dt;
+            if (_handsLogTimer <= 0f)
+            {
+                _handsLogTimer = 3f;
+                Debug.Log($"XR Music Viz hands: subsystem={_handsPointer.HandsSubsystemActive} L={_handsPointer.Left.Tracked}/{_handsPointer.Left.IsHand} {_handsPointer.Left.Position} R={_handsPointer.Right.Tracked}/{_handsPointer.Right.IsHand} {_handsPointer.Right.Position} head={(head != null ? head.transform.position.ToString() : "-")} pinch={_handsPointer.Left.Pinching}/{_handsPointer.Right.Pinching} aim={_handsPointer.Left.AimValid}/{_handsPointer.Right.AimValid} depth={_worldHud.NearestDepth:F3} hud={( _worldHud.Root != null ? _worldHud.Root.position.ToString() : "-")}");
+            }
             _chandelier.Tick(_handsPointer.Left, _handsPointer.Right, dt);
 
             WorldSpaceHud.Action action = _worldHud.TickPoke(_handsPointer.Left, _handsPointer.Right, dt);
@@ -361,6 +399,7 @@ namespace XrMusicViz.App
                 case WorldSpaceHud.Action.Recenter:
                     _chandelier.SetPinned(false);
                     PlaceStage();
+                    _worldHud.RequestPlace();
                     break;
                 case WorldSpaceHud.Action.TogglePin:
                     _chandelier.TogglePin();
@@ -741,6 +780,8 @@ namespace XrMusicViz.App
         void OnGUI()
         {
             if (!_ready || _uiCaptureHideScreen) return;
+            // In a headset OnGUI lands head-locked in one eye. The world HUD is the UI there.
+            if (_xrMode == XrMode.Immersive && UnityEngine.XR.XRSettings.isDeviceActive) return;
             bool primary = DevicePresentation.OnScreenHudIsPrimary(ToSurface(_xrMode));
             ScreenControlHud.Action action = _screenHud.Draw(
                 _xrMode.ToString(),

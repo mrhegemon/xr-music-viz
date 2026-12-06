@@ -38,6 +38,8 @@ crashlytics-build.properties
 *.unitypackage
 *.app
 *.ipa
+# Android player build scratch (Gradle/CMake/ninja output with absolute local paths)
+/.utmp/
 
 # IDE and OS
 .vs/
