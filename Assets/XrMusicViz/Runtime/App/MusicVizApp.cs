@@ -741,6 +741,8 @@ namespace XrMusicViz.App
         void OnGUI()
         {
             if (!_ready || _uiCaptureHideScreen) return;
+            // In a headset OnGUI lands head-locked in one eye. The world HUD is the UI there.
+            if (_xrMode == XrMode.Immersive && UnityEngine.XR.XRSettings.isDeviceActive) return;
             bool primary = DevicePresentation.OnScreenHudIsPrimary(ToSurface(_xrMode));
             ScreenControlHud.Action action = _screenHud.Draw(
                 _xrMode.ToString(),
