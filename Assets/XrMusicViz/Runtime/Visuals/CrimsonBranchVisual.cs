@@ -29,6 +29,7 @@ namespace XrMusicViz.Visuals
         public float SpectrumResponse => _sim.SpectrumResponse;
         public float HandResponse => _sim.HandResponse;
         public float RingRadius => _sim.RingRadius;
+        public Vector3 Joint(int i) => CreatureDraw.Point(_sim.JointsPos, i);
 
         protected override void OnBuild()
         {

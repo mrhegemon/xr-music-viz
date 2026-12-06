@@ -80,7 +80,9 @@ namespace XrMusicViz.Tests
             Assert.That(visual.SpectrumResponse, Is.GreaterThan(low + 0.08f));
             Assert.That(visual.RingRadius, Is.GreaterThan(quietRing));
             Assert.That(root.Find("Ground Ring").GetComponent<LineRenderer>().positionCount, Is.EqualTo(CrimsonBranchSim.RingPoints));
-            visual.SetHandPoints(Pinch(0.05f, -0.15f, 0.75f), default);
+            // Aim at the first joint, as the core check does: the branch grew since the fixed point was chosen.
+            Vector3 joint = visual.Joint(1);
+            visual.SetHandPoints(Pinch(joint.x + 0.05f, joint.y + 0.2f, joint.z + 0.7f), default);
             visual.Tick(Tone(0.92f, 0.88f, 0.9f, true), palette, 0.05f);
             Assert.That(visual.HandResponse, Is.GreaterThan(0.05f));
             Cleanup(visual, root);
@@ -216,7 +218,8 @@ namespace XrMusicViz.Tests
             for (int i = 0; i < 20; i++) visual.Tick(Tone(0.92f, 0.84f, 0.7f, false), palette, 0.05f);
             Assert.That(visual.SpectrumResponse, Is.GreaterThan(low));
             Assert.That(visual.Alignment, Is.GreaterThan(0.1f));
-            visual.SetHandPoints(Pinch(0f, 0f, 0f), default);
+            Vector3 agent = visual.AgentPosition(0); // the flock no longer centres on the origin
+            visual.SetHandPoints(Pinch(agent.x, agent.y + 0.2f, agent.z), default);
             visual.Tick(Tone(0.92f, 0.84f, 0.7f, false), palette, 0.05f);
             Assert.That(visual.HandResponse, Is.GreaterThan(0.02f));
             Assert.That(visual.AgentCount, Is.EqualTo(48));
