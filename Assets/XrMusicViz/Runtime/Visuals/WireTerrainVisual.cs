@@ -14,6 +14,7 @@ namespace XrMusicViz.Visuals
         readonly WireTerrainSim _sim = new WireTerrainSim();
         readonly Vector3[] _vertices = new Vector3[WireTerrainSim.Vertices];
         readonly Color[] _colors = new Color[WireTerrainSim.Vertices];
+        readonly Color[] _haze = new Color[WireTerrainSim.Vertices];
 
         readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
         Mesh _fill;
@@ -70,6 +71,9 @@ namespace XrMusicViz.Visuals
             sheet.AddComponent<MeshFilter>().sharedMesh = _fill;
             _fillRenderer = sheet.AddComponent<MeshRenderer>();
             _fillRenderer.sharedMaterial = _fillMat;
+            // The sheet is only a faint haze under the wires; a lit solid surface reads as a game floor.
+            if (_fillMat != Context.BarMaterial && _fillMat.HasProperty("_Color")) _fillMat.color = new Color(0.1f, 0.12f, 0.13f, 0.1f);
+            if (_fillMat != Context.BarMaterial && _fillMat.HasProperty("_BaseColor")) _fillMat.SetColor("_BaseColor", new Color(0.1f, 0.12f, 0.13f, 0.1f));
             _fillRenderer.shadowCastingMode = ShadowCastingMode.Off;
             _fillRenderer.receiveShadows = false;
 
@@ -97,8 +101,9 @@ namespace XrMusicViz.Visuals
                 _colors[i] = VisualUtil.Emissive(palette, Mathf.Lerp(0.05f, 0.22f, h), 0.35f + h, 1.8f);
             }
 
+            for (int i = 0; i < _colors.Length; i++) _haze[i] = CreatureDraw.Hush(_colors[i]) * 0.12f;
             _fill.vertices = _vertices;
-            _fill.colors = _colors;
+            _fill.colors = _haze;
             _fill.RecalculateBounds();
             float wireWidth = 0.012f + 0.01f * features.Bass;
             int edges = _sim.LineIndices.Length / 2;

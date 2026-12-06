@@ -14,6 +14,7 @@ namespace XrMusicViz.Visuals
 
         readonly TendrilQuartetSim _sim = new TendrilQuartetSim();
         readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
+        GlowHalos _glow;
         RibbonMesh _tendrils;
         Material _ribbonMat;
         Transform[] _cores;
@@ -34,6 +35,7 @@ namespace XrMusicViz.Visuals
 
         protected override void OnBuild()
         {
+            _glow = new GlowHalos(Root, "Glow", Context.BarMaterial, 48);
             _particleMat = VisualUtil.CreateOwnedParticleMaterial(Context.BarMaterial);
             _ribbonMat = CreatureDraw.RibbonMaterial(Context.BarMaterial);
             _tendrils = new RibbonMesh(
@@ -47,7 +49,7 @@ namespace XrMusicViz.Visuals
             _coreRenderers = new Renderer[TendrilQuartetSim.Creatures];
             for (int i = 0; i < _cores.Length; i++)
             {
-                GameObject core = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                GameObject core = CreatureDraw.Orb();
                 VisualUtil.StripCollider(core);
                 core.name = $"Core {i}";
                 core.transform.SetParent(Root, false);
@@ -65,6 +67,7 @@ namespace XrMusicViz.Visuals
         public override void Tick(AudioFeatures features, Palette palette, float dt)
         {
             _sim.Tick(features, PrimaryCreature, SecondaryCreature, dt);
+            _glow.Begin();
             int per = TendrilQuartetSim.Tendrils;
             for (int c = 0; c < TendrilQuartetSim.Creatures; c++)
             {
@@ -72,7 +75,7 @@ namespace XrMusicViz.Visuals
                 Color color = VisualUtil.Emissive(palette, Hue[c], 0.35f + energy, 1.8f);
                 CreatureDraw.Place(_cores[c], _sim.Core, c);
                 _cores[c].localScale = Vector3.one * (0.12f + 0.22f * energy);
-                VisualUtil.SetColor(_coreRenderers[c], _block, color);
+                CreatureDraw.SetHushed(_coreRenderers[c], _block, color, _glow);
                 for (int t = 0; t < per; t++)
                 {
                     int index = c * per + t;
@@ -91,10 +94,13 @@ namespace XrMusicViz.Visuals
             CreatureDraw.SetRate(_motes, 6f + 50f * features.Treble + (features.MidBeat ? 24f : 0f));
             var main = _motes.main;
             main.startColor = VisualUtil.Emissive(palette, Hue[hot], 0.6f, 2f);
+            _glow.End();
         }
 
         protected override void OnTeardown()
         {
+            _glow?.Teardown();
+            _glow = null;
             CreatureDraw.DestroyOwned(_particleMat);
             CreatureDraw.DestroyOwned(_ribbonMat);
             CreatureDraw.DestroyOwned(_tendrils != null ? _tendrils.Mesh : null);

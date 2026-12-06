@@ -24,6 +24,7 @@ namespace XrMusicViz.Visuals
         public float HandResponse => _sim.HandResponse;
         public float Alignment => _sim.Alignment;
         public int AgentCount => _sim.Count;
+        public Vector3 AgentPosition(int i) => CreatureDraw.Point(_sim.Points, i * _sim.Tail);
 
         protected override void OnBuild()
         {

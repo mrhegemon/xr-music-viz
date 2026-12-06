@@ -15,7 +15,8 @@ namespace XrMusicViz.Visuals
         public static void StripCollider(GameObject go)
         {
             Collider c = go.GetComponent<Collider>();
-            if (c != null) Object.Destroy(c);
+            if (c == null) return;
+            if (Application.isPlaying) Object.Destroy(c); else Object.DestroyImmediate(c);
         }
 
         public static Renderer PrepRenderer(GameObject go, Material material)

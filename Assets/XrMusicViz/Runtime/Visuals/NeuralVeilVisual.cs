@@ -12,6 +12,7 @@ namespace XrMusicViz.Visuals
     {
         readonly NeuralVeilSim _sim = new NeuralVeilSim();
         readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
+        GlowHalos _glow;
         Transform[] _blobs;
         Renderer[] _blobRenderers;
         RibbonMesh _filaments;
@@ -33,6 +34,7 @@ namespace XrMusicViz.Visuals
 
         protected override void OnBuild()
         {
+            _glow = new GlowHalos(Root, "Glow", Context.BarMaterial, 48);
             _particleMat = VisualUtil.CreateOwnedParticleMaterial(Context.BarMaterial);
             _ribbonMat = CreatureDraw.RibbonMaterial(Context.BarMaterial);
             _filaments = new RibbonMesh("Filaments", NeuralVeilSim.Filaments, 2, _ribbonMat, Root);
@@ -41,7 +43,7 @@ namespace XrMusicViz.Visuals
             _blobRenderers = new Renderer[NeuralVeilSim.Blobs];
             for (int i = 0; i < _blobs.Length; i++)
             {
-                GameObject blob = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                GameObject blob = CreatureDraw.Orb();
                 VisualUtil.StripCollider(blob);
                 blob.name = $"Membrane {i}";
                 blob.transform.SetParent(Root, false);
@@ -58,6 +60,7 @@ namespace XrMusicViz.Visuals
         public override void Tick(AudioFeatures features, Palette palette, float dt)
         {
             _sim.Tick(features, PrimaryCreature, SecondaryCreature, dt);
+            _glow.Begin();
             Color body = VisualUtil.Emissive(palette, 0.12f, 0.35f + features.Bass * 0.4f, 1.4f);
             body.a = 0.35f + 0.25f * features.Loudness;
             Color core = VisualUtil.Emissive(palette, 0.55f, 0.5f + features.Treble, 2f);
@@ -65,7 +68,7 @@ namespace XrMusicViz.Visuals
             {
                 CreatureDraw.Place(_blobs[i], _sim.BlobPos, i);
                 _blobs[i].localScale = Vector3.one * _sim.BlobScale[i];
-                VisualUtil.SetColor(_blobRenderers[i], _block, i == 0 ? core : body);
+                CreatureDraw.SetHushed(_blobRenderers[i], _block, i == 0 ? core : body, _glow);
             }
 
             for (int i = 0; i < NeuralVeilSim.Filaments; i++)
@@ -85,10 +88,13 @@ namespace XrMusicViz.Visuals
             CreatureDraw.SetRate(_motes, _sim.MoteRate);
             var main = _motes.main;
             main.startColor = core;
+            _glow.End();
         }
 
         protected override void OnTeardown()
         {
+            _glow?.Teardown();
+            _glow = null;
             CreatureDraw.DestroyOwned(_particleMat);
             CreatureDraw.DestroyOwned(_ribbonMat);
             CreatureDraw.DestroyOwned(_filaments != null ? _filaments.Mesh : null);
