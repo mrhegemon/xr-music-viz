@@ -121,17 +121,11 @@ namespace XrMusicViz.App.Hands
             Vector3 forward = Vector3.ProjectOnPlane(head.transform.forward, Vector3.up);
             if (forward.sqrMagnitude < 1e-4f) forward = head.transform.forward;
             forward.Normalize();
-            Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
 
+            // Straight ahead, a little below eye line, within arm's reach for poking.
             Vector3 targetPos = head.transform.position
-                + forward * 1.05f
-                + Vector3.up * (-0.22f)
-                + right * -0.42f;
-
-            if (stage != null)
-            {
-                targetPos = Vector3.Lerp(targetPos, stage.position + Vector3.down * 0.62f + right * -0.2f, 0.25f);
-            }
+                + forward * 0.55f
+                + Vector3.up * (-0.2f);
 
             Vector3 toHead = head.transform.position - targetPos;
             Quaternion targetRot = toHead.sqrMagnitude > 1e-4f
