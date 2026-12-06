@@ -179,8 +179,15 @@ namespace XrMusicViz.App.Hands
         /// </summary>
         public void FollowHead(Camera head, Transform stage, float dt)
         {
-            if (_root == null || head == null || !_visible || _placed) return;
+            if (_root == null || head == null || !_visible) return;
             Vector3 eye = head.transform.position;
+            // Stay anchored, but come back if the user has walked away from it or it was placed
+            // while the headset sat on a desk (panel far below the current eye line).
+            if (_placed)
+            {
+                Vector3 off = _root.position - eye;
+                if (off.magnitude < 1.3f && off.y > -0.75f) return;
+            }
             if (eye.sqrMagnitude < 1e-6f && head.transform.rotation == Quaternion.identity) return; // no pose yet
 
             Vector3 forward = Vector3.ProjectOnPlane(head.transform.forward, Vector3.up);
