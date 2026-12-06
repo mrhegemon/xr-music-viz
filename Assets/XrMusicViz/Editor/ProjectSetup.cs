@@ -152,10 +152,11 @@ namespace XrMusicViz.EditorTools
                 if (AssetImporter.GetAtPath(assetPath) is AudioImporter importer)
                 {
                     AudioImporterSampleSettings sample = importer.defaultSampleSettings;
-                    // Compressed in memory stays readable by ClipWindowReader.GetData
-                    // without expanding all seven tracks to PCM in a Quest/phone build.
-                    sample.loadType = AudioClipLoadType.CompressedInMemory;
-                    sample.compressionFormat = AudioCompressionFormat.Vorbis;
+                    // GetData (ClipWindowReader) fails every frame on compressed-in-memory clips
+                    // on Quest. Decompress on load; ADPCM keeps the decoded tracks ~3.5x smaller
+                    // than PCM, and preload off means only the playing track is resident.
+                    sample.loadType = AudioClipLoadType.DecompressOnLoad;
+                    sample.compressionFormat = AudioCompressionFormat.ADPCM;
                     sample.preloadAudioData = false;
                     importer.defaultSampleSettings = sample;
                     importer.forceToMono = false;

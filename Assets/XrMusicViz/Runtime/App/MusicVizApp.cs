@@ -335,9 +335,17 @@ namespace XrMusicViz.App
         }
 
         #region Hands UX
+        float _handsLogTimer;
+
         void TickHandsUx(Camera head, float dt)
         {
             _handsPointer.Tick();
+            _handsLogTimer -= dt;
+            if (_handsLogTimer <= 0f)
+            {
+                _handsLogTimer = 3f;
+                Debug.Log($"XR Music Viz hands: subsystem={_handsPointer.HandsSubsystemActive} L={_handsPointer.Left.Tracked}/{_handsPointer.Left.IsHand} {_handsPointer.Left.Position} R={_handsPointer.Right.Tracked}/{_handsPointer.Right.IsHand} {_handsPointer.Right.Position} hud={( _worldHud.Root != null ? _worldHud.Root.position.ToString() : "-")}");
+            }
             _chandelier.Tick(_handsPointer.Left, _handsPointer.Right, dt);
 
             WorldSpaceHud.Action action = _worldHud.TickPoke(_handsPointer.Left, _handsPointer.Right, dt);
@@ -361,6 +369,7 @@ namespace XrMusicViz.App
                 case WorldSpaceHud.Action.Recenter:
                     _chandelier.SetPinned(false);
                     PlaceStage();
+                    _worldHud.RequestPlace();
                     break;
                 case WorldSpaceHud.Action.TogglePin:
                     _chandelier.TogglePin();
