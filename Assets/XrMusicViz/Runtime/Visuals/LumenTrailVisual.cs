@@ -12,6 +12,7 @@ namespace XrMusicViz.Visuals
     {
         readonly LumenTrailSim _sim = new LumenTrailSim();
         readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
+        GlowHalos _glow;
         readonly Vector3[] _strokeScratch = new Vector3[LumenTrailSim.Capacity];
         readonly Vector3[] _wispScratch = new Vector3[LumenTrailSim.WispPoints];
 
@@ -31,6 +32,7 @@ namespace XrMusicViz.Visuals
 
         protected override void OnBuild()
         {
+            _glow = new GlowHalos(Root, "Glow", Context.BarMaterial, 48);
             _particleMat = VisualUtil.CreateOwnedParticleMaterial(Context.BarMaterial);
             _stroke = VisualUtil.MakeLine(Root, "Stroke", Context.BarMaterial, 0.02f, 2);
             _wisp = VisualUtil.MakeLine(Root, "Idle Wisp", Context.BarMaterial, 0.008f, LumenTrailSim.WispPoints);
@@ -53,6 +55,7 @@ namespace XrMusicViz.Visuals
         public override void Tick(AudioFeatures features, Palette palette, float dt)
         {
             _sim.Tick(features, PrimaryCreature, SecondaryCreature, dt);
+            _glow.Begin();
             Color ink = CreatureDraw.Hush(VisualUtil.Emissive(palette, _sim.ColorT, 0.55f + features.Loudness, 2.2f));
             if (_sim.Count >= 2)
             {
@@ -87,7 +90,7 @@ namespace XrMusicViz.Visuals
 
             _head.localPosition = HeadLocal;
             _head.localScale = Vector3.one * (0.035f + _sim.Width);
-            CreatureDraw.SetHushed(_headRenderer, _block, ink);
+            CreatureDraw.SetHushed(_headRenderer, _block, ink, _glow);
             _headTrail.widthMultiplier = _sim.Width * 0.3f;
             _headTrail.startColor = ink;
             Color fade = ink;
@@ -97,10 +100,13 @@ namespace XrMusicViz.Visuals
             var main = _sparks.main;
             main.startColor = ink;
             main.startSize = 0.02f + _sim.Width;
+            _glow.End();
         }
 
         protected override void OnTeardown()
         {
+            _glow?.Teardown();
+            _glow = null;
             CreatureDraw.DestroyOwned(_particleMat);
             _particleMat = null;
         }

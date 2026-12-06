@@ -216,6 +216,16 @@ namespace XrMusicViz.Visuals
 
         public static void SetHushed(Renderer r, MaterialPropertyBlock block, Color c) => VisualUtil.SetColor(r, block, Hush(c));
 
+        /// <summary>Colour an orb and give it a soft halo about 2.6x its width.</summary>
+        public static void SetHushed(Renderer r, MaterialPropertyBlock block, Color c, GlowHalos glow, float strength = 0.4f)
+        {
+            SetHushed(r, block, c);
+            if (glow == null || r == null) return;
+            Color g = c;
+            g.a = strength;
+            glow.Add(r.transform.position, r.transform.lossyScale.x * 2.6f, g);
+        }
+
         static Mesh _orbMesh;
 
         /// <summary>Open wire orb (unit diameter) to stand in for a solid sphere primitive.</summary>

@@ -25,6 +25,8 @@ namespace XrMusicViz.Visuals
         ParticleSystem _motes;
         Material _ribbonMat;
         Material _particleMat;
+        Material _moteMat;
+        GlowHalos _halos;
 
         public override string Name => VisualCatalogContract.DisplayName(VisualCatalogContract.FilamentMeadow);
         public float SpectrumResponse => _sim.SpectrumResponse;
@@ -40,7 +42,7 @@ namespace XrMusicViz.Visuals
         protected override void OnBuild()
         {
             _ribbonMat = CreatureDraw.RibbonMaterial(Context.BarMaterial);
-            _particleMat = VisualUtil.CreateOwnedParticleMaterial(Context.BarMaterial);
+            _particleMat = GlowHalos.SoftMaterial(Context.BarMaterial);
             _blades = new RibbonMesh("Blades", FilamentMeadowSim.Filaments, FilamentMeadowSim.Segments, _ribbonMat, Root);
             _stalks = new RibbonMesh("Stalks", FilamentMeadowSim.Stalks, FilamentMeadowSim.Segments, _ribbonMat, Root);
 
@@ -66,7 +68,9 @@ namespace XrMusicViz.Visuals
             shape.scale = new Vector3(XrDeviceBudget.MeadowExtentX, 0.8f, XrDeviceBudget.MeadowExtentZ);
             _motes.transform.localPosition = new Vector3(0f, -0.8f, 0f);
 
-            _murmuration = VisualUtil.MakeGlowParticles(Root, "Murmuration", _particleMat, MurmurationSim.Count);
+            _halos = new GlowHalos(Root, "Meadow Glow", Context.BarMaterial, FilamentMeadowSim.Filaments / 3 + FilamentMeadowSim.Stalks);
+            _moteMat = GlowHalos.SoftMaterial(Context.BarMaterial);
+            _murmuration = VisualUtil.MakeGlowParticles(Root, "Murmuration", _moteMat, MurmurationSim.Count);
             var em = _murmuration.emission;
             em.enabled = false;
             var col = _murmuration.colorOverLifetime;
@@ -91,6 +95,15 @@ namespace XrMusicViz.Visuals
             }
 
             _blades.Upload();
+            _halos.Begin();
+            for (int i = 0; i < FilamentMeadowSim.Filaments; i += 3)
+            {
+                float level = _sim.Levels[i];
+                if (level < 0.2f) continue;
+                Color glow = VisualUtil.Emissive(palette, 0.6f + 0.35f * level, 0.55f + level, 1f);
+                glow.a = 0.12f + 0.35f * level;
+                _halos.Add(Root.TransformPoint(BladeTip(i)), 0.05f + 0.09f * level, glow);
+            }
 
             for (int i = 0; i < FilamentMeadowSim.Stalks; i++)
             {
@@ -103,9 +116,13 @@ namespace XrMusicViz.Visuals
                 _heads[i].localScale = Vector3.one * (1f + 1.1f * features.Mid + (features.Beat ? 0.4f : 0f));
                 _heads[i].localRotation = Quaternion.Euler(0f, Time.time * (20f + 40f * features.Mid) + i * 31f, 12f * Mathf.Sin(Time.time + i));
                 VisualUtil.SetColor(_headRenderers[i], _block, stalk);
+                Color podGlow = stalk;
+                podGlow.a = 0.35f + 0.4f * features.Mid + (features.Beat ? 0.2f : 0f);
+                _halos.Add(_heads[i].position, 0.22f * _heads[i].localScale.x, podGlow);
             }
 
             _stalks.Upload();
+            _halos.End();
             CreatureDraw.SetRate(_motes, _sim.MoteRate);
             TickMurmuration(features, palette, dt);
             var main = _motes.main;
@@ -124,7 +141,7 @@ namespace XrMusicViz.Visuals
                 c.a = 0.55f + 0.45f * shade;
                 _flockParticles[i].position = new Vector3(p[o], p[o + 1], p[o + 2]);
                 _flockParticles[i].velocity = new Vector3(v[o], v[o + 1], v[o + 2]);
-                _flockParticles[i].startSize = 0.012f + 0.01f * shade;
+                _flockParticles[i].startSize = 0.02f + 0.016f * shade; // soft dot: wider quad, same visual core
                 _flockParticles[i].startColor = c;
                 _flockParticles[i].remainingLifetime = 10f;
                 _flockParticles[i].startLifetime = 10f;
@@ -139,7 +156,11 @@ namespace XrMusicViz.Visuals
             CreatureDraw.DestroyOwned(_podMesh);
             _podMesh = null;
             CreatureDraw.DestroyOwned(_ribbonMat);
-            CreatureDraw.DestroyOwned(_particleMat);
+            GlowHalos.Release(_particleMat);
+            GlowHalos.Release(_moteMat);
+            _halos?.Teardown();
+            _halos = null;
+            _moteMat = null;
             CreatureDraw.DestroyOwned(_blades != null ? _blades.Mesh : null);
             CreatureDraw.DestroyOwned(_stalks != null ? _stalks.Mesh : null);
             _ribbonMat = null;
