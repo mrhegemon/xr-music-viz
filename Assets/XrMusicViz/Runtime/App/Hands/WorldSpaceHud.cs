@@ -45,17 +45,17 @@ namespace XrMusicViz.App.Hands
         const float BtnW = 0.074f;
         const float BtnH = 0.032f;
         const float HoverDepth = 0.07f;   // fingertip this close in front of a plate lights it
-        const float PressDepth = 0.004f;  // crossing to this depth behind the surface presses it
+        const float PressDepth = 0.003f;  // fingertip within this of the surface (or through it) presses
         const float Distance = 0.48f;
         const float Drop = 0.26f;
         const float Tilt = 22f;
 
-        static readonly Color PanelColor = new Color(0.035f, 0.05f, 0.06f, 0.82f);
-        static readonly Color RimColor = new Color(0.55f, 0.85f, 0.82f, 0.35f);
-        static readonly Color BtnColor = new Color(0.12f, 0.2f, 0.22f, 0.95f);
-        static readonly Color BtnHover = new Color(0.25f, 0.5f, 0.5f, 1f);
+        static readonly Color PanelColor = new Color(0.018f, 0.026f, 0.03f, 0.96f);
+        static readonly Color RimColor = new Color(0.5f, 0.85f, 0.8f, 0.75f);
+        static readonly Color BtnColor = new Color(0.09f, 0.2f, 0.21f, 1f);
+        static readonly Color BtnHover = new Color(0.2f, 0.45f, 0.44f, 1f);
         static readonly Color BtnPress = new Color(0.6f, 0.95f, 0.88f, 1f);
-        static readonly Color LabelDim = new Color(0.55f, 0.66f, 0.68f, 1f);
+        static readonly Color LabelDim = new Color(0.5f, 0.62f, 0.63f, 1f);
         static readonly Color ValueText = new Color(0.92f, 0.97f, 0.96f, 1f);
 
         Transform _root;
@@ -135,6 +135,10 @@ namespace XrMusicViz.App.Hands
             _tipMesh = RoundedRect(1f, 1f, 0.5f, Color.white);
             _leftTip = MakeTip("Left Tip", parent);
             _rightTip = MakeTip("Right Tip", parent);
+            _leftRay = MakeRay("Left Ray", parent);
+            _rightRay = MakeRay("Right Ray", parent);
+            _leftCursor = MakeTip("Left Cursor", parent);
+            _rightCursor = MakeTip("Right Cursor", parent);
         }
 
         public void SetVisible(bool visible)
@@ -192,39 +196,121 @@ namespace XrMusicViz.App.Hands
             ShowTip(_leftTip, left);
             ShowTip(_rightTip, right);
 
+            // Far interaction: aim ray onto the panel, pinch to click. Skipped while that hand is poking.
+            int rayL = RayButton(left, _leftRay, _leftCursor, out bool nearL);
+            int rayR = RayButton(right, _rightRay, _rightCursor, out bool nearR);
+            bool clickL = left.Pinching && !_leftPinchWas && rayL >= 0;
+            bool clickR = right.Pinching && !_rightPinchWas && rayR >= 0;
+            _leftPinchWas = left.Pinching;
+            _rightPinchWas = right.Pinching;
+
             Action fired = Action.None;
+            float nearest = float.NegativeInfinity;
             for (int i = 0; i < _buttons.Length; i++)
             {
                 Button b = _buttons[i];
                 if (b.Root == null) continue;
                 if (b.CoolDown > 0f) b.CoolDown -= dt;
 
-                float depth = Mathf.Min(Depth(b, left), Depth(b, right)); // <0 in front, >0 pushed in
-                bool hover = depth > -HoverDepth && depth < 0.03f;
-                bool pressed = depth >= PressDepth && depth < 0.03f;
+                float depth = Mathf.Max(Depth(b, left), Depth(b, right)); // <0 in front, >=0 touching or pushed in
+                nearest = Mathf.Max(nearest, depth);
+                bool rayHover = rayL == i || rayR == i;
+                bool hover = rayHover || (depth > -HoverDepth && depth < 0.05f);
+                bool touching = depth >= -PressDepth && depth < 0.05f;
+                bool click = (touching && b.Armed) || (rayL == i && clickL) || (rayR == i && clickR);
 
-                if (pressed && b.Armed && b.CoolDown <= 0f && fired == Action.None)
+                if (click && b.CoolDown <= 0f && fired == Action.None)
                 {
                     fired = b.Action;
-                    b.CoolDown = 0.4f;
+                    b.CoolDown = 0.35f;
                     b.Glow = 1f;
                 }
 
-                // Re-arm only after the fingertip backs out, so one push is one click.
-                if (!pressed) b.Armed = true;
-                else b.Armed = false;
+                // A poke re-arms once the fingertip backs off, so one push is one click.
+                if (touching) b.Armed = false;
+                else if (depth < -0.012f) b.Armed = true;
 
                 b.Glow = Mathf.Max(0f, b.Glow - dt * 3f);
                 Color c = hover ? BtnHover : BtnColor;
-                if (pressed) c = Color.Lerp(BtnHover, BtnPress, 0.6f);
+                if (touching) c = Color.Lerp(BtnHover, BtnPress, 0.5f);
                 c = Color.Lerp(c, BtnPress, b.Glow);
                 SetMeshColor(b.Face, c);
-                float push = pressed ? 0.003f : hover ? 0f : -0.002f;
+                float push = touching || b.Glow > 0.5f ? 0.003f : hover ? -0.001f : -0.003f;
                 b.Plate.localPosition = new Vector3(0f, 0f, push);
                 _buttons[i] = b;
             }
 
+            NearestDepth = nearest;
+            if (fired != Action.None) Debug.Log("XR Music Viz HUD pressed " + fired);
             return fired;
+        }
+
+        /// <summary>Closest fingertip depth to any button this frame (debug log).</summary>
+        public float NearestDepth { get; private set; }
+
+        bool _leftPinchWas;
+        bool _rightPinchWas;
+        LineRenderer _leftRay;
+        LineRenderer _rightRay;
+        Transform _leftCursor;
+        Transform _rightCursor;
+
+        /// <summary>Index of the button an aim ray hits, or -1. Draws the ray and cursor while on the panel.</summary>
+        int RayButton(in HandsPointer.TipState tip, LineRenderer line, Transform cursor, out bool onPanel)
+        {
+            onPanel = false;
+            int hit = -1;
+            if (_root != null && _visible && tip.AimValid)
+            {
+                Vector3 o = _root.InverseTransformPoint(tip.AimOrigin);
+                Vector3 d = _root.InverseTransformDirection(tip.AimDirection);
+                // A fingertip already at the panel pokes instead of pointing.
+                if (d.z > 0.05f && o.z < -0.03f)
+                {
+                    float t = -o.z / d.z;
+                    Vector3 p = o + d * t;
+                    if (t < 3f && Mathf.Abs(p.x) <= PanelW * 0.5f && Mathf.Abs(p.y) <= PanelH * 0.5f)
+                    {
+                        onPanel = true;
+                        for (int i = 0; i < _buttons.Length; i++)
+                        {
+                            Vector3 bp = p - _buttons[i].Root.localPosition;
+                            if (Mathf.Abs(bp.x) <= _buttons[i].Half.x + 0.004f && Mathf.Abs(bp.y) <= _buttons[i].Half.y + 0.004f) { hit = i; break; }
+                        }
+
+                        Vector3 world = _root.TransformPoint(new Vector3(p.x, p.y, -0.004f));
+                        line.positionCount = 2;
+                        line.SetPosition(0, tip.AimOrigin);
+                        line.SetPosition(1, world);
+                        cursor.position = world;
+                        cursor.rotation = _root.rotation;
+                        float s = tip.Pinching ? 0.007f : 0.011f;
+                        cursor.localScale = new Vector3(s, s, s);
+                    }
+                }
+            }
+
+            if (line.gameObject.activeSelf != onPanel) line.gameObject.SetActive(onPanel);
+            if (cursor.gameObject.activeSelf != onPanel) cursor.gameObject.SetActive(onPanel);
+            return hit;
+        }
+
+        LineRenderer MakeRay(string name, Transform parent)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.sharedMaterial = _rimMat;
+            lr.useWorldSpace = true;
+            lr.widthCurve = new AnimationCurve(new Keyframe(0f, 0.0008f), new Keyframe(1f, 0.0025f));
+            lr.colorGradient = new Gradient
+            {
+                colorKeys = new[] { new GradientColorKey(new Color(0.7f, 1f, 0.95f), 0f), new GradientColorKey(new Color(0.7f, 1f, 0.95f), 1f) },
+                alphaKeys = new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.7f, 1f) }
+            };
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.SetActive(false);
+            return lr;
         }
 
         /// <summary>Signed depth of a fingertip relative to a plate, or -inf when off the plate.</summary>
@@ -232,7 +318,7 @@ namespace XrMusicViz.App.Hands
         {
             if (!tip.Tracked) return float.NegativeInfinity;
             Vector3 p = b.Root.InverseTransformPoint(tip.Position);
-            const float slack = 0.006f;
+            const float slack = 0.01f;
             if (Mathf.Abs(p.x) > b.Half.x + slack || Mathf.Abs(p.y) > b.Half.y + slack) return float.NegativeInfinity;
             return p.z;
         }
