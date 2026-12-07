@@ -24,7 +24,7 @@ ILoopbackCapture → PcmRingBuffer (mono float) → LoopbackInput.ReadLatest →
 | Platform factory | `LoopbackCaptureFactory.cs` |
 | PCM ring | `Assets/XrMusicViz/Runtime/Audio/PcmRingBuffer.cs` |
 | Android / Quest native | `Assets/Plugins/Android/com/xrmusicviz/loopback/LoopbackCapture.java` |
-| HUD hook | `MusicVizApp.LoopbackHudLine` / `SelectLoopback()` (flat OnGUI + world-space bindable) |
+| HUD hook | `MusicVizApp.LoopbackHudLine` / `SelectLoopback()` (the on-screen OnGUI panel draws `LoopbackHudLine` under itself while Loopback is selected or not idle, except in an Immersive session with an active XR device; a world-space HUD could bind it, but none does yet) |
 
 ## Platform matrix
 
@@ -38,10 +38,10 @@ ILoopbackCapture → PcmRingBuffer (mono float) → LoopbackInput.ReadLatest →
 
 ## How to use
 
-1. Press **`[S]`** (or right primary / A on Quest) until **Source: Loopback**.
+1. Press **`[S]`** (or right primary / A on Quest) until **Source** reads **Loopback**.
 2. Grant the platform prompt (Android/Quest MediaProjection) or ensure a macOS virtual device is routed.
 3. Play music in another app that does **not** opt out of capture.
-4. HUD shows `Loopback [platform]: capturing — …` (or permission / device errors). World-space HUD can bind `MusicVizApp.LoopbackHudLine` without owning hands UX.
+4. A line under the on-screen panel shows `Loopback [platform]: capturing — …` (or permission / device errors). The world HUD shows only the state, for example `Loopback (capturing)`, in its Source value; nothing binds the full line (`MusicVizApp.LoopbackHudLine`) to it. The on-screen panel is not drawn in an Immersive session with an active XR device.
 
 ## macOS setup (BlackHole)
 

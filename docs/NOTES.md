@@ -146,7 +146,7 @@ Grouped by area. Items marked **(M1)** etc. match PLAN §14.
 - The Spectrogram Panel's texture is uploaded every time a row is pushed (30 per second). Upload cost is small at 48 × 64 pixels, but measure it.
 - Radial Bars creates 48 cube GameObjects. That is 48 draw calls. Fine on Quest 3 for one visual; instancing is planned in M2.
 - Visual switching destroys and rebuilds objects. There is a short allocation spike on each switch. Acceptable for now.
-- The HUD (`OnGUI`) only shows on the desktop Game view. In the headset you cannot read it yet.
+- The on-screen HUD (`OnGUI`) is not drawn in an Immersive session with an active XR device. The world-space HUD is the UI there.
 - The demo signal is deterministic and synthetic. It is a good test source, not a musical one.
 - `PlayerSettings` are set by the setup menu. If you change them by hand, rerunning the setup will overwrite them.
 - Batch runs print `Native extension for Android target not found`. Treat it as unexplained until an Android build has been run and checked.

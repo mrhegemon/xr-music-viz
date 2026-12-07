@@ -31,4 +31,4 @@ The owner described the set as CC0 on 2026-12-03. The ID3 copyright tag in the f
 | `te-quiero-by-peyruis.mp3` | Te Quiero | Peyruis | all-rights-reserved | 3:22 |
 | `teddy-bear-by-sakura-girl.mp3` | Teddy Bear | Sakura Girl | cc-by | 3:33 |
 
-All seven are 44.1 kHz stereo MP3. Importer setting for the next Unity reimport is Compressed In Memory / Vorbis so a Quest or phone build does not expand them to PCM, and `ClipWindowReader` can still read samples. CC BY and CC BY-SA tracks need the artist credited. CC BY-NC-SA also bars commercial use. The two `all-rights-reserved` tags are not a public licence.
+All seven are 44.1 kHz stereo MP3. `XR Music Viz > Apply Project Setup` sets the importer for these seven files to Decompress On Load, ADPCM, preload audio data off, and does not force mono. `ClipWindowReader` reads samples with `AudioClip.GetData`, and Unity reports "Cannot get data on compressed samples" when a clip is still compressed. CC BY and CC BY-SA tracks need the artist credited. CC BY-NC-SA also bars commercial use. The two `all-rights-reserved` tags are not a public licence.

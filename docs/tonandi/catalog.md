@@ -2,7 +2,7 @@
 
 Cycle with **[V]**, a tap, the world-HUD Visual button, or the right controller B button. Indices 0–21 are the set that was already on `main`. 22–28 are appended.
 
-The on-screen panel and the world HUD both print `Visual: <name>`.
+The on-screen panel and the world HUD both show the current visual's name.
 
 ## Full list
 
@@ -55,11 +55,13 @@ The on-screen panel and the world HUD both print `Visual: <name>`.
 | Next source | Poke Source | S | | Right A |
 | Next visual | Poke Visual | V | Tap | Right B |
 | Next palette | Poke Palette | P | | Left X |
-| Background | Poke Look | B | | Left Y |
+| Background | Poke Backdrop | B | | Left Y |
 | Recenter | Poke Recenter | R | | Menu |
 | Pin stage | Poke Pin | | | |
 | Move stage | Pinch near the stage | | | Grip near the stage |
 | Draw / push organisms | Pointer in the volume | Mouse, left button pinches | | Grip or trigger |
+
+Hands also press a HUD button by starting a pinch while pointing at it, and controllers do the same with grip or trigger while the hand-tracking subsystem is not running. Recenter on the world HUD also unpins the stage and brings the HUD panel back in front of the viewer. `R` and the Menu button move the stage only, and do nothing while it is pinned.
 
 ## Audio sources
 
