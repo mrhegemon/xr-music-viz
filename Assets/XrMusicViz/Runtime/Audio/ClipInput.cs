@@ -4,7 +4,8 @@ namespace XrMusicViz.Audio
 {
     /// <summary>
     /// Plays a looped AudioClip and analyses the same samples at the playhead. Use clips with
-    /// Load Type = Decompress On Load (or Compressed In Memory) so sample data is readable.
+    /// Load Type = Decompress On Load so sample data is readable. Unity reports "Cannot get data
+    /// on compressed samples" when AudioClip.GetData is called on a clip that is still compressed.
     /// </summary>
     public sealed class ClipInput : IAudioInput
     {

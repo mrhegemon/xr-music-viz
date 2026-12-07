@@ -6,8 +6,10 @@ using UnityEngine.XR.Hands;
 namespace XrMusicViz.App.Hands
 {
     /// <summary>
-    /// Tracks left/right interaction tips and pinch/grip state from XR Hands when available,
-    /// otherwise from controller device poses. Used for poke and chandelier grab.
+    /// Tracks left/right interaction tips, pinch/grip state and a far-pointing aim ray from XR Hands
+    /// while the hand subsystem is running, otherwise from controller poses and grip/trigger
+    /// input; both hands switch together. Feeds the world HUD (poke and point-and-pinch),
+    /// chandelier grab and the creature hand points.
     /// </summary>
     public sealed class HandsPointer
     {

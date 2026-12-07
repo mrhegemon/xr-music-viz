@@ -1,6 +1,6 @@
 # Hands
 
-The app already tracks a pointer in `HandsPointer`: XR hands when the subsystem is running, otherwise the controller tip. Creature code only receives that sample, plus a desktop fallback. The HUD was not rebuilt.
+The app already tracks a pointer in `HandsPointer`: XR hands when the subsystem is running, otherwise the controller tip. Creature code only receives that sample, plus a desktop fallback. The world HUD reads the same sample but applies its own press rules (see [Controls in the root README](../../README.md#controls)).
 
 | Pointer | When it counts as contact | Pinch |
 |---|---|---|

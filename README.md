@@ -45,8 +45,8 @@ Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review pa
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
 - **Visualizations:** 45 modes. Indices 0–21 are the shipped chandeliers (Radial Bars at 20, Spectrogram Panel at 21). Tónandi organisms stay at 22–28. The twelve expansion chandeliers follow at 29–40. Four flocks follow at 41–44.
 - **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough. Solid / Gradient / Synthwave show a simple VR room cue on desktop and in VR. Passthrough hides it.
-- **Input:** hands-first in XR (poke HUD, pinch grab, two-hand scale), Quest controllers A/B/X/Y, keyboard, and the on-screen buttons. A tap outside the panel still cycles visuals.
-- **UI:** world-space HUD and an on-screen panel. Both show source, visual, palette, background, pin, and recenter.
+- **Input:** hands-first in XR (poke or point-and-pinch at the HUD, pinch grab, two-hand scale), Quest controllers (A/B/X/Y whether or not the hand-tracking subsystem is running; aim at the HUD and press grip or trigger only while it is not), keyboard, and the on-screen buttons. A tap outside the panel still cycles visuals.
+- **UI:** world-space HUD and an on-screen panel. Both show source, visual, palette, background, feel, pin, and recenter.
 - **XR modes:** Flat (desktop / windowed visionOS), Immersive (OpenXR: Quest, Android XR, macOS simulator), Augmented (ARKit / ARCore camera background).
 
 ## Visualizations
@@ -81,7 +81,7 @@ Six organisms at indices 22–28. Indices 0–21 are unchanged (Filament Meadow 
 
 The grove is the scene-sized mode: a meadow about 6.5 m across, a wire sheet about 6.6 m across, a branch and ring a couple of metres tall, and the other organisms spread through that volume. Strands are ribbon meshes, so the whole grove stays under about 70 renderers. That fits the plan ceilings for Quest 3 (150 draws / 200k triangles, 72 Hz floor) and phones (100 draws / 150k triangles), and it fits XREAL Aura (Snapdragon Reality Elite, 1920×1200 per eye, 70° view, up to 120 Hz). Aura is optical see-through with a narrower view, so the content is emissive ribbons you turn and walk through, not a solid wall. The 70° cone does not hold the whole field at once.
 
-The three touch creatures are **Lumen Trail**, **Wire Terrain**, and **Neural Veil**. On desktop the mouse is mapped into the chandelier volume (a level gaze never hits the overhead plane). Hold the left button to pinch or draw. In XR the same path uses the hands pointer, with controllers when hands are not tracked. The chandelier does not spin the camera.
+The three touch creatures are **Lumen Trail**, **Wire Terrain**, and **Neural Veil**. On desktop the mouse is mapped into the chandelier volume (a level gaze never hits the overhead plane). Hold the left button to pinch or draw. In XR the same path uses the hands pointer: XR hands while the hand-tracking subsystem is running, otherwise the controllers. The chandelier does not spin the camera.
 
 ### Flocks
 
@@ -136,22 +136,28 @@ Layout previews of the twelve new fixtures (drawn from the same geometry; not a 
 
 | Action | Hands | On-screen | Keyboard | Touch | Quest controllers |
 |---|---|---|---|---|---|
-| Next audio source (Mic / Demo / **Loopback** / clips) | Poke **Source** | **Next** on Source | `S` | | Right primary (A) |
-| Next visualization | Poke **Visual** | **Next** on Visual | `V` | Tap outside the panel | Right secondary (B) |
+| Next audio source (Mic / Demo / **Loopback** / clips) | Poke **Source** | **Source** row | `S` | | Right primary (A) |
+| Next visualization | Poke **Visual** | **Visual** row | `V` | Tap outside the panel | Right secondary (B) |
 | Previous visualization | | | `,` | | |
-| Feel (Calm / Normal / Live) | Poke **Feel** | **Cycle** on Feel | `[` `]` | | |
-| Next palette | Poke **Palette** | **Next** on Palette | `P` | | Left primary (X) |
-| Next background | Poke **Background** | **Next** on Background | `B` | | Left secondary (Y) |
-| Recentre overhead | Poke **Recenter** | **Place** | `R` | | Menu button |
-| Pin / unpin | Poke **Pin** | **Toggle** | `G` | | |
+| Feel (Calm / Normal / Live) | Poke the Feel button (it shows the current feel) | **Feel** row | `[` `]` | | |
+| Next palette | Poke **Palette** | **Palette** row | `P` | | Left primary (X) |
+| Next background | Poke **Backdrop** | **Background** row | `B` | | Left secondary (Y) |
+| Recentre overhead | Poke **Recenter** | **Recenter** row | `R` | | Menu button |
+| Pin / unpin | Poke **Pin** (it reads **Unpin** while pinned) | **Pin** row | `G` | | |
 | Move chandelier | Pinch near stage | | | | Grip near stage |
 | Scale chandelier | Two-hand pinch | | | | Two grips near stage |
 
-The Feel row is the music meter: bass, mid, and treble, the tempo once a few beats land, and how hard the chandelier reacts. Calm is the reduced-motion end. Live pushes peaks to full. It does not spin the view.
+The Feel row is the music meter: bass, mid, and treble, the tempo once a few beats land, and how hard the chandelier reacts. Calm is the reduced-motion end. Live pushes peaks to full. It does not spin the view. On the world HUD the same meter line sits under its four value rows, and its Feel plate shows only the current feel.
+
+In a headset (an Immersive session with an active XR device) the on-screen panel is not drawn and the controls are a world-space panel. It is placed in front of you, a little below eye line and tilted back like a lectern, and then stays where it is in the room. It is placed in front of you again when you press its **Recenter** button, and also if you end up far from it or it sits far below eye line. A fingertip or controller tip presses a button by touching it. Starting a pinch on a hand, or pressing grip or trigger on a controller, also presses the button the aim ray is on. Hands are used while the hand-tracking subsystem is running, and controllers otherwise. On desktop, phones, and windowed visionOS the on-screen panel is the main control.
+
+The recentre inputs differ. **Recenter** on the world HUD unpins the chandelier, puts it back overhead, and brings the world HUD panel back in front of you. The **Recenter** row on the on-screen panel unpins the chandelier and puts it back overhead, and does not ask the world HUD panel to move. `R` and the Menu button put the chandelier back overhead only, and do nothing while it is pinned.
 
 ![On-screen panel](docs/expansion-review/01-hud-desktop.png)
 
 ![World-space HUD](docs/expansion-review/02-hud-world.png)
+
+Both images were added on 3 Dec 2026 in `docs/expansion-review`, before the changes described here, and do not show the current panels. In the on-screen panel each whole row is now the button (the separate Next, Toggle and Place buttons are gone), and there is a seventh row, Feel. The world HUD is now the room-anchored lectern panel described above, with seven buttons: Source, Visual, Palette, Backdrop (Background in the image), Feel (its plate shows the current feel), Recenter, and Pin (it reads Unpin while pinned). It no longer shows the "Recenter places it overhead" hint.
 
 Overhead chandeliers sit above and slightly forward after startup. Recentre or grab/pin if you move. Hands UX details: Project store `docs/hands-ux.md` (screenshots in `media/asap-ux/`).
 
@@ -223,7 +229,7 @@ docs/
 
 ## Loopback / system audio
 
-Drive visuals from music playing in **YouTube, Spotify, or a browser** (or any other app) when the platform allows system capture. Press **`[S]`** / poke **Source** until **Source: Loopback**. Details, platform limits, and setup: [docs/LOOPBACK.md](docs/LOOPBACK.md).
+Drive visuals from music playing in **YouTube, Spotify, or a browser** (or any other app) when the platform allows system capture. Press **`[S]`** / poke **Source** until **Source** reads **Loopback**. Details, platform limits, and setup: [docs/LOOPBACK.md](docs/LOOPBACK.md).
 
 | Platform | Path |
 |---|---|

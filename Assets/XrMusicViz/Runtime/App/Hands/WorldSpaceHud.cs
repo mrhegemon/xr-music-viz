@@ -6,10 +6,14 @@ using XrMusicViz.Visuals;
 namespace XrMusicViz.App.Hands
 {
     /// <summary>
-    /// World-anchored control panel for headsets. It is placed once in front of the user,
-    /// a little below eye line and tilted back like a lectern, and stays put in the room;
-    /// Recenter brings it back. Buttons are flat rounded plates that light on approach and
-    /// press in when a fingertip crosses the surface. Fingertip dots show hand tracking.
+    /// World-anchored control panel for headsets. It is placed in front of the user,
+    /// a little below eye line and tilted back like a lectern, and stays put in the room.
+    /// It is placed again by its Recenter button, and by FollowHead when the user has walked
+    /// away from it or it sits far below eye line. Buttons are flat rounded plates that light
+    /// on approach and press in when a fingertip or controller tip crosses the surface, or when
+    /// a pinch (or a controller grip or trigger press) begins while that hand's or controller's
+    /// aim ray is on one. Dots show each hand's tracked index fingertip, or each controller tip;
+    /// while an aim ray is on the panel, a line and a cursor dot show where it lands.
     /// Built from generated meshes only: no primitives, so no colliders and no physics module.
     /// </summary>
     public sealed class WorldSpaceHud
@@ -174,8 +178,10 @@ namespace XrMusicViz.App.Hands
         }
 
         /// <summary>
-        /// Places the panel once in front of the head (and again after RequestPlace).
-        /// It does not follow: it stays anchored in the room. Name kept for callers.
+        /// While the HUD is visible, places the panel in front of the head once a head pose
+        /// exists, and again after RequestPlace or when the user has walked away from it or it
+        /// sits far below eye line (see the check below). Otherwise it does not follow: it stays
+        /// anchored in the room. Name kept for callers.
         /// </summary>
         public void FollowHead(Camera head, Transform stage, float dt)
         {
@@ -203,7 +209,9 @@ namespace XrMusicViz.App.Hands
             ShowTip(_leftTip, left);
             ShowTip(_rightTip, right);
 
-            // Far interaction: aim ray onto the panel, pinch to click. Skipped while that hand is poking.
+            // Far interaction: aim ray onto the panel, pinch to click. A ray only counts when its
+            // origin is a few centimetres or more in front of the panel (see RayButton).
+            // Pokes are tested below.
             int rayL = RayButton(left, _leftRay, _leftCursor, out bool nearL);
             int rayR = RayButton(right, _rightRay, _rightCursor, out bool nearR);
             bool clickL = left.Pinching && !_leftPinchWas && rayL >= 0;
@@ -271,7 +279,8 @@ namespace XrMusicViz.App.Hands
             {
                 Vector3 o = _root.InverseTransformPoint(tip.AimOrigin);
                 Vector3 d = _root.InverseTransformDirection(tip.AimDirection);
-                // A fingertip already at the panel pokes instead of pointing.
+                // A ray counts only when it points toward the panel and its origin is a few
+                // centimetres or more in front of it. Pokes are separate and use the tip position.
                 if (d.z > 0.05f && o.z < -0.03f)
                 {
                     float t = -o.z / d.z;

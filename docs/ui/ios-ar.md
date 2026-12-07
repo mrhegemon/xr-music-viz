@@ -16,7 +16,7 @@ The loopback line is drawn on every panel shot, because the iOS backend is **uns
 
 ## World HUD
 
-Same rest state. Status text and the poke buttons overlap, same layout as the desktop world HUD. A development console sits under the panel and warns that the clip’s load type must match the editor. That console is the development player, not a product control.
+Same rest state. Status text and the poke buttons overlap, same layout as the desktop world HUD. In the captured build a development console sits under the panel. It shows the error `Cannot get data on compressed samples for audio clip "dopamine-by-kv"` (Unity advises Decompress On Load) between repeated `Particle Velocity curves must all be in the same mode` errors. The audio importer and the particle velocity curves were changed after this capture. That console is the development player, not a product control.
 
 ![iOS Simulator world HUD](images/ios-ar/world-hud.png)
 
