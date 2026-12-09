@@ -4,9 +4,9 @@ using System.IO;
 namespace XrMusicViz.Core
 {
     /// <summary>
-    /// Sample music shipped in <c>Assets/XrMusicViz/Audio</c> and assigned on the main scene.
-    /// The owner asked for these as CC0 sample tracks on 2026-12-03. The copyright tag
-    /// embedded in each file is recorded here and was not rewritten.
+    /// Sample music kept in <c>Assets/XrMusicViz/Audio</c> and assigned on the main scene
+    /// for the editor and for development builds. The copyright tag embedded in each file
+    /// is recorded here and was not rewritten. Store and release player builds omit the files.
     /// </summary>
     public static class DemoTracks
     {
