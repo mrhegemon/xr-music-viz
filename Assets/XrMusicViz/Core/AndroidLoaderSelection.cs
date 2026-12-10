@@ -3,24 +3,26 @@ using System;
 namespace XrMusicViz.Core
 {
     /// <summary>
-    /// Quest OpenXR, ARCore, and Android XR are separate Android profiles.
-    /// The checked-in Android settings asset enables OpenXR only.
+    /// Quest OpenXR, ARCore, Android XR, and Pico OpenXR are separate Android profiles.
+    /// Pico uses the same OpenXR loader asset as Quest, with Meta and Android XR features off.
+    /// The checked-in Android settings asset enables the Quest OpenXR loader only.
     /// </summary>
     public static class AndroidLoaderSelection
     {
         public const string QuestOpenXrLoaderGuid = "8ebc5dcd39498481eb4036b83b9e6737";
         public const string ArCoreLoaderGuid = "8852eec17d4064fcc86b62900d3d3163";
 
-        public static void RequireExactlyOne(bool questOpenXr, bool arCore, bool androidXrOpenXr)
+        public static void RequireExactlyOne(bool questOpenXr, bool arCore, bool androidXrOpenXr, bool picoOpenXr = false)
         {
             int selected = 0;
             if (questOpenXr) selected++;
             if (arCore) selected++;
             if (androidXrOpenXr) selected++;
+            if (picoOpenXr) selected++;
             if (selected != 1)
             {
                 throw new InvalidOperationException(
-                    "Android enables one loader at a time (Quest OpenXR, ARCore, or Android XR).");
+                    "Android enables one loader at a time (Quest OpenXR, ARCore, Android XR, or Pico OpenXR).");
             }
         }
 

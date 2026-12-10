@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR;
 using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
 
 namespace XrMusicViz.App
 {
@@ -31,6 +32,7 @@ namespace XrMusicViz.App
             EnsureArSession();
             EnsureCameraManager();
             EnsureCameraBackground();
+            EnsurePlaneManager();
             SetPassthroughEnabled(true);
             Debug.Log("XR Music Viz: AR camera background ready (ARKit / ARCore).");
         }
@@ -79,6 +81,15 @@ namespace XrMusicViz.App
             {
                 cam.gameObject.AddComponent<ARCameraBackground>();
             }
+        }
+
+        static void EnsurePlaneManager()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            ARPlaneManager planes = cam.GetComponent<ARPlaneManager>();
+            if (planes == null) planes = cam.gameObject.AddComponent<ARPlaneManager>();
+            planes.requestedDetectionMode = PlaneDetectionMode.Horizontal | PlaneDetectionMode.Vertical;
         }
 
         static void TrySetFloorTrackingOrigin()

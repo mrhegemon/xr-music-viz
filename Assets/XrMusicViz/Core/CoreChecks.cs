@@ -116,15 +116,31 @@ namespace XrMusicViz.Core
             Expect(quest.Contains("LoopbackPermissionActivity"), "loopback consent activity");
             Expect(phone.Contains("LoopbackPermissionActivity"), "phone keeps loopback activity");
             Expect(xr.Contains("LoopbackPermissionActivity"), "android xr keeps loopback activity");
+            Expect(xr.Contains("android:launchMode=\"singleTask\""), "android xr keeps its window");
+            Expect(xr.Contains("android:resizeableActivity=\"true\""), "android xr activity resizes");
+            Expect(!quest.Contains("singleTask"), "quest is not the puck window profile");
+
+            string pico = AndroidLaunchProfile.ManifestXml(AndroidLaunchProfile.Kind.Pico);
+            Expect(pico.Contains("org.khronos.openxr.intent.category.IMMERSIVE_HMD"), "pico immersive category");
+            Expect(!pico.Contains("com.oculus.intent.category.VR"), "pico omits quest category");
+            Expect(pico.Contains("android.software.xr.api.openxr"), "pico openxr feature");
+            Expect(!pico.Contains("android.permission.CAMERA"), "pico drops camera");
+            Expect(!pico.Contains("singleTask"), "pico is not the home-space window profile");
+            Expect(StoreIdentifiers.ApplicationId(AndroidLaunchProfile.Kind.Pico) == StoreIdentifiers.PicoApplicationId, "pico id");
+            Expect(StoreIdentifiers.TargetSdk(AndroidLaunchProfile.Kind.Pico) == StoreIdentifiers.PicoTargetSdk, "pico sdk");
+            Expect(StoreIdentifiers.PicoTargetSdk == StoreIdentifiers.QuestTargetSdk, "pico does not raise quest sdk");
 
             AndroidLoaderSelection.RequireExactlyOne(questOpenXr: true, arCore: false, androidXrOpenXr: false);
             AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: true, androidXrOpenXr: false);
             AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: false, androidXrOpenXr: true);
+            AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: false, androidXrOpenXr: false, picoOpenXr: true);
             ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, true, false));
             ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, false, true));
             ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(false, true, true));
             ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, true, true));
             ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(false, false, false));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, false, false, true));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(false, false, true, true));
         }
 
         static void ExpectThrows(Action action)

@@ -19,6 +19,7 @@ namespace XrMusicViz.EditorTools
             {
                 ProjectSetup.AndroidXrProfile.ArCore => AndroidLaunchProfile.Kind.PhoneAr,
                 ProjectSetup.AndroidXrProfile.AndroidXr => AndroidLaunchProfile.Kind.AndroidXr,
+                ProjectSetup.AndroidXrProfile.Pico => AndroidLaunchProfile.Kind.Pico,
                 _ => AndroidLaunchProfile.Kind.Quest
             };
 
