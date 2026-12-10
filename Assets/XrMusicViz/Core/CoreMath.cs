@@ -3,6 +3,8 @@ namespace XrMusicViz.Core
     /// <summary>Small math helpers that do not depend on UnityEngine.</summary>
     public static class CoreMath
     {
+        public static float Lerp(float a, float b, float t) => a + (b - a) * t;
+
         public static float Clamp01(float value)
         {
             return value < 0f ? 0f : value > 1f ? 1f : value;

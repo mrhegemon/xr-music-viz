@@ -2,7 +2,7 @@ using System;
 
 namespace XrMusicViz.Core
 {
-    /// <summary>Engine-free checks for catalog order, HUD copy, and device presentation.</summary>
+    /// <summary>Engine-free checks for the catalog, UI wording and layout, and device presentation.</summary>
     public static class CoreChecks
     {
         public static void Run()
@@ -16,51 +16,50 @@ namespace XrMusicViz.Core
 
         static void CheckHud()
         {
-            string block = HudCopy.WorldBlock("Flat", "Keyboard", "Demo Signal", "Crystal Drops", "Synthwave", "Solid", pinned: true);
-            Expect(block.Contains("Source: Demo Signal"), "source line");
-            Expect(block.Contains("Visual: Crystal Drops"), "visual line");
-            Expect(block.Contains("Palette: Synthwave"), "palette line");
-            Expect(block.Contains("Background: Solid"), "background line");
-            Expect(block.Contains("PINNED"), "pin state");
-            Expect(block.Contains("Recenter"), "recenter hint");
-            Expect(HudCopy.PinLine(false) == "Pin: free", "pin free");
-            Expect(HudCopy.DesktopFooter.Contains("G pin"), "pin key");
-            Expect(HudCopy.DesktopFooter.Contains("[ ] feel"), "feel keys");
-            string withMusic = HudCopy.WorldBlock("Flat", "Keyboard", "Demo Signal", "Crystal Drops", "Synthwave", "Solid", true, "Calm  B####");
-            Expect(withMusic.Contains("Source: Demo Signal"), "music block keeps source");
-            Expect(withMusic.EndsWith("Calm  B####"), "music line");
-            Expect(HudCopy.SourceLine(null) == "Source: none", "empty source");
             Expect(HudCopy.Fit("abcdefghijklmnopqrstuvwxyz", 8) == "abcde...", "fit");
+            Expect(HudCopy.Fit(null, 8) == "none", "fit nothing");
+            Expect(HudCopy.DesktopHint.Contains("space play/pause") && HudCopy.DesktopHint.Contains("H hide"), "key hint");
+            Expect(HudCopy.TrackTitle("dopamine-by-kv") == "Dopamine" && HudCopy.TrackArtist("dopamine-by-kv") == "KV", "bundled track");
+            Expect(HudCopy.TrackTitle("my_own-loop") == "My own loop" && HudCopy.TrackArtist("my_own-loop") == "", "other clip");
+            Expect(HudCopy.ThumbnailKey("Tónandi Grove") == "tonandi-grove", "thumbnail key accents");
+            Expect(HudCopy.ThumbnailKey("Dual-Hub Wave Bridge") == "dual-hub-wave-bridge", "thumbnail key dashes");
+            for (int i = 0; i < VisualCatalogContract.Count; i++)
+            {
+                string name = VisualCatalogContract.DisplayName(i);
+                Expect(VisualCategories.Knows(name), "category for " + name);
+            }
         }
 
         static void CheckLayout()
         {
-            Expect(ScreenHudLayout.Labels.Length == ScreenHudLayout.RowCount, "label count");
-            Expect(ScreenHudLayout.Labels[0] == "Source", "source label");
-            Expect(ScreenHudLayout.Labels[1] == "Visual", "visual label");
-            Expect(ScreenHudLayout.Labels[2] == "Palette", "palette label");
-            Expect(ScreenHudLayout.Labels[3] == "Background", "background label");
-            Expect(ScreenHudLayout.Labels[4] == "Pin", "pin label");
-            Expect(ScreenHudLayout.Labels[5] == "Recenter", "recenter label");
-            Expect(ScreenHudLayout.Labels[6] == "Feel", "feel label");
-            Expect(ScreenHudLayout.Actions[6] == "Cycle", "feel action");
+            // A phone keeps at least 340 points across; a desktop window at least 600 down.
+            Expect(ScreenUiScale.For(460f, true, 1179, 2556) <= 1179f / 340f + 0.001f, "phone width");
+            Expect(ScreenUiScale.For(220f, false, 1600, 900) <= 1.5f + 0.001f, "short window");
+            Expect(System.Math.Abs(ScreenUiScale.For(220f, false, 3456, 2234) - 2f) < 0.001f, "retina desktop");
+            Expect(ScreenUiScale.For(96f, false, 1920, 1080) == 1f, "plain desktop");
 
-            ScreenHudLayout.RectF panel = ScreenHudLayout.Panel(16f, 12f);
-            ScreenHudLayout.RectF previous = default;
-            for (int i = 0; i < ScreenHudLayout.RowCount; i++)
-            {
-                ScreenHudLayout.RectF button = ScreenHudLayout.RowButton(panel, i);
-                Expect(button.Inside(panel), "button " + i + " inside panel");
-                Expect(ScreenHudLayout.ContainsPanel(panel, button.X + 1f, button.Y + 1f), "hit " + i);
-                if (i > 0)
-                {
-                    Expect(!button.Overlaps(previous), "button overlap " + i);
-                }
-
-                previous = button;
-            }
-
-            Expect(!ScreenHudLayout.ContainsPanel(panel, 0f, 0f), "outside panel");
+            StagePose floating = StageLayout.Floating(1.5f, 20f);
+            Expect(floating.Distance >= 2.1f && floating.Distance <= 3.4f, "floating distance");
+            Expect(floating.Height > 0f, "floating hangs above eye level");
+            double seen = System.Math.Atan2(floating.Height, floating.Distance) * 180.0 / System.Math.PI - floating.Tilt;
+            Expect(System.Math.Abs(seen - 20.0) < 0.01, "floating seen from its framing angle, got " + seen);
+            StagePose panel = StageLayout.Panel(1.2f);
+            Expect(System.Math.Abs(panel.Tilt - System.Math.Atan2(panel.Height, panel.Distance) * 180.0 / System.Math.PI) < 0.01, "panel faces the viewer");
+            StagePose ground = StageLayout.Ground(1.5f, -25f);
+            Expect(ground.Height < 0f, "ground sits low");
+            double groundSeen = System.Math.Atan2(ground.Height, ground.Distance) * 180.0 / System.Math.PI - ground.Tilt;
+            Expect(System.Math.Abs(groundSeen + 25.0) < 0.01, "ground seen from above at its framing angle, got " + groundSeen);
+            // Portrait screens fit by width, so they back off further.
+            Expect(StageLayout.FitDistance(1f, 60f, 0.5f) > StageLayout.FitDistance(1f, 60f, 1.8f), "portrait backs off");
+            Expect(System.Math.Abs(StageLayout.FitDistance(1f, 60f, 2f) - 2f) < 0.001f, "fit by height");
+            // A box fits by its own width and height: a wide strip comes closer than its sphere would, never farther.
+            Expect(StageLayout.BoxFitRadius(0f, 0f, 0f, 1.4f, 60f, 1.6f) == 1.4f, "no box keeps the sphere");
+            float strip = StageLayout.BoxFitRadius(1.3f, 0.35f, 0f, 1.4f, 60f, 1.6f);
+            Expect(strip < 1.4f && strip > 0.5f, "strip comes closer, got " + strip);
+            float widthDistance = StageLayout.FitDistance(strip, 60f, 1.6f);
+            Expect(System.Math.Abs(widthDistance - 1.3f / (float)(System.Math.Tan(30.0 * System.Math.PI / 180.0) * 1.6)) < 0.01f, "strip fitted by width, got " + widthDistance);
+            Expect(StageLayout.BoxFitRadius(1.3f, 0.35f, 0f, 1.4f, 60f, 0.5f) > strip, "a portrait screen backs off from a strip");
+            Expect(StageLayout.BoxFitRadius(3f, 3f, 0f, 1.4f, 60f, 1.6f) == 1.4f, "a box never moves the camera back past the sphere");
         }
 
         static void CheckDevices()
