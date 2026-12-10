@@ -6,7 +6,7 @@
   No CAPTURE_AUDIO_OUTPUT. FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.
   CAMERA is declared only for the phone AR profile. Quest passthrough is OpenXR and does not use it.
   Camera and ARCore features stay required=false so a build still installs without them.
-  One Android loader at a time: Quest OpenXR, ARCore, or Android XR. Never all three.
+  One Android loader at a time: Quest OpenXR, ARCore, Android XR, or Pico OpenXR. Never combined.
   XR Music Viz > Build * rewrites the launcher categories for the selected profile, then restores Quest.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"

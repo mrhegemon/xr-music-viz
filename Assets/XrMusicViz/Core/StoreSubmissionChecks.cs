@@ -100,30 +100,36 @@ namespace XrMusicViz.Core
             Require(yaml, "  AndroidTargetSdkVersion: " + StoreIdentifiers.QuestTargetSdk + "\n", "Quest target SDK");
 
             if (yaml.IndexOf(StoreIdentifiers.PhoneArApplicationId, StringComparison.Ordinal) >= 0
-                || yaml.IndexOf(StoreIdentifiers.AndroidXrApplicationId, StringComparison.Ordinal) >= 0)
+                || yaml.IndexOf(StoreIdentifiers.AndroidXrApplicationId, StringComparison.Ordinal) >= 0
+                || yaml.IndexOf(StoreIdentifiers.PicoApplicationId, StringComparison.Ordinal) >= 0)
             {
-                throw new InvalidOperationException("phone and Android XR ids are applied at build time, not in the Quest player settings");
+                throw new InvalidOperationException("phone, Android XR, and Pico ids are applied at build time, not in the Quest player settings");
             }
 
             if (StoreIdentifiers.ApplicationId(AndroidLaunchProfile.Kind.Quest) != StoreIdentifiers.QuestApplicationId
                 || StoreIdentifiers.ApplicationId(AndroidLaunchProfile.Kind.PhoneAr) != StoreIdentifiers.PhoneArApplicationId
-                || StoreIdentifiers.ApplicationId(AndroidLaunchProfile.Kind.AndroidXr) != StoreIdentifiers.AndroidXrApplicationId)
+                || StoreIdentifiers.ApplicationId(AndroidLaunchProfile.Kind.AndroidXr) != StoreIdentifiers.AndroidXrApplicationId
+                || StoreIdentifiers.ApplicationId(AndroidLaunchProfile.Kind.Pico) != StoreIdentifiers.PicoApplicationId)
             {
                 throw new InvalidOperationException("application id map drifted");
             }
 
             if (StoreIdentifiers.TargetSdk(AndroidLaunchProfile.Kind.Quest) != StoreIdentifiers.QuestTargetSdk
                 || StoreIdentifiers.TargetSdk(AndroidLaunchProfile.Kind.PhoneAr) != StoreIdentifiers.PhoneArTargetSdk
-                || StoreIdentifiers.TargetSdk(AndroidLaunchProfile.Kind.AndroidXr) != StoreIdentifiers.AndroidXrTargetSdk)
+                || StoreIdentifiers.TargetSdk(AndroidLaunchProfile.Kind.AndroidXr) != StoreIdentifiers.AndroidXrTargetSdk
+                || StoreIdentifiers.TargetSdk(AndroidLaunchProfile.Kind.Pico) != StoreIdentifiers.PicoTargetSdk)
             {
                 throw new InvalidOperationException("target SDK map drifted");
             }
 
             if (StoreIdentifiers.PhoneArApplicationId == StoreIdentifiers.QuestApplicationId
                 || StoreIdentifiers.AndroidXrApplicationId == StoreIdentifiers.QuestApplicationId
-                || StoreIdentifiers.PhoneArApplicationId == StoreIdentifiers.AndroidXrApplicationId)
+                || StoreIdentifiers.PicoApplicationId == StoreIdentifiers.QuestApplicationId
+                || StoreIdentifiers.PhoneArApplicationId == StoreIdentifiers.AndroidXrApplicationId
+                || StoreIdentifiers.PicoApplicationId == StoreIdentifiers.AndroidXrApplicationId
+                || StoreIdentifiers.PicoApplicationId == StoreIdentifiers.PhoneArApplicationId)
             {
-                throw new InvalidOperationException("Play binaries need distinct application ids");
+                throw new InvalidOperationException("Play and Pico binaries need distinct application ids");
             }
         }
 

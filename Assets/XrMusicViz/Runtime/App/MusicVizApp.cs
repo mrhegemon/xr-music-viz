@@ -88,6 +88,8 @@ namespace XrMusicViz.App
         {
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             _xrMode = XrModeDetector.Detect();
+            if (GetComponent<TrackingReport>() == null) gameObject.AddComponent<TrackingReport>();
+            Debug.Log("XR Music Viz: session up, mode=" + _xrMode);
             BindHeadTracking(Camera.main);
             _palettes = palettes != null && palettes.Length > 0 ? palettes : Palette.Presets();
 
@@ -347,6 +349,7 @@ namespace XrMusicViz.App
             if (cam == null) return;
             var tpd = cam.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
             if (tpd == null) tpd = cam.gameObject.AddComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
+            tpd.trackingType = UnityEngine.InputSystem.XR.TrackedPoseDriver.TrackingType.RotationAndPosition;
             if (tpd.positionInput.action != null && tpd.positionInput.action.bindings.Count > 0) return;
 
             var pos = new UnityEngine.InputSystem.InputAction("Head Position", expectedControlType: "Vector3");
