@@ -10,7 +10,10 @@
   XR Music Viz > Build * rewrites the launcher categories for the selected profile, then restores Quest.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools"
+    android:installLocation="auto"
+    tools:replace="android:installLocation"
+>
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -18,6 +21,8 @@
     <uses-feature android:name="com.google.ar.core" android:required="false" />
     <application>
         <activity android:name="com.unity3d.player.UnityPlayerGameActivity"
+            android:screenOrientation="sensorLandscape"
+            tools:replace="android:screenOrientation"
             android:theme="@style/BaseUnityGameActivityTheme"
             tools:node="merge">
             <intent-filter>
