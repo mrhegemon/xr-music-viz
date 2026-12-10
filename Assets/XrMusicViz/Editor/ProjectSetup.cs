@@ -671,7 +671,7 @@ namespace XrMusicViz.EditorTools
                 }
             }
 
-            MusicVizApp app = Object.FindFirstObjectByType<MusicVizApp>();
+            MusicVizApp app = UnityEngine.Object.FindFirstObjectByType<MusicVizApp>();
             if (app == null)
             {
                 app = new GameObject("XR Music Viz").AddComponent<MusicVizApp>();
@@ -711,7 +711,7 @@ namespace XrMusicViz.EditorTools
 
         static void SetProjectSettingsString(string propertyName, string value)
         {
-            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
             if (assets == null || assets.Length == 0) return;
             var so = new SerializedObject(assets[0]);
             SerializedProperty prop = so.FindProperty(propertyName);
