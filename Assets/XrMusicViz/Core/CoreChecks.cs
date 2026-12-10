@@ -126,6 +126,10 @@ namespace XrMusicViz.Core
             Expect(pico.Contains("android.software.xr.api.openxr"), "pico openxr feature");
             Expect(!pico.Contains("android.permission.CAMERA"), "pico drops camera");
             Expect(!pico.Contains("singleTask"), "pico is not the home-space window profile");
+            Expect(pico.Contains("android.hardware.vr.headtracking"), "pico requests head tracking");
+            Expect(pico.Contains("android:version=\"1\""), "pico head tracking is the 6DoF feature version");
+            Expect(!quest.Contains("headtracking"), "quest manifest leaves head tracking to the Meta feature");
+            Expect(!xr.Contains("headtracking"), "android xr keeps the home-space manifest");
             Expect(StoreIdentifiers.ApplicationId(AndroidLaunchProfile.Kind.Pico) == StoreIdentifiers.PicoApplicationId, "pico id");
             Expect(StoreIdentifiers.TargetSdk(AndroidLaunchProfile.Kind.Pico) == StoreIdentifiers.PicoTargetSdk, "pico sdk");
             Expect(StoreIdentifiers.PicoTargetSdk == StoreIdentifiers.QuestTargetSdk, "pico does not raise quest sdk");
