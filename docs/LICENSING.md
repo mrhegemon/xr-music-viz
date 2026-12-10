@@ -6,7 +6,7 @@ Status as of 2026-11-26. The repository is private.
 |---|---|---|
 | Project code (`Assets/XrMusicViz`, editor tooling, tests) | Not chosen yet | Decide before any public release. Open question. |
 | Project documentation (`docs/`, `README.md`) | Not chosen yet | Follows the code decision unless decided otherwise. |
-| Sample music (`Assets/XrMusicViz/Audio/*.mp3`) | See the track table | Owner asked on 2026-12-03 to ship the seven files as CC0 sample music. The copyright tag inside each file is recorded below and was not rewritten. |
+| Sample music (`Assets/XrMusicViz/Audio/*.mp3`) | See the track table | Kept for local and development builds. A store or release player build does not package them. The ID3 copyright tags were not rewritten. This project does not call the set CC0. |
 | Reference projects | Each project's own licence | Ideas only. No code is copied. See [REFERENCES.md](REFERENCES.md). |
 | Unity Asset Store packages | Unity Asset Store EULA | Not included in the repository. |
 | Unity packages | Each package's own terms | Resolved from `Packages/manifest.json`. |
@@ -17,9 +17,13 @@ It allows copying, modification and use for noncommercial purposes. It does not 
 
 ## Bundled tracks
 
-Seven sample tracks live in `Assets/XrMusicViz/Audio` and are assigned on `Main.unity`, in this order, so a player build includes them and the app starts on the first clip. `[S]` / Source still cycles Microphone, Demo, Loopback, then these clips.
+Seven sample tracks live in `Assets/XrMusicViz/Audio` and are assigned on `Main.unity`, in this order, for the editor and for development player builds. `[S]` / Source cycles Microphone, Demo, Loopback, then these clips when the clips are loaded. Those builds start on the first clip.
 
-The owner described the set as CC0 on 2026-12-03. The ID3 copyright tag in the file is not CC0 for every track. Those tags were left as they arrived. This project does not relicense the recordings.
+A store or release player build does not package them. Pass `-development 0` or `-storeBuild 1` to any batch build entry point (Quest, phone AR, Android XR, iOS, visionOS, desktop, macOS simulator). The store flag wins if both are set. Editor menu builds stay development builds and still include the tracks.
+
+Immediately before `BuildPipeline.BuildPlayer`, `StoreTrackExclusion` rewrites `Assets/Scenes/Main.unity` so `demoClips` is empty and `loadStreamingAssetsClips` is off, and it moves any `.mp3`, `.wav`, or `.ogg` out of `Assets/StreamingAssets/Audio` for the duration of the build. Unity packages an AudioClip only when a scene in the build references it, and it packages the StreamingAssets folder wholesale. With the references cleared and that folder empty of these files, the player contains the demo signal and the microphone, not the seven tracks. The scene file and any moved files are restored after the build. The MP3s stay in `Assets/XrMusicViz/Audio`. ID3 tags are not modified.
+
+A 2026-12-03 request to treat the set as CC0 was not applied. The ID3 copyright tag in each file is not CC0. Those tags were left as they arrived. This project does not relicense the recordings.
 
 | File | Title | Artist | ID3 copyright tag | Duration |
 |---|---|---|---|---|

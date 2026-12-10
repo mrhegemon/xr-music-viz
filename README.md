@@ -41,7 +41,7 @@ Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review pa
 
 ## What works today
 
-- **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, **Loopback / system audio** (YouTube/Spotify/browser where the OS allows), and seven bundled sample tracks (Dopamine, Elevation, Fading Horizon, Lose You, Sunfade, Te Quiero, Teddy Bear). The app starts on Dopamine. `[S]` cycles the rest. Credits and the ID3 copyright tags are in [docs/LICENSING.md](docs/LICENSING.md).
+- **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, **Loopback / system audio** (YouTube/Spotify/browser where the OS allows), and seven sample tracks kept for local and development builds (Dopamine, Elevation, Fading Horizon, Lose You, Sunfade, Te Quiero, Teddy Bear). Those builds start on Dopamine. A store or release player build leaves the seven files out and starts on the demo signal; the microphone stays. `[S]` cycles whatever sources that build includes. The ID3 copyright tags were not rewritten and the set is not CC0. Credits are in [docs/LICENSING.md](docs/LICENSING.md).
 - **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
 - **Visualizations:** 45 modes. Indices 0–21 are the shipped chandeliers (Radial Bars at 20, Spectrogram Panel at 21). Tónandi organisms stay at 22–28. The twelve expansion chandeliers follow at 29–40. Four flocks follow at 41–44.
 - **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough. Solid / Gradient / Synthwave show a simple VR room cue on desktop and in VR. Passthrough hides it.
@@ -188,6 +188,8 @@ Overhead chandeliers sit above and slightly forward after startup. Recentre or g
 
 Install Quest with `metavr app install Builds/Quest/XRMusicViz.apk`. Batch `-executeMethod` names live in [docs/NOTES.md](docs/NOTES.md).
 
+A store or release player build passes `-development 0` or `-storeBuild 1` on those batch entry points (Quest, phone AR, Android XR, iOS, visionOS, desktop, and the macOS simulator). That build does not package the seven sample tracks. The editor menus are development builds and still include them. How the files are left out is in [docs/LICENSING.md](docs/LICENSING.md). Phone AR uses application id `com.mrhegemon.xrmusicviz.phone` and target SDK 36 for that build only, then restores Quest (`com.mrhegemon.xrmusicviz`, target SDK 34). Android XR uses `com.mrhegemon.xrmusicviz.xr` and stays on target SDK 34.
+
 ## Tests
 
 EditMode covers FFT, analyzer, beat detector, audio readers, HUD copy, device rules, the six Tónandi creatures (each must move from a fake spectrum and a fake hand point), and a build/tick of each expansion chandelier. PlayMode smoke runs the real app on the demo signal and walks every visual. Catalog order is also checked without the engine:
@@ -217,7 +219,7 @@ Assets/
     Editor/            ProjectSetup, per-platform builds, Apple capabilities, HandsUxCapture
     Tests/
   Plugins/
-    Android/           RECORD_AUDIO + MODIFY_AUDIO_SETTINGS (+ Quest VR activity merge)
+    Android/           RECORD_AUDIO + MODIFY_AUDIO_SETTINGS; CAMERA on the phone AR manifest only
     iOS/               PrivacyInfo.xcprivacy
     OSX/               mic Info.plist strings + audio-input entitlements
   Scenes/Main.unity
@@ -258,7 +260,7 @@ In the Music Viz XR Cursor Project store (not committed here):
 
 ## Privacy
 
-Microphone and loopback audio are analysed **on the device**. They are not recorded, stored, or uploaded. Android / Quest declare `RECORD_AUDIO` (+ MediaProjection consent for loopback); iOS / visionOS / macOS ship microphone usage strings; iOS includes a Privacy Manifest with tracking off.
+Microphone and loopback audio are analysed **in memory on the device**. They are not recorded, stored, or uploaded. Android / Quest declare `RECORD_AUDIO` (+ MediaProjection consent for loopback, never required). The Quest manifest does not declare `CAMERA`. The phone AR manifest does. iOS / visionOS / macOS ship microphone usage strings; iOS includes a Privacy Manifest with tracking off and no collected data types. The listing policy, the deletion note, and the 13+ / Teen age-rating note are in [docs/privacy.md](docs/privacy.md).
 
 ## Review notes (2026-12-02)
 
@@ -280,4 +282,4 @@ Informed by public projects listed in [docs/REFERENCES.md](docs/REFERENCES.md). 
 
 ## Licence
 
-The repository is private and should not be redistributed. Sample tracks and their embedded copyright tags are listed in [docs/LICENSING.md](docs/LICENSING.md). The code licence has not been chosen yet.
+The repository is private and should not be redistributed. Sample tracks and their embedded copyright tags are listed in [docs/LICENSING.md](docs/LICENSING.md). Store and release builds omit those tracks. The code licence has not been chosen yet.

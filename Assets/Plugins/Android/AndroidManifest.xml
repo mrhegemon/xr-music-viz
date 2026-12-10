@@ -2,16 +2,17 @@
 <!--
   Merged into the generated Android manifest for Quest, phone AR, and Android XR.
   Microphone: RECORD_AUDIO. Loopback / system-audio: RECORD_AUDIO + MODIFY_AUDIO_SETTINGS
-  and LoopbackPermissionActivity (MediaProjection consent). No CAPTURE_AUDIO_OUTPUT.
-  FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.
-  Camera is optional so non-AR builds still install.
+  and LoopbackPermissionActivity (MediaProjection consent). Loopback is optional and never required.
+  No CAPTURE_AUDIO_OUTPUT. FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.
+  CAMERA is declared only for the phone AR profile. Quest passthrough is OpenXR and does not use it.
+  Camera and ARCore features stay required=false so a build still installs without them.
+  One Android loader at a time: Quest OpenXR, ARCore, or Android XR. Never all three.
   XR Music Viz > Build * rewrites the launcher categories for the selected profile, then restores Quest.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
     <uses-feature android:name="com.google.ar.core" android:required="false" />

@@ -99,10 +99,46 @@ namespace XrMusicViz.Core
             Expect(xr.Contains("org.khronos.openxr.intent.category.IMMERSIVE_HMD"), "android xr category");
             Expect(!xr.Contains("com.oculus.intent.category.VR"), "android xr omits quest category");
             Expect(xr.Contains("android.software.xr.api.openxr"), "android xr feature");
-            Expect(quest.Contains("RECORD_AUDIO") && quest.Contains("CAMERA"), "shared permissions");
+            Expect(quest.Contains("android.permission.RECORD_AUDIO"), "quest mic");
+            Expect(phone.Contains("android.permission.RECORD_AUDIO"), "phone mic");
+            Expect(xr.Contains("android.permission.RECORD_AUDIO"), "android xr mic");
+            Expect(!quest.Contains("android.permission.CAMERA"), "quest drops camera");
+            Expect(phone.Contains("android.permission.CAMERA"), "phone ar camera");
+            Expect(!xr.Contains("android.permission.CAMERA"), "android xr drops camera");
+            Expect(!quest.Contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"), "quest omits projection service");
+            Expect(!phone.Contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"), "phone omits projection service");
+            Expect(!xr.Contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"), "android xr omits projection service");
+            Expect(!quest.Contains("required=\"true\""), "quest requires nothing");
+            Expect(!phone.Contains("required=\"true\""), "phone requires nothing");
+            Expect(!xr.Contains("required=\"true\""), "android xr requires nothing");
+            Expect(quest.Contains("android:required=\"false\""), "quest features stay optional");
             Expect(quest.Contains("MODIFY_AUDIO_SETTINGS"), "audio settings");
             Expect(quest.Contains("LoopbackPermissionActivity"), "loopback consent activity");
             Expect(phone.Contains("LoopbackPermissionActivity"), "phone keeps loopback activity");
+            Expect(xr.Contains("LoopbackPermissionActivity"), "android xr keeps loopback activity");
+
+            AndroidLoaderSelection.RequireExactlyOne(questOpenXr: true, arCore: false, androidXrOpenXr: false);
+            AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: true, androidXrOpenXr: false);
+            AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: false, androidXrOpenXr: true);
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, true, false));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, false, true));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(false, true, true));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, true, true));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(false, false, false));
+        }
+
+        static void ExpectThrows(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (InvalidOperationException)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException("core check failed: expected a refusal");
         }
 
         static void Expect(bool ok, string message)

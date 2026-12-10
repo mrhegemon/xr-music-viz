@@ -41,12 +41,14 @@ namespace XrMusicViz.EditorTools
             }
             finally
             {
+                ProjectSetup.ConfigureAndroidProfile(ProjectSetup.AndroidXrProfile.Quest);
                 AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Quest);
             }
         }
 
         static void BuildApkInner(string relativeOrAbsolutePath, bool development)
         {
+            ProjectSetup.ConfigureAndroidProfile(ProjectSetup.AndroidXrProfile.Quest);
             string outputPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), relativeOrAbsolutePath));
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? "Builds/Quest");
 
@@ -66,7 +68,7 @@ namespace XrMusicViz.EditorTools
             };
 
             Debug.Log($"XR Music Viz: building Quest APK → {outputPath} (development={development})");
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildReport report = StoreTrackExclusion.Build(options, development);
             BuildSummary summary = report.summary;
 
             if (summary.result != BuildResult.Succeeded)

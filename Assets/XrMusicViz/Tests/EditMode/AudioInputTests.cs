@@ -61,6 +61,13 @@ namespace XrMusicViz.Tests
         }
 
         [Test]
+        public void StoreSubmission_MatchesTheCommittedTree()
+        {
+            string root = Path.GetDirectoryName(Application.dataPath);
+            Assert.DoesNotThrow(() => StoreSubmissionChecks.Run(root));
+        }
+
+        [Test]
         public void SyntheticInput_IsDeterministicAndWithinRange()
         {
             var input = new SyntheticInput(48000, () => 0.0);

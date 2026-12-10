@@ -79,6 +79,9 @@ namespace XrMusicViz.Core
 
         public static bool DeclareOpenXrSoftwareFeature(Kind kind) => kind == Kind.AndroidXr;
 
+        /// <summary>Phone AR only. Quest passthrough is OpenXR and does not declare CAMERA.</summary>
+        public static bool DeclareCameraPermission(Kind kind) => kind == Kind.PhoneAr;
+
         public static string ManifestXml(Kind kind)
         {
             string categories = "                <category android:name=\"android.intent.category.LAUNCHER\" />\n";
@@ -96,20 +99,26 @@ namespace XrMusicViz.Core
                 ? "    <uses-feature android:name=\"android.software.xr.api.openxr\" android:required=\"false\" />\n"
                 : string.Empty;
 
+            string cameraPermission = DeclareCameraPermission(kind)
+                ? "    <uses-permission android:name=\"android.permission.CAMERA\" />\n"
+                : string.Empty;
+
             return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                 + "<!--\n"
                 + "  Merged into the generated Android manifest for Quest, phone AR, and Android XR.\n"
                 + "  Microphone: RECORD_AUDIO. Loopback / system-audio: RECORD_AUDIO + MODIFY_AUDIO_SETTINGS\n"
-                + "  and LoopbackPermissionActivity (MediaProjection consent). No CAPTURE_AUDIO_OUTPUT.\n"
-                + "  FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.\n"
-                + "  Camera is optional so non-AR builds still install.\n"
+                + "  and LoopbackPermissionActivity (MediaProjection consent). Loopback is optional and never required.\n"
+                + "  No CAPTURE_AUDIO_OUTPUT. FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.\n"
+                + "  CAMERA is declared only for the phone AR profile. Quest passthrough is OpenXR and does not use it.\n"
+                + "  Camera and ARCore features stay required=false so a build still installs without them.\n"
+                + "  One Android loader at a time: Quest OpenXR, ARCore, or Android XR. Never all three.\n"
                 + "  XR Music Viz > Build * rewrites the launcher categories for the selected profile, then restores Quest.\n"
                 + "-->\n"
                 + "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
                 + "    xmlns:tools=\"http://schemas.android.com/tools\">\n"
                 + "    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n"
                 + "    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />\n"
-                + "    <uses-permission android:name=\"android.permission.CAMERA\" />\n"
+                + cameraPermission
                 + "    <uses-feature android:name=\"android.hardware.microphone\" android:required=\"false\" />\n"
                 + "    <uses-feature android:name=\"android.hardware.camera.ar\" android:required=\"false\" />\n"
                 + "    <uses-feature android:name=\"com.google.ar.core\" android:required=\"false\" />\n"

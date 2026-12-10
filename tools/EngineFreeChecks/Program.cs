@@ -16,9 +16,11 @@ namespace XrMusicViz.EngineFreeChecks
             MusicReadoutChecks.Run();
             string scene = File.ReadAllText(Path.Combine(root, "Assets", "Scenes", "Main.unity"));
             DemoTracks.ValidateBundle(root, scene);
+            StoreSubmissionChecks.Run(root);
             Console.WriteLine("visual catalog checks passed: " + VisualCatalogContract.Count + " visuals");
             Console.WriteLine("music readout checks passed");
-            Console.WriteLine("sample tracks bundled: " + DemoTracks.All.Length);
+            Console.WriteLine("sample tracks kept for local/dev: " + DemoTracks.All.Length);
+            Console.WriteLine("store submission checks passed");
             return 0;
         }
 

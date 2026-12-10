@@ -74,7 +74,7 @@ namespace XrMusicViz.EditorTools
             };
 
             Debug.Log($"XR Music Viz: building iOS → {outputPath} (simulator={simulator}, development={development})");
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildReport report = StoreTrackExclusion.Build(options, development);
             BuildSummary summary = report.summary;
 
             if (summary.result != BuildResult.Succeeded)
