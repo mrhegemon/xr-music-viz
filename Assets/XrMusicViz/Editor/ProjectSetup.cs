@@ -198,6 +198,13 @@ namespace XrMusicViz.EditorTools
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.VisionOS, ScriptingImplementation.IL2CPP);
 
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            // Horizon rejects preferExternal and a non-landscape orientation.
+            PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.Auto;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
             // Quest target. Phone AR raises this only inside ConfigureAndroidProfile, then restores it.
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)StoreIdentifiers.QuestTargetSdk;

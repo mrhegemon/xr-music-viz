@@ -123,6 +123,11 @@ namespace XrMusicViz.Core
                 ? "    <uses-permission android:name=\"android.permission.CAMERA\" />\n"
                 : string.Empty;
 
+            string questPackaging = kind == Kind.Quest
+                ? "    android:installLocation=\"auto\"\n"
+                  + "    tools:replace=\"android:installLocation\"\n"
+                : string.Empty;
+
             return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                 + "<!--\n"
                 + "  Merged into the generated Android manifest for Quest, phone AR, and Android XR.\n"
@@ -135,7 +140,9 @@ namespace XrMusicViz.Core
                 + "  XR Music Viz > Build * rewrites the launcher categories for the selected profile, then restores Quest.\n"
                 + "-->\n"
                 + "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
-                + "    xmlns:tools=\"http://schemas.android.com/tools\">\n"
+                + "    xmlns:tools=\"http://schemas.android.com/tools\"\n"
+                + questPackaging
+                + ">\n"
                 + "    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n"
                 + "    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />\n"
                 + cameraPermission
@@ -169,8 +176,14 @@ namespace XrMusicViz.Core
                   + "            android:launchMode=\"singleTask\"\n"
                 : string.Empty;
 
+            string orientation = kind == Kind.Quest
+                ? "            android:screenOrientation=\"sensorLandscape\"\n"
+                  + "            tools:replace=\"android:screenOrientation\"\n"
+                : string.Empty;
+
             return "        <activity android:name=\"com.unity3d.player.UnityPlayerGameActivity\"\n"
                 + homeSpace
+                + orientation
                 + "            android:theme=\"@style/BaseUnityGameActivityTheme\"\n"
                 + "            tools:node=\"merge\">\n";
         }
