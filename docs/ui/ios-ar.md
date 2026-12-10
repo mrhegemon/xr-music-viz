@@ -4,7 +4,7 @@
 **Device:** iPhone 17 Pro Simulator (`0C787016-987A-4D73-BB0F-28377A0FBE85`), iOS 27, booted on this Mac.  
 **Build:** `IosBuild` with `-simulator 1`, then `xcodebuild` Debug for `iphonesimulator`. Installed with `simctl`. Not a physical iPhone.
 
-The tour reported **Flat**, **1206×2622**, primary surface the on-screen panel. There is **no ARKit camera** in these frames. The Simulator cannot show the camera background, so the app stays on a solid clear instead of a live room. Background starts at **Solid**, not Passthrough.
+The tour reported **Flat**, **1206×2622**, primary surface the on-screen panel. There is **no ARKit camera** in these frames. These PNGs predate the current lectern. The world HUD on current main is the Quest photo in [quest-3.md](quest-3.md). On current main each on-screen row is the button. The Simulator cannot show the camera background, so the app stays on a solid clear instead of a live room. Background starts at **Solid**, not Passthrough.
 
 The loopback line is drawn on every panel shot, because the iOS backend is **unsupported** rather than idle. It ignores the top safe area, so it cuts across the Palette row: **Loopback [iOS]: unsupported — iOS / visionOS: system audio capture is unavailable for third-party apps.** Loopback was not selected (`loopback-selected: False`).
 

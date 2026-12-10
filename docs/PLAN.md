@@ -380,14 +380,14 @@ Fourteen are planned. Two are shipped in v0.1, six more are in M1, and five in M
 | D8 | Visuals as plain classes behind `VisualBase`; features as a shared bus | MonoBehaviour per visual | Visuals are easy to add, test and switch. Engine-free core is easy to test. |
 | D9 | In-headset UI: world-space canvas with ray input (UI Toolkit or uGUI) | Floating hand menus, voice | To be decided in M1 after a prototype on Quest. |
 | D10 | Repository is private until licensing of music and references is reviewed | Public from day one | Confirmed by the owner (2026-11-26). |
-| D11 | Demo music is licensed under PolyForm Noncommercial 1.0.0 | Other licences; no bundled music | Owner decision (2026-11-26). The licence text travels with each bundled track. The code licence is a separate, open decision. |
+| D11 | Demo music is licensed under PolyForm Noncommercial 1.0.0 | Other licences; no bundled music | Owner decision (2026-11-26). Not applied to the sample recordings. Their tags stay in [LICENSING.md](LICENSING.md). The app code is PolyForm Noncommercial 1.0.0 as of 2026-12-09 ([LICENSE](../LICENSE)). |
 | D12 | iPhone music comes from user-chosen files; Apple Music is not supported | Apple Music through other means | Owner asked for best judgment (2026-11-26). Third-party apps cannot analyse DRM-protected tracks. |
 
 ---
 
 ## 16. Open questions
 
-**Answered by the owner on 2026-11-26.** Items 1 to 5 below are decided. The repository stays private. Device targets are confirmed as in §2. Demo music is licensed under PolyForm Noncommercial 1.0.0. The move to URP at M1 is approved. iPhone music comes from user-chosen files, and Apple Music is not supported. Still open: whether the project code uses the same licence (see [LICENSING.md](LICENSING.md)), and the name (item 6).
+**Answered by the owner on 2026-11-26.** Items 1 to 5 below are decided. The repository stays private. Device targets are confirmed as in §2. The 2026-11-26 note that demo music is PolyForm Noncommercial 1.0.0 was not applied to the sample recordings ([LICENSING.md](LICENSING.md)). The move to URP at M1 is approved. iPhone music comes from user-chosen files, and Apple Music is not supported. The app code is PolyForm Noncommercial 1.0.0 ([LICENSE](../LICENSE)). Still open: the name (item 6).
 
 The original questions follow for the record.
 

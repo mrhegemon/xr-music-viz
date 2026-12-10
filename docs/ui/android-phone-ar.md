@@ -6,4 +6,10 @@
 
 The on-screen panel is the primary control on Augmented (ARKit/ARCore) the same way it is on the desktop Flat view. Phone AR would also show the world HUD in front of the camera, and the camera background when ARCore is actually tracking. A stock phone emulator does not provide that camera. This page would have said so if the UI had been launched there.
 
+No phone frame is in the repo. The closest on-screen tour is the desktop capture. It still shows the earlier Next / Toggle / Place / Cycle controls. The current world HUD is the Quest photo.
+
+![Desktop on-screen tour, not a phone capture](images/desktop-macos/onscreen-panel.png)
+
+![Quest world HUD, not a phone capture](images/quest-world-hud.jpg)
+
 Loader rule: the ARCore APK is built by `AndroidArBuild`, which assigns ARCore alone for that build and restores the Quest OpenXR loader afterward. It is not combined with the Android XR loader in source control. That build sets application id `com.mrhegemon.xrmusicviz.phone` and target SDK 36, then restores Quest (`com.mrhegemon.xrmusicviz`, target SDK 34, OpenXR only). The phone manifest is the one that declares `CAMERA`.

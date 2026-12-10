@@ -1,6 +1,6 @@
 # Notes for expansion
 
-**2026-12-02:** the catalog is 34 overhead visuals. Desktop is a resizable windowed player (`XR Music Viz > Build Desktop Windowed Player`) and shows the VR room cue unless the background is passthrough. Phone AR enables `ARCameraBackground`. The world HUD and the on-screen panel both name source, visual, palette, background, pin, and recenter (`G` pins). Sections below include the original M0 notes; where they disagree with the README, the README is current.
+**2026-12-09:** the catalog on main is 45 visuals (indices 0–44). The square logo is [store/icon-1024.png](store/icon-1024.png). A 2026-12-02 note in this file said 34 overhead visuals; that count is stale. Desktop is a resizable windowed player (`XR Music Viz > Build Desktop Windowed Player`) and shows the VR room cue unless the background is passthrough. Phone AR enables `ARCameraBackground`. The world HUD and the on-screen panel both name source, visual, palette, background, feel, pin, and recenter (`G` pins). Sections below include the original M0 notes; where they disagree with the README, the README is current.
 
 Working notes for whoever picks this up next. Plan decisions live in [PLAN.md](PLAN.md). Reference reviews live in [REFERENCES.md](REFERENCES.md). This file holds the backlog, the list of things we have not verified on hardware, and known limitations.
 
@@ -117,8 +117,8 @@ Grouped by area. Items marked **(M1)** etc. match PLAN §14.
 - Replace `Texture2D` reallocation on visual switch with a pool, if profiling shows it matters.
 
 **Content and licensing**
-- Demo music is licensed under PolyForm Noncommercial 1.0.0 (owner decision, 2026-11-26). Put the licence text beside each bundled track and record the source and author in [LICENSING.md](LICENSING.md). Only the rights holder can license a track, so keep proof of rights.
-- The project code licence is still open. Decide it before the first public release. The repository is private (owner decision, 2026-11-26; PLAN D10).
+- App code is PolyForm Noncommercial 1.0.0. The text is [LICENSE](../LICENSE). Sample tracks were not relicensed. Their ID3 tags stay in [LICENSING.md](LICENSING.md). Only the rights holder can license a track.
+- The repository is private (owner decision, 2026-11-26; PLAN D10).
 - Keep the CristianQiu music and font licences separate from our code. We do not ship their assets.
 
 **Docs**
@@ -132,8 +132,8 @@ Grouped by area. Items marked **(M1)** etc. match PLAN §14.
 - **AR Foundation, ARKit and ARCore packages.** Added after M0 for multi-platform builds (`6.6.2`). Runtime still only *detects* Augmented mode by loader name; plane/tap placement is not implemented yet.
 - **Quest passthrough.** Not implemented. The Meta OpenXR package provides passthrough through its OpenXR features. Confirm the exact feature name in the installed package before writing code, because we have not checked it.
 - **URP.** Not used yet. The owner approved moving to URP at M1 if the effects need it (PLAN D3). Check the URP package version for Unity 6000.3 in the registry at that point.
-- **Store assets** (icons, splash, screenshots). Not created.
-- **Music.** No tracks are bundled. Demo clips are assigned in the Inspector.
+- **Store icon.** [store/icon-1024.png](store/icon-1024.png) is the 1024×1024 logo. `ProjectSettings` `m_BuildTargetIcons` is still empty, so the Unity player icon slots are not assigned. Splash images are not in this tree.
+- **Music.** Seven sample tracks are in the project for editor and development builds. A store or release player build leaves them out. Tags are in [LICENSING.md](LICENSING.md). The M0 note that no tracks were bundled is stale.
 - **Analytics.** None, by design.
 
 ---

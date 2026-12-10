@@ -4,7 +4,15 @@
 **Build:** `Builds/Quest/XRMusicViz.apk` from this branch, installed with `metavr app install` on 5 Dec 2026 (America/Los_Angeles).  
 **Launch:** `metavr app launch com.mrhegemon.xrmusicviz --cold-start --wait-for-idle` reported the package focused. An earlier `am start` with only `LAUNCHER` left the activity paused behind another panel.
 
-This is **not** a worn-headset capture. Metacam and `screencap` while the package was focused returned a black frame. Unity's own screenshots of the eye buffer were black too. Passthrough is an OpenXR composition layer, and the clear color does not include that layer. The same limit is called out for Meta XR Simulator frames. These shots are not simulator frames either. They are empty game-view files from the connected headset.
+## World HUD
+
+Passthrough photo already in the repo. The panel is the current lectern: Source **Clip (elevation-by-damtaro)**, Visual **Crown Bars**, Palette **Ocean**, Backdrop **Passthrough**, a meter line under those rows, and plates **Source**, **Visual**, **Palette**, **Backdrop**, **Normal** (the Feel plate), **Recenter**, and **Pin**. Hands are in frame. This is not one of the black game-view files below.
+
+![Quest world HUD in passthrough](images/quest-world-hud.jpg)
+
+## Game-view tour
+
+This tour is **not** a worn-headset capture. Metacam and `screencap` while the package was focused returned a black frame. Unity's own screenshots of the eye buffer were black too. Passthrough is an OpenXR composition layer, and the clear color does not include that layer. The same limit is called out for Meta XR Simulator frames. These shots are not simulator frames either. They are empty game-view files from the connected headset.
 
 The tour did run. `manifest.txt` pulled from `/sdcard/Download/xrmusicviz-ui/` records:
 
