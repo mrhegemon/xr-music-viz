@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR;
 using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
 
 namespace XrMusicViz.App
 {
@@ -13,6 +14,8 @@ namespace XrMusicViz.App
     public sealed class PassthroughBootstrap : MonoBehaviour
     {
         ARCameraManager _cameraManager;
+        bool _loggedCameraFrame;
+        int _cameraFrames;
 
         public bool PassthroughActive => _cameraManager != null && _cameraManager.enabled;
 
@@ -32,7 +35,8 @@ namespace XrMusicViz.App
             EnsureArInput();
             EnsureCameraManager();
             EnsureCameraBackground();
-            SetPassthroughEnabled(true);
+            EnsurePlaneManager();
+            PrepareAugmentedCamera();
             Debug.Log("XR Music Viz: AR camera background ready (ARKit / ARCore).");
         }
 
@@ -46,8 +50,17 @@ namespace XrMusicViz.App
 
             // Phone AR draws the camera image through ARCameraBackground. With only the manager off it would
             // keep showing the last frame behind a virtual backdrop. (Headsets have no such component.)
+            // ARCameraBackground owns the color buffer. A SolidColor clear on top of it
+            // replaces the camera picture with black while tracking still runs.
             ARCameraBackground background = cam.GetComponent<ARCameraBackground>();
-            if (background != null) background.enabled = enabled;
+            if (background != null)
+            {
+                background.enabled = enabled;
+                cam.allowMSAA = false;
+                cam.allowHDR = false;
+                cam.clearFlags = CameraClearFlags.Depth;
+                return;
+            }
 
             cam.clearFlags = CameraClearFlags.SolidColor;
             if (enabled)
@@ -56,6 +69,71 @@ namespace XrMusicViz.App
                 c.a = 0f;
                 cam.backgroundColor = c;
             }
+        }
+
+        void PrepareAugmentedCamera()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            cam.allowMSAA = false;
+            cam.allowHDR = false;
+            cam.clearFlags = CameraClearFlags.Depth;
+            QualitySettings.antiAliasing = 0;
+
+            if (_cameraManager != null)
+            {
+                _cameraManager.frameReceived -= OnCameraFrame;
+                _cameraManager.frameReceived += OnCameraFrame;
+            }
+        }
+
+        void OnCameraFrame(ARCameraFrameEventArgs args)
+        {
+            if (_loggedCameraFrame) return;
+            int width = 0;
+            int height = 0;
+            if (args.textures != null)
+            {
+                for (int i = 0; i < args.textures.Count; i++)
+                {
+                    Texture texture = args.textures[i];
+                    if (texture == null || texture.width <= 0) continue;
+                    width = texture.width;
+                    height = texture.height;
+                    break;
+                }
+            }
+
+            if (width <= 0) return;
+            _cameraFrames++;
+
+            ARCameraBackground background = Camera.main != null
+                ? Camera.main.GetComponent<ARCameraBackground>()
+                : null;
+            string shader = "none";
+            if (background != null && background.material != null && background.material.shader != null)
+            {
+                shader = background.material.shader.name;
+            }
+
+            bool rendering = background != null && background.backgroundRenderingEnabled;
+            if (!rendering && shader == "none" && _cameraFrames < 30) return;
+
+            _loggedCameraFrame = true;
+            Debug.Log(
+                "XR Music Viz: AR camera frame " + width + "x" + height
+                + " shader=" + shader
+                + " rendering=" + rendering);
+            if (rendering && shader != "none")
+            {
+                Debug.Log("XR Music Viz: AR camera background visible");
+            }
+            else
+            {
+                Debug.LogWarning("XR Music Viz: AR camera frame arrived but the background is not rendering.");
+            }
+
+            if (_cameraManager != null) _cameraManager.frameReceived -= OnCameraFrame;
         }
 
         static void EnsureArSession()
@@ -92,6 +170,15 @@ namespace XrMusicViz.App
             {
                 cam.gameObject.AddComponent<ARCameraBackground>();
             }
+        }
+
+        static void EnsurePlaneManager()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            ARPlaneManager planes = cam.GetComponent<ARPlaneManager>();
+            if (planes == null) planes = cam.gameObject.AddComponent<ARPlaneManager>();
+            planes.requestedDetectionMode = PlaneDetectionMode.Horizontal | PlaneDetectionMode.Vertical;
         }
 
         static void TrySetFloorTrackingOrigin()

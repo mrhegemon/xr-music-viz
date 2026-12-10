@@ -4,7 +4,7 @@
 **Device:** Apple Vision Pro Simulator (`60A5580F-E61B-4987-B959-7254BAA2D575`), visionOS 27, booted on this Mac.  
 **Build:** `VisionOsBuild` with the simulator SDK (the default on this machine). `xcodebuild` Debug for `xrsimulator`. Unity Personal, so the player is **windowed**. No PolySpatial, no immersive space.
 
-The tour reported **Flat**, **1280×720**, primary surface the on-screen panel. That is the windowed player, not an immersive visionOS scene.
+The tour reported **Flat**, **1280×720**, primary surface the on-screen panel. That is the windowed player, not an immersive visionOS scene. These PNGs predate the current lectern. The world HUD on current main is the Quest photo in [quest-3.md](quest-3.md). On current main each on-screen row is the button.
 
 Loopback uses the iOS stub. It was not selected. The line under the panel reads **Loopback [iOS]: unsupported — iOS / visionOS: system audio capture is unavailable for third-party apps.**
 

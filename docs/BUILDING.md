@@ -12,9 +12,10 @@ Builds need `-quit`. Test runs must not have it; see the README. `-nographics` i
 
 | Target | Menu item | Batch method | Default output | Project setup |
 |---|---|---|---|---|
-| Quest 3 | Build Quest APK | `QuestBuild.BuildFromBatch` | `Builds/Quest/XRMusicViz.apk` | The batch method runs Apply Project Setup first. The menu item does not |
-| Android AR | Build Android AR APK | `AndroidArBuild.BuildFromBatch` | `Builds/AndroidAR/XRMusicViz.apk` | Switches to the ARCore profile on every build |
-| Android XR | Build Android XR APK | `AndroidXrBuild.BuildFromBatch` | `Builds/AndroidXR/XRMusicViz.apk` | Switches to the Android XR profile on every build |
+| Quest 3 | Build Quest APK | `QuestBuild.BuildFromBatch` | `Builds/Quest/XRMusicViz.apk` | The batch method runs Apply Project Setup first. The menu item does not. Application id `com.mrhegemon.xrmusicviz` |
+| Pico | Build Pico APK | `PicoBuild.BuildFromBatch` | `Builds/Pico/XRMusicViz.apk` | Khronos OpenXR, application id `com.mrhegemon.xrmusicviz.pico`, target SDK 34. Restores the Quest profile and launcher manifest when the build finishes |
+| Android AR | Build Android AR APK | `AndroidArBuild.BuildFromBatch` | `Builds/AndroidAR/XRMusicViz.apk` | ARCore, application id `com.mrhegemon.xrmusicviz.phone`, target SDK 36. Restores Quest when the build finishes |
+| Android XR | Build Android XR APK | `AndroidXrBuild.BuildFromBatch` | `Builds/AndroidXR/XRMusicViz.apk` | Android XR OpenXR, application id `com.mrhegemon.xrmusicviz.xr`, target SDK 34. Restores Quest when the build finishes |
 | iOS | Build iOS Xcode Project, Build iOS Simulator Xcode Project | `IosBuild.BuildFromBatch` builds for a device; add `-simulator 1` for the simulator | `Builds/iOS`. The simulator menu item writes `Builds/iOSSimulator` | iOS setup on every build |
 | visionOS | Build visionOS Xcode Project | `VisionOsBuild.BuildFromBatch` builds for the simulator; add `-simulator 0` for a device. The menu item always builds for the simulator | `Builds/visionOS` | visionOS setup on every build |
 | Desktop window | Build Desktop Windowed Player | `DesktopWindowBuild.BuildFromBatch` | `Builds/Desktop/XRMusicViz.app` on macOS, `.exe` on Windows, no extension on Linux | None. It turns XR start-up off for this build only, so the player stays on the flat screen. It also forces windowed and resizable for the build and restores both afterwards |
@@ -28,7 +29,7 @@ The editor you build from decides the desktop target. `-simulator 1` on `IosBuil
 - **Apply App Icons** reassigns the icons from `Assets/XrMusicViz/Icon`. visionOS keeps Unity's placeholder icon.
 - **Apply Apple Platform Capabilities** writes the microphone and camera usage strings into the iOS player settings and the matching project fields. Every iOS, visionOS and macOS build also merges the same strings into `Info.plist` after the build, with or without this menu item.
 
-After building Android AR or Android XR, run Apply Project Setup before the Quest APK menu item, or the APK keeps the other profile. The Android AR and Android XR builds restore only the launcher manifest (`Assets/Plugins/Android/AndroidManifest.xml`) afterwards. The XR loader and OpenXR features stay on the profile that was built, and minSdk 29 and targetSdk 34 stay set.
+Android AR, Android XR, and Pico switch profile for that build, then restore the Quest OpenXR loader, the Quest application id, and the Quest launcher manifest (`Assets/Plugins/Android/AndroidManifest.xml`). Pass `-development 0` or `-storeBuild 1` to leave the seven sample tracks out of a player build. The store flag wins if both are set. Editor menu builds stay development builds and still include the tracks.
 
 ## Signing
 

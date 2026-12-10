@@ -9,3 +9,7 @@
 **What the puck did:** install and `app launch --wait-for-idle` succeeded. OpenXR began (`xrCreateInstance`). The activity was a freeform home-space window, **1536×960**. Unity then logged `APP_CMD_TERM_WINDOW` and `pauseUnity` before the UI tour started. `XR Music Viz: mode=` never printed. `screencap` was a black 11 KB frame. The optical panels are not that screencap. Nothing is embedded, because the frame does not show the UI.
 
 The Android XR emulator was not used. See [android-xr.md](android-xr.md).
+
+Nothing from the puck is embedded. The current world HUD photo is from Quest passthrough.
+
+![Quest world HUD, not an XREAL capture](images/quest-world-hud.jpg)

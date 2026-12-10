@@ -96,6 +96,8 @@ namespace XrMusicViz.App
             if (view != null) view.allowHDR = false;   // no float target: cheaper, and MSAA applies
             if (_surface == DevicePresentation.Surface.Flat) DisableHeadTracking(view);
             else BindHeadTracking(view);
+            if (GetComponent<TrackingReport>() == null) gameObject.AddComponent<TrackingReport>();
+            Debug.Log("XR Music Viz: session up, mode=" + _xrMode);
             // Scripted runs, including a capture started by an intent or a request file, start from the
             // defaults whatever was used last, and leave what the listener saved alone.
             bool uiCaptureLaunched = UiCaptureLaunch.TryConsume(out string uiDir, out bool uiQuit, out float uiHold, out string uiNote);
@@ -385,6 +387,7 @@ namespace XrMusicViz.App
             if (cam == null) return;
             var tpd = cam.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
             if (tpd == null) tpd = cam.gameObject.AddComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
+            tpd.trackingType = UnityEngine.InputSystem.XR.TrackedPoseDriver.TrackingType.RotationAndPosition;
             if (tpd.positionInput.action != null && tpd.positionInput.action.bindings.Count > 0) return;
 
             var pos = new UnityEngine.InputSystem.InputAction("Head Position", expectedControlType: "Vector3");

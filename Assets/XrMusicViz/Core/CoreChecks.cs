@@ -98,10 +98,66 @@ namespace XrMusicViz.Core
             Expect(xr.Contains("org.khronos.openxr.intent.category.IMMERSIVE_HMD"), "android xr category");
             Expect(!xr.Contains("com.oculus.intent.category.VR"), "android xr omits quest category");
             Expect(xr.Contains("android.software.xr.api.openxr"), "android xr feature");
-            Expect(quest.Contains("RECORD_AUDIO") && quest.Contains("CAMERA"), "shared permissions");
+            Expect(quest.Contains("android.permission.RECORD_AUDIO"), "quest mic");
+            Expect(phone.Contains("android.permission.RECORD_AUDIO"), "phone mic");
+            Expect(xr.Contains("android.permission.RECORD_AUDIO"), "android xr mic");
+            Expect(!quest.Contains("android.permission.CAMERA"), "quest drops camera");
+            Expect(phone.Contains("android.permission.CAMERA"), "phone ar camera");
+            Expect(!xr.Contains("android.permission.CAMERA"), "android xr drops camera");
+            Expect(!quest.Contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"), "quest omits projection service");
+            Expect(!phone.Contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"), "phone omits projection service");
+            Expect(!xr.Contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"), "android xr omits projection service");
+            Expect(!quest.Contains("required=\"true\""), "quest requires nothing");
+            Expect(!phone.Contains("required=\"true\""), "phone requires nothing");
+            Expect(!xr.Contains("required=\"true\""), "android xr requires nothing");
+            Expect(quest.Contains("android:required=\"false\""), "quest features stay optional");
             Expect(quest.Contains("MODIFY_AUDIO_SETTINGS"), "audio settings");
             Expect(quest.Contains("LoopbackPermissionActivity"), "loopback consent activity");
             Expect(phone.Contains("LoopbackPermissionActivity"), "phone keeps loopback activity");
+            Expect(xr.Contains("LoopbackPermissionActivity"), "android xr keeps loopback activity");
+            Expect(xr.Contains("android:launchMode=\"singleTask\""), "android xr keeps its window");
+            Expect(xr.Contains("android:resizeableActivity=\"true\""), "android xr activity resizes");
+            Expect(!quest.Contains("singleTask"), "quest is not the puck window profile");
+
+            string pico = AndroidLaunchProfile.ManifestXml(AndroidLaunchProfile.Kind.Pico);
+            Expect(pico.Contains("org.khronos.openxr.intent.category.IMMERSIVE_HMD"), "pico immersive category");
+            Expect(!pico.Contains("com.oculus.intent.category.VR"), "pico omits quest category");
+            Expect(pico.Contains("android.software.xr.api.openxr"), "pico openxr feature");
+            Expect(!pico.Contains("android.permission.CAMERA"), "pico drops camera");
+            Expect(!pico.Contains("singleTask"), "pico is not the home-space window profile");
+            Expect(pico.Contains("android.hardware.vr.headtracking"), "pico requests head tracking");
+            Expect(pico.Contains("android:version=\"1\""), "pico head tracking is the 6DoF feature version");
+            Expect(!quest.Contains("headtracking"), "quest manifest leaves head tracking to the Meta feature");
+            Expect(!xr.Contains("headtracking"), "android xr keeps the home-space manifest");
+            Expect(StoreIdentifiers.ApplicationId(AndroidLaunchProfile.Kind.Pico) == StoreIdentifiers.PicoApplicationId, "pico id");
+            Expect(StoreIdentifiers.TargetSdk(AndroidLaunchProfile.Kind.Pico) == StoreIdentifiers.PicoTargetSdk, "pico sdk");
+            Expect(StoreIdentifiers.PicoTargetSdk == StoreIdentifiers.QuestTargetSdk, "pico does not raise quest sdk");
+
+            AndroidLoaderSelection.RequireExactlyOne(questOpenXr: true, arCore: false, androidXrOpenXr: false);
+            AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: true, androidXrOpenXr: false);
+            AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: false, androidXrOpenXr: true);
+            AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: false, androidXrOpenXr: false, picoOpenXr: true);
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, true, false));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, false, true));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(false, true, true));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, true, true));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(false, false, false));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(true, false, false, true));
+            ExpectThrows(() => AndroidLoaderSelection.RequireExactlyOne(false, false, true, true));
+        }
+
+        static void ExpectThrows(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (InvalidOperationException)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException("core check failed: expected a refusal");
         }
 
         static void Expect(bool ok, string message)

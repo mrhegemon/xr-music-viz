@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.XR.ARFoundation;
 
 namespace XrMusicViz.Look
 {
@@ -135,6 +136,15 @@ namespace XrMusicViz.Look
         void ApplyCameraClear()
         {
             if (_camera == null) return;
+            if (Mode == BackgroundMode.Passthrough
+                && _camera.GetComponent<ARCameraBackground>() != null)
+            {
+                _camera.allowMSAA = false;
+                _camera.allowHDR = false;
+                _camera.clearFlags = CameraClearFlags.Depth;
+                return;
+            }
+
             _camera.clearFlags = CameraClearFlags.SolidColor;
             Color clear = _opaqueBackground;
             if (Mode == BackgroundMode.Passthrough) clear.a = 0f;

@@ -70,14 +70,33 @@ namespace XrMusicViz.Core
         {
             Quest,
             PhoneAr,
-            AndroidXr
+            AndroidXr,
+            Pico
         }
 
         public static bool IncludeQuestVrCategory(Kind kind) => kind == Kind.Quest;
 
-        public static bool IncludeOpenXrImmersiveCategory(Kind kind) => kind == Kind.AndroidXr;
+        public static bool IncludeOpenXrImmersiveCategory(Kind kind) =>
+            kind == Kind.AndroidXr || kind == Kind.Pico;
 
-        public static bool DeclareOpenXrSoftwareFeature(Kind kind) => kind == Kind.AndroidXr;
+        public static bool DeclareOpenXrSoftwareFeature(Kind kind) =>
+            kind == Kind.AndroidXr || kind == Kind.Pico;
+
+        /// <summary>
+        /// The XREAL puck's last run was a freeform home-space window that the shell removed
+        /// in the same second. Keep that activity resizable and singleTask so a resize does not finish it.
+        /// </summary>
+        public static bool KeepHomeSpaceWindow(Kind kind) => kind == Kind.AndroidXr;
+
+        /// <summary>Phone AR only. Quest passthrough is OpenXR and does not declare CAMERA.</summary>
+        public static bool DeclareCameraPermission(Kind kind) => kind == Kind.PhoneAr;
+
+        /// <summary>
+        /// Pico has no vendor SDK here. The Android head-tracking feature (version 1, the same
+        /// version Quest's OpenXR manifest uses) asks the runtime for a position-and-rotation view.
+        /// The scene TrackedPoseDriver is RotationAndPosition.
+        /// </summary>
+        public static bool DeclareHeadTracking(Kind kind) => kind == Kind.Pico;
 
         public static string ManifestXml(Kind kind)
         {
@@ -96,28 +115,37 @@ namespace XrMusicViz.Core
                 ? "    <uses-feature android:name=\"android.software.xr.api.openxr\" android:required=\"false\" />\n"
                 : string.Empty;
 
+            string headTracking = DeclareHeadTracking(kind)
+                ? "    <uses-feature android:name=\"android.hardware.vr.headtracking\" android:required=\"false\" android:version=\"1\" />\n"
+                : string.Empty;
+
+            string cameraPermission = DeclareCameraPermission(kind)
+                ? "    <uses-permission android:name=\"android.permission.CAMERA\" />\n"
+                : string.Empty;
+
             return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                 + "<!--\n"
                 + "  Merged into the generated Android manifest for Quest, phone AR, and Android XR.\n"
                 + "  Microphone: RECORD_AUDIO. Loopback / system-audio: RECORD_AUDIO + MODIFY_AUDIO_SETTINGS\n"
-                + "  and LoopbackPermissionActivity (MediaProjection consent). No CAPTURE_AUDIO_OUTPUT.\n"
-                + "  FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.\n"
-                + "  Camera is optional so non-AR builds still install.\n"
+                + "  and LoopbackPermissionActivity (MediaProjection consent). Loopback is optional and never required.\n"
+                + "  No CAPTURE_AUDIO_OUTPUT. FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.\n"
+                + "  CAMERA is declared only for the phone AR profile. Quest passthrough is OpenXR and does not use it.\n"
+                + "  Camera and ARCore features stay required=false so a build still installs without them.\n"
+                + "  One Android loader at a time: Quest OpenXR, ARCore, Android XR, or Pico OpenXR. Never combined.\n"
                 + "  XR Music Viz > Build * rewrites the launcher categories for the selected profile, then restores Quest.\n"
                 + "-->\n"
                 + "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
                 + "    xmlns:tools=\"http://schemas.android.com/tools\">\n"
                 + "    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n"
                 + "    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />\n"
-                + "    <uses-permission android:name=\"android.permission.CAMERA\" />\n"
+                + cameraPermission
                 + "    <uses-feature android:name=\"android.hardware.microphone\" android:required=\"false\" />\n"
                 + "    <uses-feature android:name=\"android.hardware.camera.ar\" android:required=\"false\" />\n"
                 + "    <uses-feature android:name=\"com.google.ar.core\" android:required=\"false\" />\n"
                 + xrFeature
+                + headTracking
                 + "    <application>\n"
-                + "        <activity android:name=\"com.unity3d.player.UnityPlayerGameActivity\"\n"
-                + "            android:theme=\"@style/BaseUnityGameActivityTheme\"\n"
-                + "            tools:node=\"merge\">\n"
+                + ActivityElement(kind)
                 + "            <intent-filter>\n"
                 + "                <action android:name=\"android.intent.action.MAIN\" />\n"
                 + categories
@@ -131,6 +159,20 @@ namespace XrMusicViz.Core
                 + "            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\" />\n"
                 + "    </application>\n"
                 + "</manifest>\n";
+        }
+
+        static string ActivityElement(Kind kind)
+        {
+            string homeSpace = KeepHomeSpaceWindow(kind)
+                ? "            android:exported=\"true\"\n"
+                  + "            android:resizeableActivity=\"true\"\n"
+                  + "            android:launchMode=\"singleTask\"\n"
+                : string.Empty;
+
+            return "        <activity android:name=\"com.unity3d.player.UnityPlayerGameActivity\"\n"
+                + homeSpace
+                + "            android:theme=\"@style/BaseUnityGameActivityTheme\"\n"
+                + "            tools:node=\"merge\">\n";
         }
     }
 }

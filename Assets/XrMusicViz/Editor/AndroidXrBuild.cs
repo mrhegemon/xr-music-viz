@@ -40,6 +40,7 @@ namespace XrMusicViz.EditorTools
             }
             finally
             {
+                ProjectSetup.ConfigureAndroidProfile(ProjectSetup.AndroidXrProfile.Quest);
                 AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Quest);
             }
         }
@@ -67,7 +68,7 @@ namespace XrMusicViz.EditorTools
             };
 
             Debug.Log($"XR Music Viz: building Android XR APK → {outputPath} (development={development})");
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildReport report = StoreTrackExclusion.Build(options, development);
             BuildSummary summary = report.summary;
 
             if (summary.result != BuildResult.Succeeded)

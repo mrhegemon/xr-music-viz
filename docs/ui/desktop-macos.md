@@ -6,7 +6,7 @@
 
 **Built player, 8 Dec 2026:** `Builds/Desktop/XRMusicViz.app` from `DesktopWindowBuild` was launched on macOS. Run with `-uiSelfTest`, it drove the on-screen controls with a virtual mouse and keyboard and passed all 15 checks, in the desktop layout and with `-uiHandheld`. The screenshots below are older and show the previous panel.
 
-The on-screen panel is the primary control. The world HUD is the same actions as poke buttons in front of the camera. Shots isolate one surface.
+The on-screen panel is the primary control. The world HUD is the same actions as poke buttons in front of the camera. Shots isolate one surface. These PNGs predate the current controls. The headset world HUD is the Quest photo in [quest-3.md](quest-3.md).
 
 ## On-screen panel
 

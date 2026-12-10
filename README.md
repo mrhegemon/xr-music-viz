@@ -20,7 +20,7 @@ A music visualizer for headsets, phones and desktops. It listens to a microphone
 
 If an OpenXR runtime is active on your machine (the Meta XR Simulator, for example), Play starts the headset mode instead. There are no on-screen controls in that mode, so Tab, H and Esc do nothing, the mouse does not orbit and your saved choices are not restored. The world panel and the other keys below still work. To get the desktop view, switch that runtime off, turn off **Initialize XR on Startup** for Standalone in XR Plug-in Management (Apply Project Setup turns it back on), or use the desktop window player.
 
-To build a standalone desktop app, use **XR Music Viz > Build Desktop Windowed Player**. On macOS the result is `Builds/Desktop/XRMusicViz.app` (on Windows `Builds/Desktop/XRMusicViz.exe`). It is a development build and contains all seven bundled tracks, so read [Music and licence](#music-and-licence) before you share one.
+To build a standalone desktop app, use **XR Music Viz > Build Desktop Windowed Player**. On macOS the result is `Builds/Desktop/XRMusicViz.app` (on Windows `Builds/Desktop/XRMusicViz.exe`). A menu build is a development build and contains all seven bundled tracks. A store or release build (`-development 0` or `-storeBuild 1`) leaves those tracks out. Read [Music and licence](#music-and-licence) before you share one.
 
 ## Controls
 
@@ -119,8 +119,9 @@ Setup and platform limits are in [docs/LOOPBACK.md](docs/LOOPBACK.md). That page
 |---|---|---|---|
 | Desktop window | Build Desktop Windowed Player | `Builds/Desktop/XRMusicViz.app` (macOS) | Built and run on macOS. The UI self-test passes in the built app |
 | Quest 3 | Build Quest APK | `Builds/Quest/XRMusicViz.apk` | An earlier version ran its test tour on a Quest 3 (5 Dec 2026). A headset capture from that day shows the panel working in passthrough ([image](docs/ui/images/quest-world-hud.jpg)). The rule that moves the panel back to you came after that capture. The scenes, analyzer and look have changed too, and none of that has been run on a headset |
-| Android AR | Build Android AR APK | `Builds/AndroidAR/XRMusicViz.apk` | An earlier version started in the Android XR emulator. No run on a phone is recorded |
-| Android XR | Build Android XR APK | `Builds/AndroidXR/XRMusicViz.apk` | Installs and starts on an XREAL Android XR puck. The window closes within a second, before the UI draws. The Android XR emulator cannot run Unity OpenXR sessions |
+| Pico | Build Pico APK | `Builds/Pico/XRMusicViz.apk` | Khronos OpenXR, application id `com.mrhegemon.xrmusicviz.pico`, target SDK 34. No Pico SDK is vendored. No run on a Pico headset is recorded |
+| Android AR | Build Android AR APK | `Builds/AndroidAR/XRMusicViz.apk` | Application id `com.mrhegemon.xrmusicviz.phone`, target SDK 36, then the build restores Quest. An earlier version started in the Android XR emulator. No run on a phone is recorded |
+| Android XR | Build Android XR APK | `Builds/AndroidXR/XRMusicViz.apk` | Application id `com.mrhegemon.xrmusicviz.xr`, target SDK 34. Installs and starts on an XREAL Android XR puck. The window closes within a second, before the UI draws. The Android XR emulator cannot run Unity OpenXR sessions |
 | iOS device | Build iOS Xcode Project | `Builds/iOS` | No run on an iPhone is recorded |
 | iOS Simulator | Build iOS Simulator Xcode Project | `Builds/iOSSimulator` | An earlier version ran in the iPhone 17 Pro simulator, without the ARKit camera |
 | visionOS | Build visionOS Xcode Project | `Builds/visionOS` | Windowed only, and the menu item builds for the simulator. An earlier version ran in the Apple Vision Pro simulator |
@@ -128,8 +129,8 @@ Setup and platform limits are in [docs/LOOPBACK.md](docs/LOOPBACK.md). That page
 
 All menus are under **XR Music Viz**. Commands for batch builds, the flags they take and the launch steps for a Quest are in [docs/BUILDING.md](docs/BUILDING.md).
 
-- Menu builds are development builds. Batch builds are development builds unless you pass `-development 0`. Nothing here is store-ready: Android APKs are signed with Unity's default debug keystore, and the iOS and visionOS projects use automatic signing with the team set in `ProjectSetup.cs`. The macOS player's ad hoc signature does not survive the build; see BUILDING.md.
-- After building Android AR or Android XR, run **Apply Project Setup** before building the Quest APK from the menu, or the APK keeps the other profile. The Quest batch method does this for you.
+- Menu builds are development builds. Batch builds are development builds unless you pass `-development 0` or `-storeBuild 1`. A store or release player build leaves the seven sample tracks out. Phone AR, Android XR, and Pico switch application id for that build only, then restore Quest (`com.mrhegemon.xrmusicviz`, target SDK 34). Nothing here is store-ready: Android APKs are signed with Unity's default debug keystore, and the iOS and visionOS projects use automatic signing with the team set in `ProjectSetup.cs`. The macOS player's ad hoc signature does not survive the build; see BUILDING.md.
+- Android AR, Android XR, and Pico restore the Quest OpenXR profile and the Quest launcher manifest when the build finishes. The Quest batch method also runs Apply Project Setup first.
 - Install on a Quest in developer mode with `metavr app install Builds/Quest/XRMusicViz.apk`.
 - **XR Music Viz > Apply Project Setup** sets player settings, the XR loaders and OpenXR features, imports the seven bundled tracks, applies the app icons (visionOS keeps Unity's placeholder) and updates `Assets/Scenes/Main.unity`. It creates the `Bar` and `TexturedUnlit` materials if they are missing and leaves existing ones alone. It is safe to run again, and each run overwrites hand-edited values for the settings it sets. **Apply App Icons** reassigns the icons. **Apply Apple Platform Capabilities** writes the microphone and camera usage strings into the iOS player settings and the matching project fields. iOS, visionOS and macOS builds also merge them into `Info.plist` after the build.
 
@@ -198,7 +199,7 @@ docs/
 
 ## Privacy
 
-Microphone and system audio are analysed on the device. The last four seconds sit in a memory buffer that new audio overwrites. The audio is never written to disk or sent anywhere. The app's own code makes no network calls. It does save your choices (scene, palette, backdrop, feel, volume, auto-advance, source and the first-run hint) in Unity PlayerPrefs.
+Microphone and system audio are analysed on the device. The last four seconds sit in a memory buffer that new audio overwrites. The audio is never written to disk or sent anywhere. The app's own code makes no network calls. It does save your choices (scene, palette, backdrop, feel, volume, auto-advance, source and the first-run hint) in Unity PlayerPrefs. Android and Quest declare `RECORD_AUDIO`. The Quest manifest does not declare `CAMERA`. The phone AR manifest does. iOS includes a Privacy Manifest with tracking off and no collected data types. The listing policy, the deletion note, and the age-rating note are in [docs/privacy.md](docs/privacy.md).
 
 In phone AR the camera image is drawn behind the scene. The app does not read camera frames in code or send them anywhere, and ARCore and ARKit use the camera for tracking. The screenshot switches (`-uiCapture`, `-captureDir`, an Android intent extra and a `ui-capture.request` file) save screen images to disk, and in AR those include the camera view.
 
@@ -218,15 +219,15 @@ The bundled tracks are other people's recordings. This project does not relicens
 | Te Quiero | Peyruis | all rights reserved |
 | Teddy Bear | Sakura Girl | CC BY |
 
-**Do not share a build yet.** Each build includes all seven tracks. The owner described the set as CC0 on 3 Dec 2026, and none of the tags above says CC0. Two tracks are all rights reserved, five need the artist credited, and one of those also bars commercial use. Dopamine, one of the all-rights-reserved tracks, is the first track, so it plays on a first run and on every headset run. The on-screen controls list each track's title and artist and the headset panel shows only the file name. There is no credits screen. The tracks are committed to the repository, so making the repository public would publish them too. Details: [docs/LICENSING.md](docs/LICENSING.md).
+**Do not share a development build yet.** Editor and development builds include all seven tracks. A store or release player build (`-development 0` or `-storeBuild 1`) leaves them out. The owner described the set as CC0 on 3 Dec 2026, and none of the tags above says CC0. Two tracks are all rights reserved, five need the artist credited, and one of those also bars commercial use. Dopamine, one of the all-rights-reserved tracks, is the first track, so it plays on a first run and on every headset run of a development build. The on-screen controls list each track's title and artist and the headset panel shows only the file name. There is no credits screen. The tracks are committed to the repository, so making the repository public would publish them too. Details: [docs/LICENSING.md](docs/LICENSING.md).
 
-The code licence has not been chosen. The repository is private and should not be redistributed.
+The app code is [PolyForm Noncommercial License 1.0.0](LICENSE). It is not an open-source licence. The sample tracks are not under it. The repository is private and should not be redistributed.
 
 ## More
 
 - [Gap analysis](docs/GAP-ANALYSIS.md): what is weak or missing, app-wide and per scene
 - [Building](docs/BUILDING.md): batch builds, flags and the Quest launch steps
-- [Licensing](docs/LICENSING.md) and [loopback audio](docs/LOOPBACK.md)
+- [Licensing](docs/LICENSING.md), [privacy](docs/privacy.md), [releases](docs/releases.md), and [loopback audio](docs/LOOPBACK.md)
 - [UI screen audit](docs/ui/index.md): notes for seven devices, with screenshots from 5 Dec 2026 for desktop, iOS and visionOS (editor and simulator frames), taken before the current controls
 - [Plan](docs/PLAN.md) and [notes](docs/NOTES.md): original design and history; parts are out of date
 - [References](docs/REFERENCES.md): projects we learned from. No code is copied from them

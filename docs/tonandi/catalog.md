@@ -2,9 +2,9 @@
 
 > Out of date. The placement table and the controls table below describe the first version: a headset now hangs the stage 2 m above the head and 0.25 m forward (set on `Main.unity`; the code defaults are 1.75 m and 0.85 m), the desktop camera orbits instead of mapping the mouse into the stage, and a tap on a phone hides or shows the controls instead of changing the scene. See the note on [README.md](README.md).
 
-Cycle with **[V]**, a tap, the world-HUD Visual button, or the right controller B button. Indices 0–21 are the set that was already on `main`. 22–28 are appended. The list below stops at 28: the app now has 60 scenes (indices 29–59 were added later), and the [README](../../README.md#scenes) lists all of them.
+Cycle with **[V]**, a tap, the world-HUD Visual button, or the right controller B button. Indices 0–21 are the shipped chandeliers. Tónandi organisms are 22–28. Expansion chandeliers are 29–40. Flocks are 41–44. The list below stops at 44: the app now has 60 scenes, and the [README](../../README.md#scenes) lists all of them.
 
-The on-screen panel and the world HUD both show the current visual's name.
+The on-screen panel and the world HUD both show the current visual's name. The square logo is [docs/store/icon-1024.png](../store/icon-1024.png).
 
 ## Full list
 
@@ -38,7 +38,23 @@ The on-screen panel and the world HUD both show the current visual's name.
 | 25 | Lumen Trail | Tónandi | [sim clip](hands.md#lumen-trail) |
 | 26 | Wire Terrain | Tónandi | [sim clip](hands.md#wire-terrain) |
 | 27 | Neural Veil | Tónandi | [sim clip](hands.md#neural-veil) |
-| 28 | Tónandi Grove | Tónandi | [sim clip](devices.md#grove) |
+| 28 | Tónandi Grove | Tónandi | [sim clip](devices.md#grove), [grove still](../ui/images/grove/grove-wide.png) |
+| 29 | Crystal Drops | Expansion | [layout](../expansion-review/05-crystal-drops.png) |
+| 30 | Helix Lanterns | Expansion | [layout](../expansion-review/06-helix-lanterns.png) |
+| 31 | Pendulum Crown | Expansion | [layout](../expansion-review/07-pendulum-crown.png) |
+| 32 | Arc Lattice | Expansion | [layout](../expansion-review/08-arc-lattice.png) |
+| 33 | Lotus Canopy | Expansion | [layout](../expansion-review/09-lotus-canopy.png) |
+| 34 | Comet Halo | Expansion | [layout](../expansion-review/10-comet-halo.png) |
+| 35 | Rain Veil | Expansion | [layout](../expansion-review/11-rain-veil.png) |
+| 36 | Kaleidoscope Fan | Expansion | [layout](../expansion-review/12-kaleidoscope-fan.png) |
+| 37 | Gyro Gimbal | Expansion | [layout](../expansion-review/13-gyro-gimbal.png) |
+| 38 | Constellation Mobile | Expansion | [layout](../expansion-review/14-constellation-mobile.png) |
+| 39 | Wave Curtain | Expansion | [layout](../expansion-review/15-wave-curtain.png) |
+| 40 | Chroma Flower | Expansion | [layout](../expansion-review/16-chroma-flower.png) |
+| 41 | Spore Flock | Flock | — |
+| 42 | Lantern School | Flock | — |
+| 43 | Kite Swarm | Flock | — |
+| 44 | Firefly Drift | Flock | — |
 
 ## Where the stage sits
 
@@ -76,12 +92,14 @@ Hands also press a HUD button by starting a pinch while pointing at it, and cont
 
 Analyzer, shared by every visual: 48 log bands, waveform, RMS, loudness, bass / mid / treble, flux, centroid, bass / mid / treble beats, pulse. The new organisms do not add a capture path.
 
-## Device stills already in the tree
+## UI stills already in the tree
 
 | Surface | Still |
 |---|---|
-| Quest 3 | ![Quest](../media/quest-3-running.png) |
-| Android AR | ![Android AR](../media/android-ar-running.png) |
-| Android XR flat | ![Android XR](../media/android-xr-flat-running.png) |
-| visionOS simulator | ![visionOS](../media/visionos-simulator-running.png) |
-| iOS simulator | ![iOS](../media/ios-simulator-home.png) |
+| Quest world HUD | ![Quest world HUD](../ui/images/quest-world-hud.jpg) |
+| Desktop on-screen tour | ![Desktop panel](../ui/images/desktop-macos/onscreen-panel.png) |
+| iOS on-screen tour | ![iOS panel](../ui/images/ios-ar/onscreen-panel.png) |
+| visionOS on-screen tour | ![visionOS panel](../ui/images/visionos/onscreen-panel.png) |
+| Tónandi Grove | ![Grove](../ui/images/grove/grove-wide.png) |
+
+Android phone AR and Android XR have no UI pixels in `docs/ui`. Earlier running frames stay in `docs/media` (`quest-3-running.png`, `android-ar-running.png`, `android-xr-flat-running.png`, `visionos-simulator-running.png`, `ios-simulator-home.png`). The square logo is [docs/store/icon-1024.png](../store/icon-1024.png).

@@ -2,7 +2,7 @@
 
 Captured **5 Dec 2026, morning** (America/Los_Angeles) on LiamBook, Unity **6000.3.14f1**, from `origin/main` (`e860caa`).
 
-Both HUDs have changed since this capture. The on-screen panel was made compact and DPI-scaled, and the whole of each row is now the button. The world HUD was rebuilt as a room-anchored lectern panel, gained point-and-pinch rays, and its background button is now labelled Backdrop. The shots and captions on the pages that have them (desktop, iOS AR, visionOS) show the earlier layouts and have not been re-captured.
+The desktop, iOS AR, and visionOS PNGs are that 5 Dec tour. They show the earlier on-screen rows (a separate Next, Toggle, Place, or Cycle control) and the earlier world HUD, including the "Recenter places it overhead" hint. They have not been re-captured. On current main each on-screen row is the button, and the world HUD is the lectern in the Quest photo [images/quest-world-hud.jpg](images/quest-world-hud.jpg): Backdrop, a Feel plate that shows the current feel, Recenter, and Pin. That photo is on [quest-3.md](quest-3.md). The square logo is [docs/store/icon-1024.png](../store/icon-1024.png).
 
 On 8 Dec 2026 the on-screen panel was replaced by UI Toolkit controls: a bottom dock, a scene browser, and Look and source sheets. A built desktop player drove them with a virtual mouse and keyboard and passed all 15 checks of its UI self-test, in the desktop layout and with the phone layout. The headset panel is unchanged. The pages below predate that change; current screenshots are in [docs/media](../media/).
 
@@ -11,7 +11,7 @@ Each file below is one device. Shots are one UI surface or one panel state, not 
 | Device | What was captured | Page |
 |---|---|---|
 | Desktop / macOS windowed | Editor Game view, Flat, 1600×900. On-screen panel, world HUD, source, visual/palette, Feel, meter, loopback, background, recenter | [desktop-macos.md](desktop-macos.md) |
-| Quest 3 (`2G0YC1ZF8G02NG`) | Tour ran on the headset (Immersive). Game-view PNGs were black. Not a worn compositor capture | [quest-3.md](quest-3.md) |
+| Quest 3 (`2G0YC1ZF8G02NG`) | Tour ran on the headset (Immersive). Game-view PNGs were black and are not embedded. A passthrough photo of the current world HUD is in the repo | [quest-3.md](quest-3.md) |
 | Android phone AR (ARCore) | Not run. No phone connected, emulator not booted, ARCore APK not rebuilt | [android-phone-ar.md](android-phone-ar.md) |
 | Android XR | Profile APK built and installed on the XREAL puck. OpenXR started, then the 1536×960 window was removed before the UI drew. Screencap black. Emulator not booted | [android-xr.md](android-xr.md) |
 | iOS AR | iPhone 17 Pro Simulator, Flat 1206×2622. Panel states are readable. No ARKit camera. Loopback line overlaps the palette row | [ios-ar.md](ios-ar.md) |

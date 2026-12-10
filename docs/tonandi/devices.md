@@ -41,7 +41,7 @@ Span, including the meadow width, is over 8 m. The pointer is shifted into each 
 
 | Missing | Why |
 |---|---|
-| Quest 3 framebuffer of the new organisms | Unity 6000.3.14f1 is not on the machine that rendered this gallery |
+| Quest 3 framebuffer of the new organisms | Unity 6000.3.14f1 is not on the machine that rendered this gallery. Grove stills that are in the repo are [docs/ui/images/grove](../ui/images/grove/grove-wide.png). They are not a Quest capture. The Quest world HUD photo is [docs/ui/images/quest-world-hud.jpg](../ui/images/quest-world-hud.jpg) |
 | iPhone or Aura passthrough | No headset on this machine |
 | Particle motes and bloom shells | The sim raster draws the structural lines and a few dots. Particles are in the Unity visuals only |
 | Palette colours | The raster uses fixed creature colours. In the player, colours come from the active palette |

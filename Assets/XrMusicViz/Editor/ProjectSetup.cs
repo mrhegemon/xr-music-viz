@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using XrMusicViz.Core;
@@ -34,17 +35,18 @@ namespace XrMusicViz.EditorTools
             /// <summary>ARCore handheld AR (phones / AR emulator).</summary>
             ArCore,
             /// <summary>OpenXR + Android XR extensions (Android XR headsets).</summary>
-            AndroidXr
+            AndroidXr,
+            /// <summary>Khronos OpenXR for Pico. No Pico SDK is vendored; 6DoF is the OpenXR head pose.</summary>
+            Pico
         }
 
-        const string BundleId = "com.mrhegemon.xrmusicviz";
         const string MaterialsFolder = "Assets/XrMusicViz/Materials";
         const string ScenePath = "Assets/Scenes/Main.unity";
         const string OpenXrLoaderPath = "Assets/XR/Loaders/OpenXRLoader.asset";
         const string ArCoreLoaderPath = "Assets/XR/Loaders/ARCoreLoader.asset";
         const string ArKitLoaderPath = "Assets/XR/Loaders/ARKitLoader.asset";
         const string XrGeneralSettingsPath = "Assets/XR/XRGeneralSettingsPerBuildTarget.asset";
-        const string AppleTeamId = "68U45V853Y";
+        const string AppleTeamId = StoreIdentifiers.AppleTeamId;
         const string MicrophoneReason =
             "XR Music Viz analyses live audio on the device (microphone, and system audio when you allow capture) to draw visuals. Audio is not recorded or uploaded.";
         const string CameraReason =
@@ -133,6 +135,8 @@ namespace XrMusicViz.EditorTools
             string audioFolder = "Assets/XrMusicViz/Audio";
             var clips = new List<AudioClip>();
 
+            // Local and development builds reference these clips from the scene.
+            // StoreTrackExclusion clears that list for a store/release player build.
             foreach (DemoTracks.Entry entry in DemoTracks.All)
             {
                 string fileName = entry.FileName;
@@ -177,10 +181,10 @@ namespace XrMusicViz.EditorTools
             PlayerSettings.productName = "XR Music Viz";
             PlayerSettings.colorSpace = ColorSpace.Linear;
 
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, BundleId);
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, BundleId);
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.VisionOS, BundleId);
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, BundleId);
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, StoreIdentifiers.QuestApplicationId);
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, StoreIdentifiers.QuestApplicationId);
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.VisionOS, StoreIdentifiers.QuestApplicationId);
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, StoreIdentifiers.QuestApplicationId);
 
             // Desktop / windowed players (editor Game view uses its own size; standalone builds honor this).
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
@@ -195,7 +199,8 @@ namespace XrMusicViz.EditorTools
 
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
-            PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)34;
+            // Quest target. Phone AR raises this only inside ConfigureAndroidProfile, then restores it.
+            PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)StoreIdentifiers.QuestTargetSdk;
             PlayerSettings.Android.androidTVCompatibility = false;
             PlayerSettings.Android.androidIsGame = true;
 
@@ -212,7 +217,7 @@ namespace XrMusicViz.EditorTools
             // visionOS / macOS Standalone reuse the same ProjectSettings usage-description fields in Unity 6.
             SetProjectSettingsString("microphoneUsageDescription", MicrophoneReason);
             SetProjectSettingsString("cameraUsageDescription", CameraReason);
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, BundleId);
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, StoreIdentifiers.QuestApplicationId);
 
             ApplyIcons();
         }
@@ -267,25 +272,64 @@ namespace XrMusicViz.EditorTools
 
         public static void ConfigureAndroidProfile(AndroidXrProfile profile)
         {
+            // One profile at a time. Phone AR is the only one on API 36; Quest stays on 34,
+            // which this tree's Meta OpenXR setup accepts. Android XR stays on the API 34 floor.
             switch (profile)
             {
                 case AndroidXrProfile.ArCore:
+                    AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: true, androidXrOpenXr: false);
+                    ApplyAndroidIdentity(AndroidLaunchProfile.Kind.PhoneAr);
                     PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
-                    PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)34;
                     SetAndroidLoaders(CreateArCoreLoader());
+                    ApplyAndroidDisplay(homeSpaceWindow: false);
                     break;
                 case AndroidXrProfile.AndroidXr:
-                    // Android XR devices expect a recent API level.
+                    AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: false, androidXrOpenXr: true);
+                    ApplyAndroidIdentity(AndroidLaunchProfile.Kind.AndroidXr);
                     PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel32;
-                    PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)34;
                     ConfigureOpenXr(BuildTargetGroup.Android, includeMetaQuestFeature: false, enableAndroidXrFeatures: true);
+                    ApplyAndroidDisplay(homeSpaceWindow: true);
+                    break;
+                case AndroidXrProfile.Pico:
+                    AndroidLoaderSelection.RequireExactlyOne(questOpenXr: false, arCore: false, androidXrOpenXr: false, picoOpenXr: true);
+                    ApplyAndroidIdentity(AndroidLaunchProfile.Kind.Pico);
+                    PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
+                    ConfigureOpenXr(BuildTargetGroup.Android, includeMetaQuestFeature: false, enableAndroidXrFeatures: false, picoKhronos: true);
+                    ApplyAndroidDisplay(homeSpaceWindow: false);
+                    break;
+                case AndroidXrProfile.Quest:
+                    AndroidLoaderSelection.RequireExactlyOne(questOpenXr: true, arCore: false, androidXrOpenXr: false);
+                    ApplyAndroidIdentity(AndroidLaunchProfile.Kind.Quest);
+                    PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
+                    ConfigureOpenXr(BuildTargetGroup.Android, includeMetaQuestFeature: true, enableAndroidXrFeatures: false);
+                    ApplyAndroidDisplay(homeSpaceWindow: false);
                     break;
                 default:
-                    PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
-                    PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)34;
-                    ConfigureOpenXr(BuildTargetGroup.Android, includeMetaQuestFeature: true, enableAndroidXrFeatures: false);
-                    break;
+                    throw new InvalidOperationException("XR Music Viz: unknown Android profile " + profile);
             }
+        }
+
+        static void ApplyAndroidIdentity(AndroidLaunchProfile.Kind kind)
+        {
+            string id = StoreIdentifiers.ApplicationId(kind);
+            int targetSdk = StoreIdentifiers.TargetSdk(kind);
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, id);
+            PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)targetSdk;
+            Debug.Log($"XR Music Viz: Android id {id}, target SDK {targetSdk} ({kind}).");
+        }
+
+        /// <summary>
+        /// Android XR on the puck is a freeform home-space window. Fullscreen start replaced that window
+        /// and the activity paused before the UI. Other profiles keep the fullscreen headset/phone player.
+        /// </summary>
+        static void ApplyAndroidDisplay(bool homeSpaceWindow)
+        {
+            PlayerSettings.Android.resizeableActivity = true;
+            PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.GameActivity;
+            PlayerSettings.Android.startInFullscreen = !homeSpaceWindow;
+            PlayerSettings.Android.fullscreenMode = homeSpaceWindow
+                ? FullScreenMode.Windowed
+                : FullScreenMode.FullScreenWindow;
         }
 
         static void ConfigureIosArKit()
@@ -312,19 +356,23 @@ namespace XrMusicViz.EditorTools
             EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, perTarget, true);
         }
 
-        static void SetAndroidLoaders(params XRLoader[] loaders)
+        static void SetAndroidLoaders(XRLoader loader)
         {
+            if (loader == null)
+            {
+                throw new InvalidOperationException("XR Music Viz: Android builds enable exactly one XR loader.");
+            }
+
             XRGeneralSettingsPerBuildTarget perTarget = LoadOrCreateXrGeneralSettings();
             EnsureManager(perTarget, BuildTargetGroup.Android);
             XRManagerSettings manager = perTarget.ManagerSettingsForBuildTarget(BuildTargetGroup.Android);
-            var list = new List<XRLoader>(loaders);
-            if (!manager.TrySetLoaders(list))
+            if (!manager.TrySetLoaders(new List<XRLoader> { loader }))
             {
-                foreach (XRLoader loader in loaders)
-                {
-                    manager.TryAddLoader(loader);
-                }
+                throw new InvalidOperationException(
+                    "XR Music Viz: failed to set the single Android loader " + loader.GetType().Name + ".");
             }
+
+            RequireSingleAndroidLoader(manager);
 
             XRGeneralSettings groupSettings = perTarget.SettingsForBuildTarget(BuildTargetGroup.Android);
             groupSettings.InitManagerOnStart = true;
@@ -334,6 +382,17 @@ namespace XrMusicViz.EditorTools
             EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, perTarget, true);
         }
 
+        static void RequireSingleAndroidLoader(XRManagerSettings manager)
+        {
+            var serialized = new SerializedObject(manager);
+            SerializedProperty loaders = serialized.FindProperty("m_Loaders");
+            if (loaders == null || loaders.arraySize != 1)
+            {
+                throw new InvalidOperationException(
+                    "XR Music Viz: Android enables one loader at a time (Quest OpenXR, ARCore, or Android XR).");
+            }
+        }
+
         // Meta OpenXR feature ids (string constants avoid a hard Editor asmdef dependency on MetaOpenXR).
         const string MetaCameraFeatureId = "com.unity.openxr.feature.arfoundation-meta-camera";
         const string MetaSessionFeatureId = "com.unity.openxr.feature.arfoundation-meta-session";
@@ -341,11 +400,27 @@ namespace XrMusicViz.EditorTools
         const string MetaLifeCycleFeatureId = "MetaOpenXR-OpenXRLifeCycle";
         const string HandTrackingFeatureId = "com.unity.openxr.feature.input.handtracking";
         const string MetaHandTrackingAimFeatureId = "com.unity.openxr.feature.input.metahandtrackingaim";
+        const string KhrSimpleControllerFeatureId = "com.unity.openxr.feature.input.khrsimpleprofile";
+        const string HandInteractionFeatureId = "com.unity.openxr.feature.input.handinteraction";
+
+        /// <summary>
+        /// Session features for Android XR. Scene meshing is omitted: the puck logged
+        /// "Android scene-mesh subsystem failed to initialize" and then lost its window.
+        /// </summary>
+        static readonly string[] AndroidXrSessionFeatureIds =
+        {
+            "com.unity.openxr.feature.androidxr-support",
+            "AndroidXR-OpenXRLifeCycle",
+            "com.unity.openxr.feature.arfoundation-androidxr-session",
+            "com.unity.openxr.feature.androidxr-display-utilities",
+            "com.unity.openxr.feature.arfoundation-androidxr-plane",
+            "com.unity.openxr.feature.arfoundation-androidxr-camera",
+        };
 
         /// <summary>
         /// Enables OpenXR as the XR loader for a build target.
         /// </summary>
-        static void ConfigureOpenXr(BuildTargetGroup group, bool includeMetaQuestFeature, bool enableAndroidXrFeatures)
+        static void ConfigureOpenXr(BuildTargetGroup group, bool includeMetaQuestFeature, bool enableAndroidXrFeatures, bool picoKhronos = false)
         {
             XRGeneralSettingsPerBuildTarget perTarget = LoadOrCreateXrGeneralSettings();
             EnsureManager(perTarget, group);
@@ -355,10 +430,20 @@ namespace XrMusicViz.EditorTools
 
             if (!manager.TrySetLoaders(new List<XRLoader> { openXrLoader }))
             {
+                if (group == BuildTargetGroup.Android)
+                {
+                    throw new InvalidOperationException("XR Music Viz: failed to set the single Android OpenXR loader.");
+                }
+
                 if (!manager.TryAddLoader(openXrLoader))
                 {
                     Debug.LogError($"XR Music Viz: failed to assign OpenXRLoader to {group} XR Management.");
                 }
+            }
+
+            if (group == BuildTargetGroup.Android)
+            {
+                RequireSingleAndroidLoader(manager);
             }
 
             XRGeneralSettings groupSettings = perTarget.SettingsForBuildTarget(group);
@@ -389,19 +474,34 @@ namespace XrMusicViz.EditorTools
                 DisableOpenXrFeature(group, MetaCameraFeatureId);
                 DisableOpenXrFeature(group, MetaSessionFeatureId);
                 DisableOpenXrFeature(group, MetaLifeCycleFeatureId);
+                DisableOpenXrFeature(group, MetaQuestTouchPlusControllerProfile.featureId);
+                DisableOpenXrFeature(group, MetaHandTrackingAimFeatureId);
             }
 
-            EnableOpenXrFeature(group, OculusTouchControllerProfile.featureId);
-            EnableOpenXrFeature(group, MetaQuestTouchPlusControllerProfile.featureId);
-            // Hands-first UX: OpenXR Hand Tracking + Meta aim (pinch) for Quest/Meta OpenXR targets
-            // and Standalone (Meta XR Simulator). Always attempt — missing features log a warning.
-            EnableOpenXrFeature(group, HandTrackingFeatureId);
-            EnableOpenXrFeature(group, MetaHandTrackingAimFeatureId);
-
-            // Android XR package registers OpenXR features; enable any whose id contains "androidxr".
-            if (enableAndroidXrFeatures)
+            if (includeMetaQuestFeature)
+            {
+                EnableOpenXrFeature(group, OculusTouchControllerProfile.featureId);
+                EnableOpenXrFeature(group, MetaQuestTouchPlusControllerProfile.featureId);
+                EnableOpenXrFeature(group, HandTrackingFeatureId);
+                EnableOpenXrFeature(group, MetaHandTrackingAimFeatureId);
+                DisableOpenXrFeature(group, KhrSimpleControllerFeatureId);
+                DisableOpenXrFeature(group, HandInteractionFeatureId);
+            }
+            else if (picoKhronos)
+            {
+                DisableAndroidXrOpenXrFeatures(group);
+                EnableOpenXrFeature(group, KhrSimpleControllerFeatureId);
+                EnableOpenXrFeature(group, OculusTouchControllerProfile.featureId);
+                EnableOpenXrFeature(group, HandInteractionFeatureId);
+                EnableOpenXrFeature(group, HandTrackingFeatureId);
+                Debug.Log("XR Music Viz: Pico profile is Khronos OpenXR with position and rotation head tracking. No Pico SDK is included.");
+            }
+            else if (enableAndroidXrFeatures)
             {
                 EnableAndroidXrOpenXrFeatures(group);
+                EnableOpenXrFeature(group, KhrSimpleControllerFeatureId);
+                EnableOpenXrFeature(group, HandInteractionFeatureId);
+                DisableOpenXrFeature(group, OculusTouchControllerProfile.featureId);
             }
 
             EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, perTarget, true);
@@ -448,20 +548,33 @@ namespace XrMusicViz.EditorTools
                     typeName.IndexOf("AndroidXR", System.StringComparison.OrdinalIgnoreCase) >= 0
                     || typeName.IndexOf("UnityEngine.XR.OpenXR.Features.Android", System.StringComparison.Ordinal) >= 0
                     || displayName.IndexOf("Android XR", System.StringComparison.OrdinalIgnoreCase) >= 0
-                    || featureIdValue.IndexOf("androidxr", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    || featureIdValue.IndexOf("androidxr", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || featureIdValue.IndexOf("AndroidXR", System.StringComparison.Ordinal) >= 0;
 
                 if (!isAndroidXr) continue;
 
-                if (feature.enabled != enable)
+                bool shouldEnable = enable && IsAndroidXrSessionFeature(featureIdValue);
+                if (feature.enabled != shouldEnable)
                 {
-                    feature.enabled = enable;
+                    feature.enabled = shouldEnable;
                     EditorUtility.SetDirty(feature);
                 }
 
                 touched++;
             }
 
-            Debug.Log($"XR Music Viz: {(enable ? "enabled" : "disabled")} {touched} Android XR OpenXR feature(s) for {group}.");
+            Debug.Log($"XR Music Viz: {(enable ? "set session" : "disabled")} {touched} Android XR OpenXR feature(s) for {group}.");
+        }
+
+        static bool IsAndroidXrSessionFeature(string featureId)
+        {
+            if (string.IsNullOrEmpty(featureId)) return false;
+            for (int i = 0; i < AndroidXrSessionFeatureIds.Length; i++)
+            {
+                if (featureId == AndroidXrSessionFeatureIds[i]) return true;
+            }
+
+            return false;
         }
 
         static void EnsureManager(XRGeneralSettingsPerBuildTarget perTarget, BuildTargetGroup group)
@@ -608,7 +721,7 @@ namespace XrMusicViz.EditorTools
                 }
             }
 
-            MusicVizApp app = Object.FindFirstObjectByType<MusicVizApp>();
+            MusicVizApp app = UnityEngine.Object.FindFirstObjectByType<MusicVizApp>();
             if (app == null)
             {
                 app = new GameObject("XR Music Viz").AddComponent<MusicVizApp>();
@@ -647,7 +760,7 @@ namespace XrMusicViz.EditorTools
 
         static void SetProjectSettingsString(string propertyName, string value)
         {
-            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
             if (assets == null || assets.Length == 0) return;
             var so = new SerializedObject(assets[0]);
             SerializedProperty prop = so.FindProperty(propertyName);

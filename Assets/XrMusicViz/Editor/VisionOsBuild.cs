@@ -59,7 +59,7 @@ namespace XrMusicViz.EditorTools
             VisionOsPluginFix.ExcludeArKitIosOnlyPluginsFromVisionOs();
 
             Debug.Log($"XR Music Viz: building visionOS → {outputPath} (simulator={simulator}, development={development})");
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildReport report = StoreTrackExclusion.Build(options, development);
             BuildSummary summary = report.summary;
 
             if (summary.result != BuildResult.Succeeded)

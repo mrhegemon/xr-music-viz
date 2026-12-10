@@ -26,9 +26,10 @@ namespace XrMusicViz.EditorTools
         }
 
         /// <summary>
-        /// Command-line:
-        /// Unity -batchmode -nographics -projectPath . -executeMethod XrMusicViz.EditorTools.IosBuild.BuildFromBatch -quit
+        /// Command-line (device, ARKit native plugin included):
+        /// Unity -batchmode -nographics -buildTarget iOS -projectPath . -executeMethod XrMusicViz.EditorTools.IosBuild.BuildFromBatch -quit
         /// Optional: -buildOutput Builds/iOS -simulator 1
+        /// -buildTarget iOS is required. Without it the editor is still compiled for the previous target and ARKit omits libUnityARKit.a.
         /// </summary>
         public static void BuildFromBatch()
         {
@@ -74,7 +75,7 @@ namespace XrMusicViz.EditorTools
             };
 
             Debug.Log($"XR Music Viz: building iOS → {outputPath} (simulator={simulator}, development={development})");
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildReport report = StoreTrackExclusion.Build(options, development);
             BuildSummary summary = report.summary;
 
             if (summary.result != BuildResult.Succeeded)
