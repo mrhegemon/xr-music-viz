@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
 using XrMusicViz.App.Hands;
+using XrMusicViz.App.Ui;
 using XrMusicViz.Audio;
 using XrMusicViz.Core;
 using XrMusicViz.Look;
@@ -14,16 +15,16 @@ namespace XrMusicViz.App
 {
     /// <summary>
     /// Scene entry point. Owns the audio sources, the analyzer, the visuals and the look (palette and background).
-    /// Keys (editor and desktop): S source, V visual, P palette, B background, G pin, R recentre, T passthrough.
-    /// On-screen panel buttons mirror those actions. Touch outside the panel cycles visuals.
-    /// Hands: poke world-space HUD; pinch-grab / two-hand scale chandelier; controllers A/B/X/Y still work.
+    /// Placement and pointer handling are in MusicVizApp.View.cs, the on-screen controls in MusicVizApp.Controls.cs.
+    /// Keys: ← → (or V and comma) visual, Tab browse, A auto-advance, space play/pause, S source, P palette,
+    /// B backdrop, [ ] feel, R recentre, G pin, T passthrough, H hide controls, Esc close.
+    /// Headset: poke or pinch the world-space HUD; pinch-grab or two-hand scale the stage; controllers A/B/X/Y.
     /// </summary>
     public sealed partial class MusicVizApp : MonoBehaviour
     {
         [Header("Assets (created by XR Music Viz > Apply Project Setup)")]
         [SerializeField] private Material barMaterial;
         [SerializeField] private Material texturedMaterial;
-        [SerializeField] private Material backgroundMaterial;
 
         [Header("Audio sources")]
         [SerializeField] private AudioClip[] demoClips = Array.Empty<AudioClip>();
@@ -62,8 +63,7 @@ namespace XrMusicViz.App
         bool _micPending;
         bool _ready;
         XrMode _xrMode;
-        GUIStyle _hudStyle;
-        readonly ScreenControlHud _screenHud = new ScreenControlHud();
+        DevicePresentation.Surface _surface;
         readonly TempoEstimator _tempo = new TempoEstimator();
         int _feelIndex = 1;
 
@@ -84,39 +84,53 @@ namespace XrMusicViz.App
             StartCoroutine(Boot());
         }
 
+        /// <summary>Implemented only in the editor and development builds.</summary>
+        partial void StartSelfTest();
+
         IEnumerator Boot()
         {
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             _xrMode = XrModeDetector.Detect();
-            BindHeadTracking(Camera.main);
+            _surface = ToSurface(_xrMode);
+            Camera view = Camera.main;
+            if (view != null) view.allowHDR = false;   // no float target: cheaper, and MSAA applies
+            if (_surface == DevicePresentation.Surface.Flat) DisableHeadTracking(view);
+            else BindHeadTracking(view);
+            // Scripted runs, including a capture started by an intent or a request file, start from the
+            // defaults whatever was used last, and leave what the listener saved alone.
+            bool uiCaptureLaunched = UiCaptureLaunch.TryConsume(out string uiDir, out bool uiQuit, out float uiHold, out string uiNote);
+            if (uiCaptureLaunched || HasArg("-demoVisual") || HasArg("-demoClip") || HasArg("-demoBackground") || HasArg("-captureDir") || HasArg("-uiCapture") || HasArg("-uiSelfTest"))
+                UserSettings.Disabled = true;
             _palettes = palettes != null && palettes.Length > 0 ? palettes : Palette.Presets();
 
             _analyzer = new SpectrumAnalyzer(MicrophoneInput.PreferredSampleRate);
             _window = new float[_analyzer.FftSize];
             _context = new VisualContext
             {
-                BarMaterial = barMaterial != null ? barMaterial : FallbackMaterial("Unlit/Color"),
+                BarMaterial = VisualUtil.SolidMaterial(barMaterial != null ? barMaterial : FallbackMaterial("Unlit/Color")),
                 TexturedMaterial = texturedMaterial != null ? texturedMaterial : FallbackMaterial("Unlit/Texture"),
                 BandCount = _analyzer.BandCount
             };
 
-            DevicePresentation.Surface surface = ToSurface(_xrMode);
-            if (DevicePresentation.EnableOpenXrPassthrough(surface) || DevicePresentation.EnableArCameraBackground(surface))
+            if (DevicePresentation.EnableOpenXrPassthrough(_surface) || DevicePresentation.EnableArCameraBackground(_surface))
             {
                 _passthrough = gameObject.GetComponent<PassthroughBootstrap>()
                     ?? gameObject.AddComponent<PassthroughBootstrap>();
-                if (DevicePresentation.EnableArCameraBackground(surface))
+                if (DevicePresentation.EnableArCameraBackground(_surface))
                     _passthrough.ConfigureForAugmented();
                 else
                     _passthrough.ConfigureForImmersive();
             }
 
-            _background.Attach(Camera.main, backgroundMaterial);
+            _background.Attach(Camera.main);
             _visuals = BuildVisualCatalog();
 
             _stage = new GameObject("Stage").transform;
             _stage.SetParent(transform, false);
-            _vrRoom.Attach(transform, _context.BarMaterial);
+            _frame = new GameObject("Frame").transform;
+            _frame.SetParent(_stage, false);
+            _vrRoom.Attach(transform);
+            BuildBackgroundList();
             _sources.Add(new MicrophoneInput());
             _sources.Add(new SyntheticInput(MicrophoneInput.PreferredSampleRate));
             // Loopback is first-class in the [S] cycle when the platform can attempt it (iOS stays hidden).
@@ -156,7 +170,7 @@ namespace XrMusicViz.App
                 else
                 {
                     _micPending = true;
-                    MicrophoneInput.RequestPermission();
+                    MicrophoneInput.RequestPermission(() => _micPending = false);
                 }
             }
 
@@ -170,6 +184,13 @@ namespace XrMusicViz.App
                 // VR void with floor cue — same chandelier set overhead.
                 _background.SetMode(BackgroundController.BackgroundMode.Solid);
             }
+            else
+            {
+                _background.SetMode(BackgroundController.BackgroundMode.Gradient);
+            }
+
+            int startVisual = 0;
+            RestoreChoices(ref startVisual);
 
             string bgArg = GetArg("-demoBackground");
             if (!string.IsNullOrEmpty(bgArg))
@@ -180,12 +201,14 @@ namespace XrMusicViz.App
                     _background.SetMode(BackgroundController.BackgroundMode.Gradient);
                 else if (bgArg.Equals("synthwave", StringComparison.OrdinalIgnoreCase))
                     _background.SetMode(BackgroundController.BackgroundMode.Synthwave);
+                else if (bgArg.Equals("stars", StringComparison.OrdinalIgnoreCase))
+                    _background.SetMode(BackgroundController.BackgroundMode.Stars);
                 else if (bgArg.Equals("passthrough", StringComparison.OrdinalIgnoreCase))
                     _background.SetMode(BackgroundController.BackgroundMode.Passthrough);
             }
 
             ApplyLook();
-            ActivateVisual(ParseArgInt("-demoVisual", 0));
+            ActivateVisual(ParseArgInt("-demoVisual", startVisual));
             SelectSource(_sources[_sourceIndex]);
 
             string demoClip = GetArg("-demoClip");
@@ -199,18 +222,23 @@ namespace XrMusicViz.App
 
             _placementTimer = 1.5f;
             PlaceStage();
+            _orbitPitch = _orbitPitchGoal;
+            _orbitRadius = CurrentFraming().Radius;
 
             #region Hands UX
             _worldHud.Attach(transform, _context.BarMaterial);
+            _worldHud.SetVisible(_surface == DevicePresentation.Surface.Immersive);   // screens use the on-screen controls
             _chandelier.Bind(_stage);
-            _hudStatusDirty = true;
+            MarkDirty();
             #endregion
 
+            CreateScreenUi();
             _ready = true;
 
             Debug.Log($"XR Music Viz: mode={_xrMode}, source={_source?.DisplayName ?? "none"}, sources={_sources.Count}, visual={_visual?.Name}");
+            StartSelfTest();
 
-            if (UiCaptureLaunch.TryConsume(out string uiDir, out bool uiQuit, out float uiHold, out string uiNote))
+            if (uiCaptureLaunched)
             {
                 yield return CaptureUiScreens(uiDir, uiQuit, uiHold, uiNote);
                 yield break;
@@ -235,7 +263,8 @@ namespace XrMusicViz.App
         {
             if (!_ready) return;
 
-            HandleInput();
+            float dt = Mathf.Clamp(Time.unscaledDeltaTime, 1f / 240f, 0.1f);
+            HandleInput(dt);
 
             if (_micPending && MicrophoneInput.PermissionGranted)
             {
@@ -243,7 +272,6 @@ namespace XrMusicViz.App
                 SelectSource(_sources[0]);
             }
 
-            float dt = Mathf.Clamp(Time.unscaledDeltaTime, 1f / 240f, 0.1f);
             if (_placementTimer > 0f)
             {
                 _placementTimer -= dt;
@@ -251,7 +279,7 @@ namespace XrMusicViz.App
             }
 
             Camera head = Camera.main;
-            if (head != null) _vrRoom.FollowHead(head.transform);
+            if (head != null && _surface != DevicePresentation.Surface.Flat) _vrRoom.FollowHead(head.transform);
 
             // Loopback: poll native permission / capture even while awaiting consent.
             if (_source is LoopbackInput activeLoopback) activeLoopback.Tick();
@@ -263,7 +291,7 @@ namespace XrMusicViz.App
                 _placementTimer = 0f;
             }
 
-            TickHandsUx(head, dt);
+            if (_surface == DevicePresentation.Surface.Immersive || _worldHud.Visible) TickHandsUx(head, dt);
             PushCreatureHands();
             #endregion
 
@@ -279,51 +307,61 @@ namespace XrMusicViz.App
             _tempo.Tick(_analyzer.Features.Beat, dt);
             MusicReadout.Apply(_analyzer.Features, MusicReadout.FeelGain[MusicReadout.WrapFeel(_feelIndex)]);
             _background.Tick(_analyzer.Features.Loudness, _analyzer.Features.Pulse, dt);
+            _vrRoom.Tick(_analyzer.Features.BassHit, dt);
             if (_visual != null) _visual.Tick(_analyzer.Features, _palettes[_paletteIndex], dt);
+            TickAutoCycle(dt);
+        }
+
+        // After Update, so the camera and the controls show this frame's changes.
+        void LateUpdate()
+        {
+            if (!_ready) return;
+            float dt = Mathf.Clamp(Time.unscaledDeltaTime, 1f / 240f, 0.1f);
+            if (_surface == DevicePresentation.Surface.Flat) UpdateFlatCamera(dt);
+            SyncUi(dt);
         }
 
         void OnDestroy()
         {
             _source?.Stop();
+            _ui?.Dispose();
         }
 
-        void HandleInput()
+        void HandleInput(float dt)
         {
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null)
             {
                 if (keyboard.sKey.wasPressedThisFrame) CycleSource();
-                if (keyboard.vKey.wasPressedThisFrame) ActivateVisual(_visualIndex + 1);
-                if (keyboard.commaKey.wasPressedThisFrame) ActivateVisual(_visualIndex - 1);
+                if (keyboard.vKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) ChooseVisual(_visualIndex + 1);
+                if (keyboard.commaKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame) ChooseVisual(_visualIndex - 1);
                 if (keyboard.leftBracketKey.wasPressedThisFrame) CycleFeel(-1);
                 if (keyboard.rightBracketKey.wasPressedThisFrame) CycleFeel(1);
                 if (keyboard.pKey.wasPressedThisFrame) CyclePalette();
                 if (keyboard.bKey.wasPressedThisFrame) ToggleBackground();
-                if (keyboard.rKey.wasPressedThisFrame) PlaceStage();
+                if (keyboard.rKey.wasPressedThisFrame) ResetView();
                 if (keyboard.gKey.wasPressedThisFrame)
                 {
                     _chandelier.TogglePin();
-                    _hudStatusDirty = true;
+                    MarkDirty();
                 }
                 if (keyboard.tKey.wasPressedThisFrame) TogglePassthrough();
-            }
-
-            Touchscreen touch = Touchscreen.current;
-            if (touch != null && touch.primaryTouch.press.wasPressedThisFrame)
-            {
-                Vector2 pos = touch.primaryTouch.position.ReadValue();
-                float guiY = Screen.height - pos.y;
-                // Taps on the on-screen panel are handled by its buttons. Elsewhere, tap still cycles visuals.
-                if (!_screenHud.ContainsGuiPoint(pos.x, guiY))
+                if (keyboard.spaceKey.wasPressedThisFrame) PlayPause();
+                if (keyboard.aKey.wasPressedThisFrame) Execute(new UiCommand(UiCommandType.ToggleAuto));
+                if (_ui != null)
                 {
-                    ActivateVisual(_visualIndex + 1);
+                    if (keyboard.tabKey.wasPressedThisFrame) _ui.ToggleBrowser();
+                    if (keyboard.hKey.wasPressedThisFrame) _ui.ToggleHidden();
+                    if (keyboard.escapeKey.wasPressedThisFrame) _ui.CloseSheets();
                 }
             }
+
+            TickPointers(dt);
 
             // Quest controllers (OpenXR): right A = next source, right B = next visual,
             // left X = next palette, left Y = background. Hands poke HUD is preferred when tracked.
             if (_rightPrimary.WasPressedThisFrame()) CycleSource();
-            if (_rightSecondary.WasPressedThisFrame()) ActivateVisual(_visualIndex + 1);
+            if (_rightSecondary.WasPressedThisFrame()) ChooseVisual(_visualIndex + 1);
             if (_leftPrimary.WasPressedThisFrame()) CyclePalette();
             if (_leftSecondary.WasPressedThisFrame()) ToggleBackground();
 
@@ -367,6 +405,13 @@ namespace XrMusicViz.App
             Debug.Log("XR Music Viz: bound head tracking to XRHMD centre eye.");
         }
 
+        /// <summary>Flat screens drive the camera themselves.</summary>
+        static void DisableHeadTracking(Camera cam)
+        {
+            var driver = cam != null ? cam.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>() : null;
+            if (driver != null) driver.enabled = false;
+        }
+
         void TickHandsUx(Camera head, float dt)
         {
             _handsPointer.Tick();
@@ -403,7 +448,7 @@ namespace XrMusicViz.App
                     break;
                 case WorldSpaceHud.Action.TogglePin:
                     _chandelier.TogglePin();
-                    _hudStatusDirty = true;
+                    MarkDirty();
                     break;
             }
 
@@ -428,7 +473,7 @@ namespace XrMusicViz.App
             VisualHandPoint left = FromTip(_handsPointer.Left);
             if (!right.Active && !left.Active)
             {
-                right = FromMouse();
+                right = FromScreenPointer();
             }
 
             _visual.SetHandPoints(right, left);
@@ -436,36 +481,14 @@ namespace XrMusicViz.App
 
         VisualHandPoint FromTip(HandsPointer.TipState tip)
         {
-            if (!tip.Tracked || _stage == null) return default;
+            if (!tip.Tracked || _visualHolder == null) return default;
             return new VisualHandPoint
             {
                 Active = true,
-                LocalPosition = _stage.InverseTransformPoint(tip.Position),
+                LocalPosition = _visualHolder.transform.InverseTransformPoint(tip.Position),
                 Pinching = tip.Pinching,
                 Strength = tip.PinchStrength,
                 Direct = tip.IsHand
-            };
-        }
-
-        VisualHandPoint FromMouse()
-        {
-            // Screen point mapped into the chandelier volume. A gaze-level ray is parallel to the
-            // overhead plane, so a viewport map keeps the desktop pointer on the organisms.
-            Mouse mouse = Mouse.current;
-            Camera cam = Camera.main;
-            if (mouse == null || cam == null || _stage == null) return default;
-            Vector3 viewport = cam.ScreenToViewportPoint(mouse.position.ReadValue());
-            bool pinch = mouse.leftButton.isPressed;
-            return new VisualHandPoint
-            {
-                Active = true,
-                LocalPosition = new Vector3(
-                    (viewport.x - 0.5f) * 2f,
-                    (viewport.y - 0.55f) * 1.4f - 0.2f,
-                    (0.5f - viewport.y) * 0.35f),
-                Pinching = pinch,
-                Strength = pinch ? 1f : 0.35f,
-                Direct = false
             };
         }
 
@@ -494,7 +517,7 @@ namespace XrMusicViz.App
         void CycleFeel(int direction)
         {
             _feelIndex = MusicReadout.WrapFeel(_feelIndex + direction);
-            _hudStatusDirty = true;
+            MarkDirty();
         }
 
         string CurrentMusicLine()
@@ -512,7 +535,7 @@ namespace XrMusicViz.App
         {
             _paletteIndex = (_paletteIndex + 1) % _palettes.Length;
             ApplyLook();
-            _hudStatusDirty = true;
+            MarkDirty();
         }
 
         void SelectSource(IAudioInput next)
@@ -527,10 +550,24 @@ namespace XrMusicViz.App
             _source?.Stop();
             _source = next;
             _sourceIndex = _sources.IndexOf(next);
+            if (_source is ClipInput clip)
+            {
+                clip.Volume = _volume;
+                _lastTrackIndex = _sourceIndex;
+            }
+
             _source.Start();
             _analyzer.SetSampleRate(_source.SampleRate);
+            _analyzer.Reset();
+            _tempo.Reset();
             Array.Clear(_window, 0, _window.Length);
+            MarkDirty();
+        }
+
+        void MarkDirty()
+        {
             _hudStatusDirty = true;
+            _uiDirty = true;
         }
 
         void CycleSource()
@@ -588,90 +625,46 @@ namespace XrMusicViz.App
             if (_visualHolder != null) Destroy(_visualHolder);
 
             _visualHolder = new GameObject(_visuals[_visualIndex].Name);
-            _visualHolder.transform.SetParent(_stage, false);
+            _visualHolder.transform.SetParent(_frame, false);
             _visual = _visuals[_visualIndex];
             _visual.Build(_visualHolder.transform, _context);
-            _hudStatusDirty = true;
-        }
-
-        void PlaceStage()
-        {
-            Camera cam = Camera.main;
-            if (cam == null || _stage == null) return;
-            if (_chandelier.Pinned) return;
-
-            Vector3 forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
-            if (forward.sqrMagnitude < 1e-4f) forward = Vector3.forward;
-            forward.Normalize();
-
-            if (overheadChandeliers)
-            {
-                // Above + slightly forward so looking ahead still sees the lower chandelier in FOV;
-                // look up / walk around for full 6DoF. Capture mode can force a face-on pose.
-                float height = chandelierHeight;
-                float ahead = chandelierForward;
-                if (HasArg("-captureLookUp"))
-                {
-                    // Face-on for documentation captures (same geometry, camera-relative).
-                    _stage.position = cam.transform.position
-                        + cam.transform.forward * 1.7f
-                        + cam.transform.up * 0.35f;
-                    _stage.rotation = Quaternion.LookRotation(cam.transform.forward, cam.transform.up);
-                    return;
-                }
-
-                _stage.position = cam.transform.position
-                    + Vector3.up * height
-                    + forward * ahead;
-                _stage.rotation = Quaternion.LookRotation(forward, Vector3.up);
-            }
-            else
-            {
-                _stage.position = cam.transform.position + forward * visualDistance;
-                _stage.rotation = Quaternion.LookRotation(forward, Vector3.up);
-            }
+            FrameNewVisual();
+            MarkDirty();
         }
 
         void ApplyLook()
         {
             _background.SetPalette(_palettes[_paletteIndex]);
             _background.SetMode(_background.Mode);
+            _vrRoom.SetTint(_palettes[_paletteIndex].Sample(0.55f));
             SyncPassthroughWithBackground();
         }
 
         void ToggleBackground()
         {
-            BackgroundController.BackgroundMode next = _background.Mode switch
-            {
-                BackgroundController.BackgroundMode.Solid => BackgroundController.BackgroundMode.Gradient,
-                BackgroundController.BackgroundMode.Gradient => BackgroundController.BackgroundMode.Synthwave,
-                BackgroundController.BackgroundMode.Synthwave => BackgroundController.BackgroundMode.Passthrough,
-                _ => BackgroundController.BackgroundMode.Solid
-            };
-            _background.SetMode(next);
+            int next = (_backgroundModes.IndexOf(_background.Mode) + 1) % _backgroundModes.Count;
+            _background.SetMode(_backgroundModes[next]);
             SyncPassthroughWithBackground();
-            _hudStatusDirty = true;
+            MarkDirty();
         }
 
         void TogglePassthrough()
         {
-            if (_background.Mode == BackgroundController.BackgroundMode.Passthrough)
-            {
-                _background.SetMode(BackgroundController.BackgroundMode.Solid);
-            }
-            else
-            {
-                _background.SetMode(BackgroundController.BackgroundMode.Passthrough);
-            }
-
+            if (!_backgroundModes.Contains(BackgroundController.BackgroundMode.Passthrough)) return;
+            _background.SetMode(_background.Mode == BackgroundController.BackgroundMode.Passthrough
+                ? BackgroundController.BackgroundMode.Solid
+                : BackgroundController.BackgroundMode.Passthrough);
             SyncPassthroughWithBackground();
+            MarkDirty();
         }
 
         void SyncPassthroughWithBackground()
         {
             bool passthrough = _background.Mode == BackgroundController.BackgroundMode.Passthrough;
             _passthrough?.SetPassthroughEnabled(passthrough);
-            _vrRoom.SetVisible(DevicePresentation.ShowVrRoom(ToSurface(_xrMode), passthrough));
+            // The synthwave backdrop brings its own floor.
+            _vrRoom.SetVisible(DevicePresentation.ShowVrRoom(_surface, passthrough)
+                && _background.Mode != BackgroundController.BackgroundMode.Synthwave);
         }
 
         static VisualBase[] BuildVisualCatalog()
@@ -722,7 +715,22 @@ namespace XrMusicViz.App
                 new SporeFlockVisual(),
                 new LanternSchoolVisual(),
                 new KiteSwarmVisual(),
-                new FireflyDriftVisual()
+                new FireflyDriftVisual(),
+                new AuroraVeilVisual(),
+                new SpiralGalaxyVisual(),
+                new RipplePoolVisual(),
+                new ResonanceOrbVisual(),
+                new SilkWavesVisual(),
+                new PortalRingsVisual(),
+                new MandalaVisual(),
+                new BeatFireworksVisual(),
+                new SkylineEqualizerVisual(),
+                new PhosphorScopeVisual(),
+                new LaserHallVisual(),
+                new FlowStormVisual(),
+                new CrystalGardenVisual(),
+                new HalftonePulseVisual(),
+                new InkMarbleVisual()
             };
         }
 
@@ -736,37 +744,6 @@ namespace XrMusicViz.App
             }
         }
 
-        void ApplyScreenAction(ScreenControlHud.Action action)
-        {
-            switch (action)
-            {
-                case ScreenControlHud.Action.CycleSource:
-                    CycleSource();
-                    break;
-                case ScreenControlHud.Action.CycleVisual:
-                    ActivateVisual(_visualIndex + 1);
-                    break;
-                case ScreenControlHud.Action.CycleFeel:
-                    CycleFeel(1);
-                    break;
-                case ScreenControlHud.Action.CyclePalette:
-                    CyclePalette();
-                    break;
-                case ScreenControlHud.Action.CycleBackground:
-                    ToggleBackground();
-                    break;
-                case ScreenControlHud.Action.TogglePin:
-                    _chandelier.TogglePin();
-                    _hudStatusDirty = true;
-                    break;
-                case ScreenControlHud.Action.Recenter:
-                    _chandelier.SetPinned(false);
-                    PlaceStage();
-                    _hudStatusDirty = true;
-                    break;
-            }
-        }
-
         int FindFirstClipSourceIndex()
         {
             for (int i = 0; i < _sources.Count; i++)
@@ -775,34 +752,6 @@ namespace XrMusicViz.App
             }
 
             return -1;
-        }
-
-        void OnGUI()
-        {
-            if (!_ready || _uiCaptureHideScreen) return;
-            // In a headset OnGUI lands head-locked in one eye. The world HUD is the UI there.
-            if (_xrMode == XrMode.Immersive && UnityEngine.XR.XRSettings.isDeviceActive) return;
-            bool primary = DevicePresentation.OnScreenHudIsPrimary(ToSurface(_xrMode));
-            ScreenControlHud.Action action = _screenHud.Draw(
-                _xrMode.ToString(),
-                _source?.DisplayName,
-                _visual?.Name,
-                _palettes[_paletteIndex].Name,
-                _background.Mode.ToString(),
-                _chandelier.Pinned,
-                primary,
-                CurrentMusicLine());
-            ApplyScreenAction(action);
-
-            // Loopback status sits under the on-screen panel. The world HUD gets the same line via Source.
-            if (_loopback != null && (_source is LoopbackInput || _loopback.State != LoopbackCaptureState.Idle))
-            {
-                float s = ScreenHudLayout.UiScale(Screen.dpi, Screen.height);
-                _hudStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = true, normal = { textColor = new Color(0.8f, 0.88f, 0.95f, 0.9f) } };
-                _hudStyle.fontSize = Mathf.RoundToInt(11f * s);
-                float y = _screenHud.BottomPixels + 6f * s;
-                GUI.Label(new Rect(Screen.safeArea.x + 14f * s, y, ScreenHudLayout.PanelWidth * s, 40f * s), LoopbackHudLine, _hudStyle);
-            }
         }
 
         static Material FallbackMaterial(string shaderName)

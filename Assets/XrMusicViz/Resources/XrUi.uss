@@ -1,0 +1,530 @@
+/* On-screen controls. Sizes are in points; PanelSettings scales them to the display. */
+
+.xr-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: rgb(236, 243, 255);
+    font-size: 13px;
+}
+
+.xr-root .xr-card {
+    background-color: rgba(9, 12, 22, 0.84);
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgba(150, 175, 220, 0.16);
+    border-right-color: rgba(150, 175, 220, 0.16);
+    border-top-color: rgba(150, 175, 220, 0.22);
+    border-bottom-color: rgba(150, 175, 220, 0.12);
+}
+
+.xr-root .xr-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.xr-root .xr-title {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(244, 249, 255);
+    margin: 0;
+    padding: 0;
+}
+
+.xr-root .xr-sub {
+    font-size: 11px;
+    color: rgb(145, 163, 190);
+    margin: 0;
+    padding: 0;
+}
+
+.xr-root .xr-clip {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xr-root .xr-btn {
+    margin: 2px;
+    padding: 0;
+    min-width: 38px;
+    height: 38px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgba(0, 0, 0, 0);
+    border-right-color: rgba(0, 0, 0, 0);
+    border-top-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgba(0, 0, 0, 0);
+    color: rgb(222, 232, 248);
+    -unity-text-align: middle-center;
+    transition-property: background-color, border-color;
+    transition-duration: 120ms;
+}
+
+.xr-root .xr-btn:hover {
+    background-color: rgba(125, 215, 220, 0.17);
+    color: rgb(255, 255, 255);
+}
+
+.xr-root .xr-btn:active {
+    background-color: rgba(125, 235, 225, 0.34);
+}
+
+.xr-root .xr-btn.xr-selected {
+    background-color: rgba(110, 225, 210, 0.2);
+    border-left-color: rgba(125, 240, 220, 0.75);
+    border-right-color: rgba(125, 240, 220, 0.75);
+    border-top-color: rgba(125, 240, 220, 0.75);
+    border-bottom-color: rgba(125, 240, 220, 0.75);
+    color: rgb(160, 250, 230);
+}
+
+.xr-root .xr-btn.xr-disabled {
+    opacity: 0.35;
+}
+
+.xr-root .xr-primary {
+    min-width: 46px;
+    height: 46px;
+    border-top-left-radius: 23px;
+    border-top-right-radius: 23px;
+    border-bottom-left-radius: 23px;
+    border-bottom-right-radius: 23px;
+    background-color: rgb(120, 232, 214);
+    color: rgb(6, 20, 26);
+}
+
+.xr-root .xr-primary:hover {
+    background-color: rgb(165, 248, 232);
+    color: rgb(6, 20, 26);
+}
+
+.xr-root .xr-labelled {
+    padding-left: 10px;
+    padding-right: 12px;
+}
+
+.xr-root .xr-labelled .xr-icon {
+    margin-right: 6px;
+}
+
+.xr-root .xr-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.xr-root .xr-primary .xr-icon {
+    width: 22px;
+    height: 22px;
+}
+
+/* Fingers need about 7 mm: the phone scale makes 44 units that. */
+.xr-root.xr-touch .xr-btn {
+    min-width: 44px;
+    height: 44px;
+}
+
+.xr-root.xr-touch .xr-chip {
+    height: 48px;
+}
+
+.xr-root.xr-touch .xr-primary {
+    min-width: 48px;
+    height: 48px;
+}
+
+.xr-root.xr-touch .xr-swatch {
+    height: 48px;
+}
+
+.xr-root.xr-touch .xr-tile {
+    height: 134px;
+}
+
+/* ---- dock ---- */
+
+.xr-root .xr-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.xr-root .xr-dock {
+    flex-shrink: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 8px;
+    margin: 8px;
+    max-width: 960px;
+}
+
+.xr-root .xr-group {
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 6px;
+}
+
+.xr-root .xr-chip {
+    height: 46px;
+    padding: 3px 12px 3px 3px;
+    justify-content: flex-start;
+    width: 252px;
+    flex-shrink: 1;
+}
+
+.xr-root .xr-chip-thumb {
+    width: 64px;
+    height: 40px;
+    margin-right: 9px;
+    flex-shrink: 0;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    background-color: rgb(24, 30, 48);
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+/* Buttons centre their text, and text alignment is inherited: left-align these so a long line clips at the end. */
+.xr-root .xr-chip-text {
+    flex-shrink: 1;
+    flex-grow: 1;
+    overflow: hidden;
+    align-items: flex-start;
+    -unity-text-align: middle-left;
+}
+
+.xr-root .xr-now {
+    width: 176px;
+    margin: 0 8px;
+}
+
+.xr-root .xr-meters {
+    flex-direction: row;
+    align-items: flex-end;
+    width: 22px;
+    height: 24px;
+    margin-left: 6px;
+}
+
+.xr-root .xr-meter {
+    width: 5px;
+    margin-right: 2px;
+    height: 3px;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    background-color: rgb(120, 232, 214);
+}
+
+.xr-root .xr-volume {
+    width: 92px;
+    margin: 0 4px;
+}
+
+.xr-root .xr-volume .unity-base-slider__tracker {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-width: 0;
+    height: 4px;
+    margin-top: -2px;
+}
+
+.xr-root .xr-volume .unity-base-slider__dragger {
+    background-color: rgb(210, 245, 240);
+    border-width: 0;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+/* ---- sheets ---- */
+
+/* Lists sit over a moving scene: keep them nearly opaque so rows stay readable. */
+.xr-root .xr-sheet,
+.xr-root .xr-browser {
+    background-color: rgba(10, 13, 25, 0.97);
+}
+
+/* Thin scroll bars without arrow buttons. */
+.xr-root .unity-scroller__low-button,
+.xr-root .unity-scroller__high-button {
+    display: none;
+}
+
+.xr-root .unity-scroller--vertical {
+    width: 10px;
+    margin-left: 4px;
+}
+
+.xr-root .unity-scroller--vertical .unity-base-slider__tracker {
+    width: 6px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-width: 0;
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+.xr-root .unity-scroller--vertical .unity-base-slider__dragger {
+    width: 6px;
+    background-color: rgba(190, 215, 240, 0.38);
+    border-width: 0;
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+.xr-root .xr-sheet {
+    padding: 12px;
+    margin: 0 8px;
+    width: 360px;
+    max-width: 96%;
+    max-height: 420px;
+}
+
+.xr-root .xr-heading {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: rgb(130, 150, 182);
+    margin: 8px 2px 4px 2px;
+    padding: 0;
+}
+
+.xr-root .xr-wrap {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.xr-root .xr-listrow {
+    justify-content: flex-start;
+    height: 44px;
+    padding: 0 10px;
+}
+
+.xr-root .xr-listrow .xr-icon {
+    margin-right: 10px;
+}
+
+.xr-root .xr-listrow-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    align-items: flex-start;
+    overflow: hidden;
+}
+
+.xr-root .xr-swatch {
+    flex-direction: column;
+    width: 100px;
+    height: 46px;
+    padding: 5px;
+}
+
+.xr-root .xr-swatch-bar {
+    flex-direction: row;
+    width: 86px;
+    height: 12px;
+    margin-bottom: 4px;
+}
+
+.xr-root .xr-segment {
+    padding: 0 12px;
+    height: 34px;
+}
+
+/* ---- browser ---- */
+
+.xr-root .xr-scrim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(3, 4, 9, 0.62);
+    align-items: center;
+    justify-content: center;
+}
+
+.xr-root .xr-browser {
+    width: 944px;
+    max-width: 96%;
+    height: 88%;
+    max-height: 720px;
+    padding: 10px 12px;
+}
+
+.xr-root .xr-browser-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    margin: 0 12px 0 4px;
+    padding: 0;
+}
+
+.xr-root .xr-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.xr-root .xr-tile {
+    flex-direction: column;
+    width: 170px;
+    height: 134px;
+    margin: 4px;
+    padding: 5px;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.xr-root .xr-tile-art {
+    width: 158px;
+    height: 99px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    background-color: rgb(20, 25, 42);
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.xr-root .xr-tile-name {
+    font-size: 12px;
+    margin-top: 4px;
+    width: 158px;
+    -unity-text-align: middle-center;
+}
+
+.xr-root .xr-cats {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 1;
+}
+
+/* ---- narrow screens (a phone held upright) and short ones (a phone on its side) ---- */
+
+.xr-root.xr-narrow .xr-chip {
+    width: auto;
+    flex-grow: 1;
+}
+
+/* Every point of width goes to the scene name; the thumbnail is in the browser. */
+.xr-root.xr-narrow .xr-chip-thumb {
+    display: none;
+}
+
+.xr-root.xr-narrow .xr-scrim {
+    padding: 6px;
+}
+
+.xr-root.xr-narrow .xr-browser {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    padding: 8px;
+}
+
+.xr-root.xr-narrow .xr-cats {
+    margin-bottom: 4px;
+}
+
+.xr-root.xr-narrow .xr-tile {
+    width: 46%;
+    height: 126px;
+}
+
+.xr-root.xr-narrow .xr-tile-art {
+    width: 100%;
+    height: 90px;
+}
+
+.xr-root.xr-narrow .xr-tile-name {
+    width: 100%;
+    font-size: 11px;
+}
+
+.xr-root.xr-short .xr-scrim {
+    padding: 6px;
+}
+
+.xr-root.xr-short .xr-browser {
+    height: 100%;
+    max-height: 100%;
+}
+
+/* ---- toast, notice, hint ---- */
+
+.xr-root .xr-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    align-items: center;
+}
+
+.xr-root .xr-toast {
+    margin-top: 14px;
+    padding: 8px 18px;
+    align-items: center;
+}
+
+.xr-root .xr-toast-title {
+    font-size: 19px;
+    -unity-font-style: bold;
+    margin: 0;
+    padding: 0;
+}
+
+.xr-root .xr-notice {
+    margin-top: 8px;
+    padding: 6px 14px;
+    max-width: 90%;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(255, 214, 140);
+}
+
+.xr-root .xr-hint {
+    padding: 8px 14px;
+    margin: 0 12px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(190, 210, 235);
+}
+
+.xr-root .xr-show {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 0 14px;
+    background-color: rgba(9, 12, 22, 0.8);
+}

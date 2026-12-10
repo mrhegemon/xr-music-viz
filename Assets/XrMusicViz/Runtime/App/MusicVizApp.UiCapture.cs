@@ -17,11 +17,68 @@ namespace XrMusicViz.App
 
         public bool UiCaptureReady => _ready;
 
+        // --- Hooks for the editor gallery capture (XrMusicViz.EditorTools.GalleryCapture). ---
+
+        public int VisualCount => _visuals?.Length ?? 0;
+
+        public string VisualNameAt(int index) =>
+            _visuals != null && index >= 0 && index < _visuals.Length ? _visuals[index].Name : string.Empty;
+
+        public Transform CurrentVisualRoot => _visualHolder != null ? _visualHolder.transform : null;
+
+        /// <summary>Feeds the analyzer from an input that is not in the source list.</summary>
+        public void UseCaptureSource(IAudioInput input) => SelectSource(input);
+
+        public void SetCaptureLook(int paletteIndex, BackgroundController.BackgroundMode mode)
+        {
+            _paletteIndex = Mathf.Clamp(paletteIndex, 0, _palettes.Length - 1);
+            ApplyLook();
+            UiSetBackground(mode);
+        }
+
+        /// <summary>
+        /// Runs the active visual's Tick <paramref name="ticks"/> times and returns how many managed
+        /// allocations happened (the plan's budget is zero in steady state).
+        /// </summary>
+        public int MeasureVisualTick(int ticks, out double msPerTick)
+        {
+            msPerTick = 0;
+            if (_visual == null || ticks <= 0) return 0;
+            AudioFeatures features = _analyzer.Features;
+            Palette palette = _palettes[_paletteIndex];
+            UnityEngine.Profiling.Recorder allocations = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+            allocations.enabled = false;
+            allocations.FilterToCurrentThread();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            allocations.enabled = true;
+            for (int i = 0; i < ticks; i++) _visual.Tick(features, palette, 1f / 72f);
+            allocations.enabled = false;
+            watch.Stop();
+            allocations.CollectFromAllThreads();
+            msPerTick = watch.Elapsed.TotalMilliseconds / ticks;
+            return allocations.sampleBlockCount;
+        }
+
         /// <summary>Editor menu entry. Players use <see cref="UiCaptureLaunch"/> from Boot instead.</summary>
         public void RunUiScreenCapture(string directory, bool quitWhenDone, float holdSeconds, string note)
         {
             if (_uiCaptureRunning || !_ready) return;
             StartCoroutine(CaptureUiScreens(directory, quitWhenDone, holdSeconds, note));
+        }
+
+        /// <summary>1600x900, or the size given as "-uiCaptureSize 390x844" (a phone, say).</summary>
+        static void CaptureSize(out int width, out int height)
+        {
+            width = 1600;
+            height = 900;
+            string arg = GetArg("-uiCaptureSize");
+            if (string.IsNullOrEmpty(arg)) return;
+            string[] parts = arg.ToLowerInvariant().Split('x');
+            if (parts.Length == 2 && int.TryParse(parts[0], out int w) && int.TryParse(parts[1], out int h) && w >= 240 && h >= 240)
+            {
+                width = w;
+                height = h;
+            }
         }
 
         IEnumerator CaptureUiScreens(string directory, bool quitWhenDone, float holdSeconds, string note)
@@ -34,7 +91,8 @@ namespace XrMusicViz.App
 
             if (UseWindowedResolution())
             {
-                Screen.SetResolution(1600, 900, FullScreenMode.Windowed);
+                CaptureSize(out int width, out int height);
+                Screen.SetResolution(width, height, FullScreenMode.Windowed);
                 yield return null;
             }
 
@@ -57,11 +115,27 @@ namespace XrMusicViz.App
             _worldHud.SetVisible(false);
             _uiCaptureHideScreen = false;
             yield return null;
-            yield return Shoot("onscreen-panel", PanelRect(false), lines, holdSeconds);
+            yield return Shoot("onscreen-panel", FullScreen(), lines, holdSeconds);
+
+            if (_ui != null)
+            {
+                _ui.OpenBrowser();
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shoot("scene-browser", FullScreen(), lines, holdSeconds);
+                _ui.CloseSheets();
+                _ui.OpenLook();
+                yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shoot("look-sheet", FullScreen(), lines, holdSeconds);
+                _ui.CloseSheets();
+                _ui.OpenSources();
+                yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shoot("source-sheet", FullScreen(), lines, holdSeconds);
+                _ui.CloseSheets();
+            }
 
             _uiCaptureHideScreen = true;
             _worldHud.SetVisible(true);
-            _hudStatusDirty = true;
+            MarkDirty();
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Shoot("world-hud", WorldRectOrFull(), lines, holdSeconds);
             // Flat/phone: remaining shots are the on-screen panel. Immersive: they are the world HUD.
@@ -109,7 +183,7 @@ namespace XrMusicViz.App
             _chandelier.SetPinned(false);
             _placementTimer = 0f;
             PlaceStage();
-            _hudStatusDirty = true;
+            MarkDirty();
             yield return null;
             lines.Add("recenter: PlaceStage");
             yield return Shoot("recenter", StateRect(immersive), lines, holdSeconds);
@@ -118,8 +192,9 @@ namespace XrMusicViz.App
             lines.Add("loopback-selected: " + selectedLoopback);
             yield return new WaitForSecondsRealtime(0.45f);
             lines.Add("loopback-line: " + LoopbackHudLine);
-            yield return Shoot("loopback-status", immersive ? StateRect(true) : PanelRect(true), lines, holdSeconds);
-            _worldHud.SetVisible(true);
+            yield return Shoot("loopback-status", StateRect(immersive), lines, holdSeconds);
+            _worldHud.SetVisible(immersive);
+            _uiCaptureHideScreen = false;
 
             var manifest = new StringBuilder();
             for (int i = 0; i < lines.Count; i++) manifest.AppendLine(lines[i]);
@@ -166,7 +241,8 @@ namespace XrMusicViz.App
 
         IEnumerator Shoot(string name, Rect guiRect, List<string> lines, float holdSeconds)
         {
-            _hudStatusDirty = true;
+            _ui?.NoteActivity();
+            MarkDirty();
             RefreshWorldHudStatus();
             yield return null;
             yield return new WaitForEndOfFrame();
@@ -178,7 +254,7 @@ namespace XrMusicViz.App
 
         IEnumerator ShootImmediate(string name, Rect guiRect, List<string> lines, float holdSeconds)
         {
-            _hudStatusDirty = true;
+            MarkDirty();
             RefreshWorldHudStatus();
             Announce(name);
             lines.Add(Describe(name, SaveCrop(name, guiRect)));
@@ -210,34 +286,11 @@ namespace XrMusicViz.App
                 + " saved=" + path;
         }
 
-        Rect StateRect(bool immersive)
-        {
-            if (!immersive) return PanelRect(false);
-            return WorldRectOr(PanelRect(false));
-        }
+        Rect StateRect(bool immersive) => immersive ? WorldRectOr(FullScreen()) : FullScreen();
 
-        Rect PanelRect(bool includeLoopbackLine)
-        {
-            Rect safe = Screen.safeArea;
-            float k = ScreenHudLayout.UiScale(Screen.dpi, Screen.height);
-            float safeTop = Screen.height - (safe.y + safe.height);
-            float w = Mathf.Min(ScreenHudLayout.PanelWidth * k, safe.width - 24f * k);
-            float h = (_screenHud.Collapsed ? ScreenHudLayout.HeaderHeight : ScreenHudLayout.PanelHeight) * k;
-            var rect = new Rect(safe.x + 4f * k, safeTop + 4f * k, w + 16f * k, h + 16f * k);
-            if (includeLoopbackLine)
-            {
-                float lineY = rect.yMax;
-                float bottom = Mathf.Max(rect.yMax, lineY + 48f * k);
-                rect.height = bottom - rect.y;
-            }
+        static Rect FullScreen() => new Rect(0f, 0f, Screen.width, Screen.height);
 
-            return ClampToScreen(rect);
-        }
-
-        Rect WorldRectOrFull()
-        {
-            return WorldRectOr(new Rect(0f, 0f, Screen.width, Screen.height));
-        }
+        Rect WorldRectOrFull() => WorldRectOr(FullScreen());
 
         Rect WorldRectOr(Rect fallback)
         {
@@ -308,14 +361,14 @@ namespace XrMusicViz.App
         void UiSetFeel(int index)
         {
             _feelIndex = MusicReadout.WrapFeel(index);
-            _hudStatusDirty = true;
+            MarkDirty();
         }
 
         void UiSetBackground(BackgroundController.BackgroundMode mode)
         {
             _background.SetMode(mode);
             SyncPassthroughWithBackground();
-            _hudStatusDirty = true;
+            MarkDirty();
         }
 
         string PaletteName()
