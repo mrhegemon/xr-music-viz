@@ -32,12 +32,13 @@ namespace XrMusicViz.Look
                 {
                     Name = "Synthwave",
                     Background = new Color(0.03f, 0.00f, 0.08f),
+                    // Sunset into neon. Orange sits first because a cyan-to-orange blend turns grey.
                     Stops = new[]
                     {
+                        new Color(1.00f, 0.55f, 0.15f),
                         new Color(1.00f, 0.15f, 0.65f),
                         new Color(0.55f, 0.20f, 1.00f),
-                        new Color(0.10f, 0.85f, 1.00f),
-                        new Color(1.00f, 0.55f, 0.15f)
+                        new Color(0.10f, 0.85f, 1.00f)
                     }
                 },
                 new Palette
