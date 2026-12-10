@@ -58,9 +58,10 @@ namespace XrMusicViz.EditorTools
             // PBXProject collapses repeated "-framework" entries, which leaves the framework
             // names as loose files on the link line. Write each flag as its own pair.
             string text = File.ReadAllText(projPath);
-            const string anchor = "\"$CONFIGURATION_BUILD_DIR/il2cpp.a\",";
+            // The pbxproj stores the path as a quoted string, so the line contains \" around it.
+            const string anchor = "\"\\\"$CONFIGURATION_BUILD_DIR/il2cpp.a\\\"\",";
             const string flags =
-                "\"$CONFIGURATION_BUILD_DIR/il2cpp.a\",\n" +
+                "\"\\\"$CONFIGURATION_BUILD_DIR/il2cpp.a\\\"\",\n" +
                 "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tFoundation,\n" +
                 "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tARKit,\n" +
                 "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tCoreAudio,\n" +
