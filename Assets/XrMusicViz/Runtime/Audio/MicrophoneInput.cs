@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using UnityEngine.Android;
@@ -40,12 +41,18 @@ namespace XrMusicViz.Audio
             }
         }
 
-        /// <summary>Asks the user for microphone access (Android and Quest). No-op elsewhere.</summary>
-        public static void RequestPermission()
+        /// <summary>
+        /// Asks the user for microphone access (Android and Quest). No-op elsewhere.
+        /// <paramref name="onDenied"/> runs if the request is refused, dismissed or blocked for good.
+        /// </summary>
+        public static void RequestPermission(Action onDenied = null)
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
-            if (!Permission.HasUserAuthorizedPermission(Permission.Microphone))
-                Permission.RequestUserPermission(Permission.Microphone);
+            if (Permission.HasUserAuthorizedPermission(Permission.Microphone)) return;
+            var callbacks = new PermissionCallbacks();
+            // Unity reports dismissed and "don't ask again" results as a denial when nothing else is subscribed.
+            if (onDenied != null) callbacks.PermissionDenied += _ => onDenied();
+            Permission.RequestUserPermission(Permission.Microphone, callbacks);
 #endif
         }
 

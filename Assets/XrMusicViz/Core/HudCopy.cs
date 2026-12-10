@@ -1,149 +1,89 @@
+using System;
+using System.Globalization;
+using System.Text;
+
 namespace XrMusicViz.Core
 {
-    /// <summary>Shared wording for the world-space HUD and the desktop on-screen panel.</summary>
+    /// <summary>Wording shared by the on-screen controls and the headset panel.</summary>
     public static class HudCopy
     {
-        public static string SourceLine(string source) => "Source: " + Clean(source);
+        public const string DesktopHint =
+            "Drag to look around · scroll to zoom · ← → scenes · Tab browse · space play/pause · H hide";
 
-        public static string VisualLine(string visual) => "Visual: " + Clean(visual);
+        public const string TouchHint = "Drag to look around · pinch to zoom · tap to hide or show the controls";
 
-        public static string PaletteLine(string palette) => "Palette: " + Clean(palette);
+        /// <summary>Phone AR: the camera is the view, so there is nothing to drag or pinch.</summary>
+        public const string ArHint = "Walk around to look · tap to hide or show the controls";
 
-        public static string BackgroundLine(string background) => "Background: " + Clean(background);
-
-        public static string PinLine(bool pinned) => pinned ? "Pin: pinned" : "Pin: free";
-
-        public static string RecenterLine() => "Recenter: overhead";
-
-        public static string DesktopFooter =>
-            "S src · V/, visual · P pal · B bg · G pin · R center · [ ] feel";
-
-        public static string FeelLine(string feel) => "Feel: " + Clean(feel);
-
-        public static string WorldBlock(
-            string mode,
-            string hands,
-            string source,
-            string visual,
-            string palette,
-            string background,
-            bool pinned)
-        {
-            return SourceLine(Fit(source, 36)) + "\n"
-                + VisualLine(Fit(visual, 36)) + "\n"
-                + PaletteLine(Fit(palette, 28)) + "\n"
-                + BackgroundLine(Fit(background, 16)) + "    " + (pinned ? "PINNED" : "free") + "\n"
-                + Clean(mode) + "  ·  " + Clean(hands) + "  ·  Recenter places it overhead";
-        }
-
-        public static string WorldBlock(
-            string mode,
-            string hands,
-            string source,
-            string visual,
-            string palette,
-            string background,
-            bool pinned,
-            string music)
-        {
-            string block = WorldBlock(mode, hands, source, visual, palette, background, pinned);
-            if (string.IsNullOrEmpty(music)) return block;
-            return block + "\n" + music;
-        }
+        /// <summary>Second line of the first-run hint.</summary>
+        public const string FlashNotice = "Flashing lights: choose Calm under Look to tone them down.";
 
         public static string Fit(string value, int max)
         {
-            value = Clean(value);
+            value = string.IsNullOrEmpty(value) ? "none" : value;
             if (value.Length <= max) return value;
             return value.Substring(0, max - 3) + "...";
         }
 
-        static string Clean(string value) => string.IsNullOrEmpty(value) ? "none" : value;
+        /// <summary>Title of a bundled track by clip name, or a tidied clip name for anything else.</summary>
+        public static string TrackTitle(string clipName)
+        {
+            if (TryTrack(clipName, out DemoTracks.Entry entry)) return entry.Title;
+            if (string.IsNullOrEmpty(clipName)) return "Untitled";
+            string tidy = clipName.Replace('-', ' ').Replace('_', ' ').Trim();
+            return tidy.Length == 0 ? "Untitled" : char.ToUpperInvariant(tidy[0]) + tidy.Substring(1);
+        }
+
+        /// <summary>Artist of a bundled track, or empty.</summary>
+        public static string TrackArtist(string clipName) => TryTrack(clipName, out DemoTracks.Entry entry) ? entry.Artist : string.Empty;
+
+        /// <summary>File-name-safe key for a visual's thumbnail: "Tónandi Grove" becomes "tonandi-grove".</summary>
+        public static string ThumbnailKey(string visualName)
+        {
+            if (string.IsNullOrEmpty(visualName)) return string.Empty;
+            string decomposed = visualName.Normalize(NormalizationForm.FormD);
+            var key = new StringBuilder(decomposed.Length);
+            foreach (char c in decomposed)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
+                char lower = char.ToLowerInvariant(c);
+                if ((lower >= 'a' && lower <= 'z') || (lower >= '0' && lower <= '9')) key.Append(lower);
+                else if (key.Length > 0 && key[key.Length - 1] != '-') key.Append('-');
+            }
+
+            return key.ToString().TrimEnd('-');
+        }
+
+        static bool TryTrack(string clipName, out DemoTracks.Entry found)
+        {
+            found = default;
+            if (string.IsNullOrEmpty(clipName)) return false;
+            foreach (DemoTracks.Entry entry in DemoTracks.All)
+            {
+                int dot = entry.FileName.LastIndexOf('.');
+                if (string.Equals(entry.FileName.Substring(0, dot), clipName, StringComparison.OrdinalIgnoreCase))
+                {
+                    found = entry;
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 
-    /// <summary>Pixel layout for the on-screen control panel. Origin is top-left, same as OnGUI.</summary>
-    public static class ScreenHudLayout
+    /// <summary>Points-to-pixels factor for the on-screen controls.</summary>
+    public static class ScreenUiScale
     {
-        // Logical points; ScreenControlHud scales by UiScale so the panel is the same physical size on every display.
-        public const float PanelWidth = 288f;
-        public const float HeaderHeight = 30f;
-        public const float RowHeight = 26f;
-        public const float FooterHeight = 18f;
-        public const float Pad = 10f;
-
-        /// <summary>Points-to-pixels factor: 1 at 160 dpi, clamped so desktop never balloons and phones stay legible.</summary>
-        public static float UiScale(float dpi, float screenHeight)
+        /// <param name="handheld">Phones and tablets: a point is 1/160 inch. Desktops: about 1/110 inch.</param>
+        public static float For(float dpi, bool handheld, int width, int height)
         {
-            float byDpi = dpi > 1f ? dpi / 160f : screenHeight / 900f;
-            return byDpi < 0.85f ? 0.85f : (byDpi > 3f ? 3f : byDpi);
-        }
-        public const int RowCount = 7;
-
-        public static readonly string[] Labels =
-        {
-            "Source", "Visual", "Palette", "Background", "Pin", "Recenter", "Feel"
-        };
-
-        public static readonly string[] Actions =
-        {
-            "Next", "Next", "Next", "Next", "Toggle", "Place", "Cycle"
-        };
-
-        public static float PanelHeight => HeaderHeight + (RowCount * RowHeight) + FooterHeight + 8f;
-
-        public struct RectF
-        {
-            public float X;
-            public float Y;
-            public float W;
-            public float H;
-
-            public bool Contains(float x, float y)
-            {
-                return x >= X && y >= Y && x < X + W && y < Y + H;
-            }
-
-            public bool Overlaps(RectF other)
-            {
-                return X < other.X + other.W && other.X < X + W && Y < other.Y + other.H && other.Y < Y + H;
-            }
-
-            public bool Inside(RectF outer)
-            {
-                return X >= outer.X && Y >= outer.Y && X + W <= outer.X + outer.W + 0.01f && Y + H <= outer.Y + outer.H + 0.01f;
-            }
-        }
-
-        public static RectF Panel(float safeX, float safeTop)
-        {
-            return new RectF { X = safeX, Y = safeTop, W = PanelWidth, H = PanelHeight };
-        }
-
-        public static RectF RowButton(RectF panel, int row)
-        {
-            return new RectF
-            {
-                X = panel.X + 4f,
-                Y = panel.Y + HeaderHeight + (row * RowHeight),
-                W = panel.W - 8f,
-                H = RowHeight - 2f
-            };
-        }
-
-        public static RectF RowValue(RectF panel, int row)
-        {
-            return new RectF
-            {
-                X = panel.X + 92f,
-                Y = panel.Y + HeaderHeight + (row * RowHeight),
-                W = panel.W - 92f - 26f,
-                H = RowHeight - 2f
-            };
-        }
-
-        public static bool ContainsPanel(RectF panel, float x, float y)
-        {
-            return panel.Contains(x, y);
+            float shortSide = Math.Max(1, Math.Min(width, height));
+            float byDpi = dpi > 1f ? dpi / (handheld ? 160f : 110f) : shortSide / (handheld ? 400f : 900f);
+            // Never so large that a phone has fewer than 340 points across, or a window fewer than 600 down.
+            float largest = handheld ? shortSide / 340f : Math.Max(1f, height / 600f);
+            float scale = Math.Min(byDpi, Math.Min(largest, handheld ? 4f : 2.5f));
+            return Math.Max(handheld ? 0.9f : 1f, scale);
         }
     }
 }

@@ -4,74 +4,96 @@ using UnityEngine.Rendering;
 namespace XrMusicViz.Look
 {
     /// <summary>
-    /// Minimal VR room cue: a dark floor disc and faint horizon ring so overhead chandeliers read as
-    /// hanging in a space. Hidden during passthrough / AR.
+    /// A floor of faint rings under the viewer, so a virtual backdrop still has a ground to stand on.
+    /// Hidden during passthrough / AR. It is anchored in the room and only moves again once the viewer has
+    /// walked a few metres away; it never turns with the head.
     /// </summary>
     public sealed class VrRoomCue
     {
-        GameObject _root;
-        Material _mat;
-        bool _visible;
+        const float FloorDrop = 1.55f;
+        const float ReanchorDistance = 2.5f;
 
-        public void Attach(Transform parent, Material barMaterial)
+        GameObject _root;
+        Material _material;
+        bool _visible;
+        bool _anchored;
+        float _ripple = 10f;
+        float _previousPulse;
+
+        public void Attach(Transform parent)
         {
             _root = new GameObject("VR Room Cue");
             _root.transform.SetParent(parent, false);
 
-            Shader shader = Shader.Find("Unlit/Color");
-            _mat = shader != null ? new Material(shader) { color = new Color(0.04f, 0.04f, 0.06f, 1f) } : barMaterial;
+            Shader shader = Shader.Find("XrMusicViz/Floor");
+            _material = new Material(shader != null ? shader : Shader.Find("Unlit/Color")) { name = "Floor Rings" };
 
-            GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Object.Destroy(floor.GetComponent<Collider>());
-            floor.name = "Floor Disc";
-            floor.transform.SetParent(_root.transform, false);
-            floor.transform.localPosition = new Vector3(0f, -1.55f, 0f);
-            floor.transform.localScale = new Vector3(4.5f, 0.02f, 4.5f);
-            Renderer fr = floor.GetComponent<Renderer>();
-            fr.sharedMaterial = _mat;
-            fr.shadowCastingMode = ShadowCastingMode.Off;
-            fr.receiveShadows = false;
-
-            GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Object.Destroy(ring.GetComponent<Collider>());
-            ring.name = "Horizon Ring";
-            ring.transform.SetParent(_root.transform, false);
-            ring.transform.localPosition = new Vector3(0f, -1.4f, 0f);
-            ring.transform.localScale = new Vector3(4.8f, 0.01f, 4.8f);
-            Renderer rr = ring.GetComponent<Renderer>();
-            Material rim = new Material(_mat) { color = new Color(0.08f, 0.1f, 0.16f, 1f) };
-            rr.sharedMaterial = rim;
-            rr.shadowCastingMode = ShadowCastingMode.Off;
-            rr.receiveShadows = false;
-
-            // Thin pillars as cheap "space" markers at the corners of a room footprint.
-            for (int i = 0; i < 4; i++)
+            var go = new GameObject("Floor Rings");
+            go.transform.SetParent(_root.transform, false);
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            go.transform.localScale = Vector3.one * 11f;
+            var mesh = new Mesh
             {
-                float a = i * Mathf.PI * 0.5f + Mathf.PI * 0.25f;
-                GameObject pillar = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Object.Destroy(pillar.GetComponent<Collider>());
-                pillar.transform.SetParent(_root.transform, false);
-                pillar.transform.localPosition = new Vector3(Mathf.Cos(a) * 2.1f, -0.4f, Mathf.Sin(a) * 2.1f);
-                pillar.transform.localScale = new Vector3(0.08f, 2.2f, 0.08f);
-                Renderer pr = pillar.GetComponent<Renderer>();
-                pr.sharedMaterial = rim;
-                pr.shadowCastingMode = ShadowCastingMode.Off;
-                pr.receiveShadows = false;
-            }
+                name = "Floor Quad",
+                vertices = new[] { new Vector3(-0.5f, -0.5f), new Vector3(-0.5f, 0.5f), new Vector3(0.5f, 0.5f), new Vector3(0.5f, -0.5f) },
+                triangles = new[] { 0, 1, 2, 0, 2, 3 }
+            };
+            mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = _material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
 
             SetVisible(false);
         }
 
+        public void SetTint(Color color)
+        {
+            if (_material == null) return;
+            color.a = 0.7f;
+            _material.SetColor("_Color", color);
+        }
+
+        /// <summary>Call each frame with the head; the floor stays put until the viewer walks away.</summary>
         public void FollowHead(Transform head)
         {
             if (_root == null || head == null) return;
             Vector3 p = head.position;
-            _root.transform.position = new Vector3(p.x, p.y, p.z);
-            Vector3 flat = Vector3.ProjectOnPlane(head.forward, Vector3.up);
-            if (flat.sqrMagnitude > 1e-4f)
+            // Until the headset reports a pose the camera sits at the origin; anchoring then would
+            // leave the floor 1.55 m too low.
+            if (p == Vector3.zero) return;
+            if (_anchored)
             {
-                _root.transform.rotation = Quaternion.LookRotation(flat.normalized, Vector3.up);
+                Vector3 off = _root.transform.position - p;
+                off.y = 0f;
+                if (off.magnitude < ReanchorDistance) return;
             }
+
+            float floor = p.y > 0.9f ? 0f : p.y - FloorDrop;
+            _root.transform.position = new Vector3(p.x, floor, p.z);
+            _anchored = true;
+        }
+
+        public void Recentre() => _anchored = false;
+
+        /// <summary>Flat screens: puts the floor at a chosen spot instead of under a head.</summary>
+        public void Place(Vector3 position)
+        {
+            if (_root == null) return;
+            _root.transform.position = position;
+            _anchored = true;
+        }
+
+        /// <summary>A ring runs outward on each strong bass hit.</summary>
+        public void Tick(float bassHit, float dt)
+        {
+            if (!_visible || _material == null) return;
+            if (bassHit > _previousPulse + 0.25f) _ripple = 0f;
+            _previousPulse = bassHit;
+            _ripple += dt * 4f;
+            _material.SetFloat("_Ripple", _ripple);
+            _material.SetFloat("_Pulse", Mathf.Clamp01(1f - _ripple / 5f) * 0.5f);
         }
 
         public void SetVisible(bool visible)

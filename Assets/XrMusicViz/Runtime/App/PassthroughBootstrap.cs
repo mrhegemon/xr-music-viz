@@ -32,6 +32,7 @@ namespace XrMusicViz.App
         public void ConfigureForAugmented()
         {
             EnsureArSession();
+            EnsureArInput();
             EnsureCameraManager();
             EnsureCameraBackground();
             EnsurePlaneManager();
@@ -47,10 +48,14 @@ namespace XrMusicViz.App
             Camera cam = Camera.main;
             if (cam == null) return;
 
+            // Phone AR draws the camera image through ARCameraBackground. With only the manager off it would
+            // keep showing the last frame behind a virtual backdrop. (Headsets have no such component.)
             // ARCameraBackground owns the color buffer. A SolidColor clear on top of it
             // replaces the camera picture with black while tracking still runs.
-            if (cam.GetComponent<ARCameraBackground>() != null)
+            ARCameraBackground background = cam.GetComponent<ARCameraBackground>();
+            if (background != null)
             {
+                background.enabled = enabled;
                 cam.allowMSAA = false;
                 cam.allowHDR = false;
                 cam.clearFlags = CameraClearFlags.Depth;
@@ -136,6 +141,13 @@ namespace XrMusicViz.App
             if (FindFirstObjectByType<ARSession>() != null) return;
             var go = new GameObject("AR Session");
             go.AddComponent<ARSession>();
+        }
+
+        /// <summary>Starts the input subsystem that reports the phone's pose; without it the AR camera never moves.</summary>
+        static void EnsureArInput()
+        {
+            if (FindFirstObjectByType<ARInputManager>() != null) return;
+            new GameObject("AR Input Manager").AddComponent<ARInputManager>();
         }
 
         void EnsureCameraManager()

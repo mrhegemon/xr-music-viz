@@ -42,6 +42,63 @@ namespace XrMusicViz.Visuals
         }
     }
 
+    /// <summary>Where a visual wants to sit relative to the viewer.</summary>
+    public enum StagePlacement
+    {
+        /// <summary>A sculpture hung in front of the viewer, a little above eye level, tipped toward them.</summary>
+        Floating,
+
+        /// <summary>A flat picture that should face the viewer squarely.</summary>
+        Panel,
+
+        /// <summary>Room-scale scenery that surrounds the viewer overhead.</summary>
+        Room,
+
+        /// <summary>Something with a floor of its own: hung below eye level and looked down on.</summary>
+        Ground
+    }
+
+    /// <summary>How to frame a visual: a sphere around it, and how a flat screen should look at it.</summary>
+    public readonly struct VisualFraming
+    {
+        /// <summary>Radius in metres of a sphere that holds the visual's interesting parts.</summary>
+        public readonly float Radius;
+
+        /// <summary>Height of that sphere's centre above the visual's root.</summary>
+        public readonly float CenterY;
+
+        /// <summary>Degrees a flat-screen camera looks up at it. Negative looks down on it.</summary>
+        public readonly float LookUp;
+
+        public readonly StagePlacement Placement;
+
+        /// <summary>
+        /// Half width, half height and half depth in metres of the box that really holds the visual, seen from the
+        /// front. The flat-screen camera fits this box when it is given (width and height above zero), so a wide
+        /// strip fills a landscape screen instead of being fitted by the sphere around it. Zero means "use the
+        /// radius". It changes only how far the flat camera backs off, never the headset or phone-AR placement.
+        /// </summary>
+        public readonly float HalfWidth;
+        public readonly float HalfHeight;
+        public readonly float HalfDepth;
+
+        public VisualFraming(float radius, float centerY = 0f, float lookUp = 18f, StagePlacement placement = StagePlacement.Floating,
+            float halfWidth = 0f, float halfHeight = 0f, float halfDepth = 0f)
+        {
+            Radius = radius;
+            CenterY = centerY;
+            LookUp = lookUp;
+            Placement = placement;
+            HalfWidth = halfWidth;
+            HalfHeight = halfHeight;
+            HalfDepth = halfDepth;
+        }
+
+        /// <summary>The sphere radius the flat camera should fit for a screen with this shape.</summary>
+        public float FitRadius(float verticalFovDegrees, float aspect) =>
+            StageLayout.BoxFitRadius(HalfWidth, HalfHeight, HalfDepth, Radius, verticalFovDegrees, aspect);
+    }
+
     /// <summary>
     /// One visualization. Build creates GameObjects under the given root; Tick runs every frame with the latest
     /// features; Teardown releases anything the visual created outside the root (textures, materials).
@@ -49,6 +106,9 @@ namespace XrMusicViz.Visuals
     public abstract class VisualBase
     {
         public abstract string Name { get; }
+
+        /// <summary>How the app should place and frame this visual.</summary>
+        public virtual VisualFraming Framing => VisualFramings.For(Name);
 
         protected Transform Root { get; private set; }
         protected VisualContext Context { get; private set; }

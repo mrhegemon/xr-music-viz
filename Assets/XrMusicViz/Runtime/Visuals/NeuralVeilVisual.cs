@@ -5,101 +5,60 @@ using XrMusicViz.Look;
 namespace XrMusicViz.Visuals
 {
     /// <summary>
-    /// Soft hovering membrane with internal filaments. Treble extends the filaments.
-    /// A nearby hand draws the body toward the pointer.
+    /// A curved veil of neurons hung on a faint, softly lit membrane. Every kick swells the whole net a few percent
+    /// and fires a signal from the central cell that travels the links cell by cell, mids start signals at the rim,
+    /// treble sparks single synapses and draws the long axons out, and bass swells the hub cells. Cells nearer the
+    /// viewer are brighter and a little larger, so the dish has depth, a second, dimmer layer of lace hangs behind
+    /// the net and drifts against it, and Energy keeps the whole net lively. The kick's burst keeps a hot core and
+    /// the colour of its cells instead of clipping to white. A hand draws the veil toward it and a pinch rings it
+    /// where it was touched.
+    /// <see cref="NeuralVeilSim"/> grows the net; XrNeuralVeil runs the signals along its path lengths.
     /// </summary>
     public sealed class NeuralVeilVisual : VisualBase
     {
-        readonly NeuralVeilSim _sim = new NeuralVeilSim();
-        readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
-        GlowHalos _glow;
-        Transform[] _blobs;
-        Renderer[] _blobRenderers;
-        RibbonMesh _filaments;
-        Material _ribbonMat;
-        ParticleSystem _motes;
-        Material _particleMat;
+        NeuralVeilSim _sim;
+        TonandiDraw _draw;
 
         public override string Name => VisualCatalogContract.DisplayName(VisualCatalogContract.NeuralVeil);
-        public float SpectrumResponse => _sim.SpectrumResponse;
-        public float HandResponse => _sim.HandResponse;
-        public Vector3 CenterLocal => new Vector3(_sim.CenterX, _sim.CenterY, _sim.CenterZ);
+        // The net is 2.1 x 1.56 m with a little give for the kick swell and the bob; the box lets a flat screen
+        // fit that instead of the sphere around it, so the net fills the frame.
+        public override VisualFraming Framing =>
+            new VisualFraming(1.05f, NeuralVeilSim.RestY, 8f, StagePlacement.Panel, 1.12f, 0.86f, 0.25f);
+        public float SpectrumResponse => _sim?.SpectrumResponse ?? 0f;
+        public float HandResponse => _sim?.HandResponse ?? 0f;
 
+        public Vector3 CenterLocal => _sim != null
+            ? new Vector3(_sim.CenterX, _sim.CenterY, _sim.CenterZ)
+            : new Vector3(0f, NeuralVeilSim.RestY, 0f);
+
+        /// <summary>How far the first axon reaches from the centre.</summary>
         public float FilamentSpan()
         {
-            Vector3 a = new Vector3(_sim.FilamentLines[0], _sim.FilamentLines[1], _sim.FilamentLines[2]);
-            Vector3 b = new Vector3(_sim.FilamentLines[3], _sim.FilamentLines[4], _sim.FilamentLines[5]);
-            return Vector3.Distance(a, b);
+            if (_sim == null) return 0f;
+            return Vector3.Distance(CreatureDraw.Point(_sim.FilamentLines, 0), CreatureDraw.Point(_sim.FilamentLines, 1));
         }
 
         protected override void OnBuild()
         {
-            _glow = new GlowHalos(Root, "Glow", Context.BarMaterial, 48);
-            _particleMat = VisualUtil.CreateOwnedParticleMaterial(Context.BarMaterial);
-            _ribbonMat = CreatureDraw.RibbonMaterial(Context.BarMaterial);
-            _filaments = new RibbonMesh("Filaments", NeuralVeilSim.Filaments, 2, _ribbonMat, Root);
-            Material membrane = VisualUtil.AdditiveMaterial(Context.BarMaterial);
-            _blobs = new Transform[NeuralVeilSim.Blobs];
-            _blobRenderers = new Renderer[NeuralVeilSim.Blobs];
-            for (int i = 0; i < _blobs.Length; i++)
-            {
-                GameObject blob = CreatureDraw.Orb();
-                VisualUtil.StripCollider(blob);
-                blob.name = $"Membrane {i}";
-                blob.transform.SetParent(Root, false);
-                _blobs[i] = blob.transform;
-                _blobRenderers[i] = VisualUtil.PrepRenderer(blob, membrane);
-            }
-
-            _motes = VisualUtil.MakeRichParticles(Root, "Veil Motes", _particleMat, XrDeviceBudget.VeilParticles, trails: true, lifetime: 1.5f);
-            var shape = _motes.shape;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.9f;
+            _sim = new NeuralVeilSim();
+            // Covers the net and the deeper layer of lace hung behind it, their swell and ripple, with a little give
+            // for the pull toward a hand. The gallery frames a visual on these bounds, so they are kept close.
+            var bounds = new Bounds(new Vector3(0f, 0f, 0.1f), new Vector3(2.25f, 1.75f, 0.9f));
+            _draw = new TonandiDraw(Root, "Veil", "XrMusicViz/NeuralVeil", TonandiGeometry.Veil(_sim),
+                _sim.Uniforms, bounds, Context.BarMaterial);
         }
 
         public override void Tick(AudioFeatures features, Palette palette, float dt)
         {
             _sim.Tick(features, PrimaryCreature, SecondaryCreature, dt);
-            _glow.Begin();
-            Color body = VisualUtil.Emissive(palette, 0.12f, 0.35f + features.Bass * 0.4f, 1.4f);
-            body.a = 0.35f + 0.25f * features.Loudness;
-            Color core = VisualUtil.Emissive(palette, 0.55f, 0.5f + features.Treble, 2f);
-            for (int i = 0; i < _blobs.Length; i++)
-            {
-                CreatureDraw.Place(_blobs[i], _sim.BlobPos, i);
-                _blobs[i].localScale = Vector3.one * _sim.BlobScale[i];
-                CreatureDraw.SetHushed(_blobRenderers[i], _block, i == 0 ? core : body, _glow);
-            }
-
-            for (int i = 0; i < NeuralVeilSim.Filaments; i++)
-            {
-                int o = i * 6;
-                _filaments.WriteSegment(
-                    i,
-                    new Vector3(_sim.FilamentLines[o], _sim.FilamentLines[o + 1], _sim.FilamentLines[o + 2]),
-                    new Vector3(_sim.FilamentLines[o + 3], _sim.FilamentLines[o + 4], _sim.FilamentLines[o + 5]),
-                    core,
-                    0.012f + 0.02f * features.Treble);
-            }
-
-            _filaments.Upload();
-
-            _motes.transform.localPosition = CenterLocal;
-            CreatureDraw.SetRate(_motes, _sim.MoteRate);
-            var main = _motes.main;
-            main.startColor = core;
-            _glow.End();
+            _draw.Apply(palette);
         }
 
         protected override void OnTeardown()
         {
-            _glow?.Teardown();
-            _glow = null;
-            CreatureDraw.DestroyOwned(_particleMat);
-            CreatureDraw.DestroyOwned(_ribbonMat);
-            CreatureDraw.DestroyOwned(_filaments != null ? _filaments.Mesh : null);
-            _particleMat = null;
-            _ribbonMat = null;
+            _draw?.Release();
+            _draw = null;
+            _sim = null;
         }
     }
 }

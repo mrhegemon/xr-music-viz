@@ -9,7 +9,7 @@ Application ids are the ones the build applies. The checked-in Android player se
 | Target | Artifact | Application id | In this commit | Build menu |
 |---|---|---|---|---|
 | Quest | `XRMusicViz.apk` (`Builds/Quest/XRMusicViz.apk`) | `com.mrhegemon.xrmusicviz` | No. The file is not in this commit. | **XR Music Viz > Build Quest APK** |
-| Pico | None. This tree has no Pico artifact name and no Pico application id. | None | No. The file is not in this commit. | None. There is no Pico build menu. |
+| Pico | `XRMusicViz.apk` (`Builds/Pico/XRMusicViz.apk`) | `com.mrhegemon.xrmusicviz.pico` | No. The file is not in this commit. | **XR Music Viz > Build Pico APK** |
 | Android XR | `XRMusicViz.apk` (`Builds/AndroidXR/XRMusicViz.apk`) | `com.mrhegemon.xrmusicviz.xr` | No. The file is not in this commit. | **XR Music Viz > Build Android XR APK** |
 | Android phone AR | `XRMusicViz.apk` (`Builds/AndroidAR/XRMusicViz.apk`) | `com.mrhegemon.xrmusicviz.phone` | No. The file is not in this commit. | **XR Music Viz > Build Android AR APK** |
 | iOS | Xcode project at `Builds/iOS` (device) or `Builds/iOSSimulator` (simulator). The menu does not write an `.ipa`. | `com.mrhegemon.xrmusicviz` | No. Neither the Xcode project nor an `.ipa` is in this commit. | **XR Music Viz > Build iOS Xcode Project** (device). **XR Music Viz > Build iOS Simulator Xcode Project** (simulator). |

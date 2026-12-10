@@ -12,6 +12,7 @@ namespace XrMusicViz.Audio
         readonly AudioClip _clip;
         readonly ClipWindowReader _reader = new ClipWindowReader();
         AudioSource _player;
+        float _volume = 1f;
 
         public ClipInput(AudioClip clip)
         {
@@ -19,9 +20,36 @@ namespace XrMusicViz.Audio
         }
 
         public string DisplayName => _clip != null ? $"Clip ({_clip.name})" : "Clip (none)";
+        public string ClipName => _clip != null ? _clip.name : string.Empty;
+        public bool Paused { get; private set; }
+
+        /// <summary>Playback volume, 0..1. The analysis reads the clip itself, so the visuals do not change.</summary>
+        public float Volume
+        {
+            get => _volume;
+            set
+            {
+                _volume = Mathf.Clamp01(value);
+                if (_player != null) _player.volume = _volume;
+            }
+        }
         public bool IsAvailable => _clip != null && _clip.samples > 0;
         public bool IsRunning => _player != null && _player.isPlaying;
         public int SampleRate => _clip != null ? _clip.frequency : 48000;
+
+        public void Pause()
+        {
+            if (_player == null || Paused) return;
+            _player.Pause();
+            Paused = true;
+        }
+
+        public void Resume()
+        {
+            if (_player == null || !Paused) return;
+            _player.UnPause();
+            Paused = false;
+        }
 
         public void Start()
         {
@@ -35,6 +63,7 @@ namespace XrMusicViz.Audio
             _player.loop = true;
             _player.spatialBlend = 0f;
             _player.playOnAwake = false;
+            _player.volume = _volume;
             _player.Play();
         }
 
@@ -43,6 +72,7 @@ namespace XrMusicViz.Audio
             if (_player == null) return;
             Object.Destroy(_player.gameObject);
             _player = null;
+            Paused = false;
         }
 
         public bool ReadLatest(float[] destination)

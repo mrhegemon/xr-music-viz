@@ -119,8 +119,10 @@ namespace XrMusicViz.Core
             Expect(sim.HandResponse < 0.001f, "veil idle hand");
             sim.Tick(loud, default, default, 0.05f);
             Expect(sim.SpectrumResponse > low + 0.2f, "veil treble " + sim.SpectrumResponse);
+            Expect(sim.Uniforms[0].Values[2] > 0.9f, "veil kick swell " + sim.Uniforms[0].Values[2]);
             float rest = sim.CenterX;
             sim.Tick(loud, CreatureHand.At(0.45f, -0.1f, 0.05f), default, 0.05f);
+            Expect(sim.Uniforms[0].Values[2] < 0.9f, "veil kick swell is not raised again at once " + sim.Uniforms[0].Values[2]);
             Expect(sim.HandResponse > 0.12f, "veil hand " + sim.HandResponse);
             Expect(sim.CenterX > rest + 0.05f, "veil membrane moved toward the hand");
         }

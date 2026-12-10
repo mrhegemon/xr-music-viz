@@ -10,6 +10,7 @@ namespace XrMusicViz.Core
     /// The twelve expansion chandeliers stay in their original order and follow the grove
     /// (29–40). They cannot also occupy 20–31: those slots are the shipped legacy pair and
     /// the Tónandi set. Relative order inside each set is unchanged.
+    /// Four flocks follow (41–44), then eight shader-drawn scenes (45–52).
     /// </summary>
     public static class VisualCatalogContract
     {
@@ -71,7 +72,22 @@ namespace XrMusicViz.Core
             new Entry("SporeFlockVisual", "Spore Flock"),
             new Entry("LanternSchoolVisual", "Lantern School"),
             new Entry("KiteSwarmVisual", "Kite Swarm"),
-            new Entry("FireflyDriftVisual", "Firefly Drift")
+            new Entry("FireflyDriftVisual", "Firefly Drift"),
+            new Entry("AuroraVeilVisual", "Aurora Veil"),
+            new Entry("SpiralGalaxyVisual", "Spiral Galaxy"),
+            new Entry("RipplePoolVisual", "Ripple Pool"),
+            new Entry("ResonanceOrbVisual", "Resonance Orb"),
+            new Entry("SilkWavesVisual", "Silk Waves"),
+            new Entry("PortalRingsVisual", "Portal Rings"),
+            new Entry("MandalaVisual", "Mandala"),
+            new Entry("BeatFireworksVisual", "Beat Fireworks"),
+            new Entry("SkylineEqualizerVisual", "Skyline Equalizer"),
+            new Entry("PhosphorScopeVisual", "Phosphor Scope"),
+            new Entry("LaserHallVisual", "Laser Hall"),
+            new Entry("FlowStormVisual", "Flow Storm"),
+            new Entry("CrystalGardenVisual", "Crystal Garden"),
+            new Entry("HalftonePulseVisual", "Halftone Pulse"),
+            new Entry("InkMarbleVisual", "Ink Marble")
         };
 
         public const int FilamentMeadow = 22;
@@ -99,6 +115,23 @@ namespace XrMusicViz.Core
         public const int KiteSwarm = 43;
         public const int FireflyDrift = 44;
 
+        public const int AuroraVeil = 45;
+        public const int SpiralGalaxy = 46;
+        public const int RipplePool = 47;
+        public const int ResonanceOrb = 48;
+        public const int SilkWaves = 49;
+        public const int PortalRings = 50;
+        public const int Mandala = 51;
+        public const int BeatFireworks = 52;
+
+        public const int SkylineEqualizer = 53;
+        public const int PhosphorScope = 54;
+        public const int LaserHall = 55;
+        public const int FlowStorm = 56;
+        public const int CrystalGarden = 57;
+        public const int HalftonePulse = 58;
+        public const int InkMarble = 59;
+
         public static int Count => Entries.Length;
 
         public static string DisplayName(int index)
@@ -108,9 +141,9 @@ namespace XrMusicViz.Core
 
         public static void Validate()
         {
-            if (Entries.Length != 45)
+            if (Entries.Length != 60)
             {
-                throw new InvalidOperationException("catalog length " + Entries.Length + " != 45");
+                throw new InvalidOperationException("catalog length " + Entries.Length + " != 60");
             }
 
             var seen = new HashSet<string>();
@@ -155,7 +188,22 @@ namespace XrMusicViz.Core
             Expect(Entries[LanternSchool].DisplayName == "Lantern School", "lantern school");
             Expect(Entries[KiteSwarm].DisplayName == "Kite Swarm", "kite swarm");
             Expect(Entries[FireflyDrift].DisplayName == "Firefly Drift", "firefly drift");
-            Expect(FireflyDrift == Entries.Length - 1, "firefly drift is last");
+            Expect(Entries[AuroraVeil].DisplayName == "Aurora Veil", "aurora veil");
+            Expect(Entries[SpiralGalaxy].DisplayName == "Spiral Galaxy", "spiral galaxy");
+            Expect(Entries[RipplePool].DisplayName == "Ripple Pool", "ripple pool");
+            Expect(Entries[ResonanceOrb].DisplayName == "Resonance Orb", "resonance orb");
+            Expect(Entries[SilkWaves].DisplayName == "Silk Waves", "silk waves");
+            Expect(Entries[PortalRings].DisplayName == "Portal Rings", "portal rings");
+            Expect(Entries[Mandala].DisplayName == "Mandala", "mandala");
+            Expect(Entries[BeatFireworks].DisplayName == "Beat Fireworks", "beat fireworks");
+            Expect(Entries[SkylineEqualizer].DisplayName == "Skyline Equalizer", "skyline equalizer");
+            Expect(Entries[PhosphorScope].DisplayName == "Phosphor Scope", "phosphor scope");
+            Expect(Entries[LaserHall].DisplayName == "Laser Hall", "laser hall");
+            Expect(Entries[FlowStorm].DisplayName == "Flow Storm", "flow storm");
+            Expect(Entries[CrystalGarden].DisplayName == "Crystal Garden", "crystal garden");
+            Expect(Entries[HalftonePulse].DisplayName == "Halftone Pulse", "halftone pulse");
+            Expect(Entries[InkMarble].DisplayName == "Ink Marble", "ink marble");
+            Expect(InkMarble == Entries.Length - 1, "ink marble is last");
         }
 
         internal static void Expect(bool ok, string message)

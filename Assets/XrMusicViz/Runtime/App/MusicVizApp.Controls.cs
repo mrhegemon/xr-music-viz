@@ -1,0 +1,321 @@
+using System.Collections.Generic;
+using UnityEngine;
+using XrMusicViz.App.Ui;
+using XrMusicViz.Audio;
+using XrMusicViz.Core;
+using XrMusicViz.Look;
+using XrMusicViz.Visuals;
+
+namespace XrMusicViz.App
+{
+    /// <summary>
+    /// What the on-screen controls show and ask for, auto-advance, and the choices remembered between runs
+    /// (on screens only; a headset starts the same way every time).
+    /// </summary>
+    public sealed partial class MusicVizApp
+    {
+        const float AutoCycleSeconds = 28f;
+
+        readonly UiState _state = new UiState();
+        readonly List<BackgroundController.BackgroundMode> _backgroundModes = new List<BackgroundController.BackgroundMode>();
+        ScreenUi _ui;
+        bool _uiDirty = true;
+        bool _autoCycle;
+        float _autoTimer;
+        float _volume = 1f;
+        int _lastTrackIndex = -1;
+        int _noticeState = -1;
+
+        void BuildBackgroundList()
+        {
+            _backgroundModes.Clear();
+            _backgroundModes.Add(BackgroundController.BackgroundMode.Solid);
+            _backgroundModes.Add(BackgroundController.BackgroundMode.Gradient);
+            _backgroundModes.Add(BackgroundController.BackgroundMode.Synthwave);
+            _backgroundModes.Add(BackgroundController.BackgroundMode.Stars);
+            // A flat screen has no room to show through.
+            if (_surface != DevicePresentation.Surface.Flat) _backgroundModes.Add(BackgroundController.BackgroundMode.Passthrough);
+        }
+
+        void CreateScreenUi()
+        {
+            if (!DevicePresentation.OnScreenHudIsPrimary(_surface)) return;
+
+            foreach (VisualBase visual in _visuals)
+            {
+                _state.Visuals.Add(new UiVisual
+                {
+                    Name = visual.Name,
+                    Category = VisualCategories.Of(visual.Name),
+                    Thumbnail = Resources.Load<Texture2D>("Thumbs/" + HudCopy.ThumbnailKey(visual.Name))
+                });
+            }
+
+            foreach (IAudioInput source in _sources) _state.Sources.Add(DescribeSource(source));
+            foreach (BackgroundController.BackgroundMode mode in _backgroundModes) _state.Backgrounds.Add(mode.ToString());
+            _state.Palettes = _palettes;
+            _state.Volume = _volume;
+            FillState();
+
+            bool showHint = UserSettings.GetInt("hint", 0) == 0;
+            // "-uiHandheld" lays the controls out as on a phone, so a desktop window can show that layout.
+            _ui = new ScreenUi(transform, _state, Execute, Application.isMobilePlatform || HasArg("-uiHandheld"), showHint,
+                _surface == DevicePresentation.Surface.Augmented);
+            if (showHint) UserSettings.SetInt("hint", 1);
+        }
+
+        static UiSource DescribeSource(IAudioInput input)
+        {
+            switch (input)
+            {
+                case ClipInput clip:
+                    return new UiSource { Title = HudCopy.TrackTitle(clip.ClipName), Detail = HudCopy.TrackArtist(clip.ClipName), Kind = UiSourceKind.Track };
+                case MicrophoneInput _:
+                    return new UiSource { Title = "Microphone", Detail = "Reacts to the room", Kind = UiSourceKind.Microphone };
+                case LoopbackInput _:
+                    return new UiSource { Title = "System audio", Detail = "Reacts to what this device plays", Kind = UiSourceKind.SystemAudio };
+                default:
+                    return new UiSource { Title = "Test signal", Detail = "A built-in beat", Kind = UiSourceKind.TestSignal };
+            }
+        }
+
+        void FillState()
+        {
+            _state.VisualIndex = _visualIndex;
+            _state.SourceIndex = _sourceIndex;
+            _state.PaletteIndex = _paletteIndex;
+            _state.BackgroundIndex = _backgroundModes.IndexOf(_background.Mode);
+            _state.FeelIndex = _feelIndex;
+            _state.AutoCycle = _autoCycle;
+            _state.Paused = _source is ClipInput clip && clip.Paused;
+            _state.Notice = CurrentNotice();
+        }
+
+        void SyncUi(float dt)
+        {
+            if (_ui == null) return;
+
+            int notice = _micPending ? 1 : _source is LoopbackInput ? 10 + (int)_loopback.State : 0;
+            if (notice != _noticeState)
+            {
+                _noticeState = notice;
+                _uiDirty = true;
+            }
+
+            AudioFeatures features = _analyzer.Features;
+            _state.Bass = features.Bass;
+            _state.Mid = features.Mid;
+            _state.Treble = features.Treble;
+            _state.Bpm = _tempo.Bpm;
+
+            if (_uiDirty)
+            {
+                _uiDirty = false;
+                FillState();
+                _state.Revision++;
+                RememberChoices();
+            }
+
+            _ui.Active = !_uiCaptureHideScreen;
+            _ui.Tick(dt);
+        }
+
+        string CurrentNotice()
+        {
+            if (_micPending) return "Allow microphone access to use the microphone";
+            if (_source is LoopbackInput && _loopback.State != LoopbackCaptureState.Capturing)
+            {
+                return "System audio: " + LoopbackStatusPresenter.StateLabel(_loopback.State);
+            }
+
+            return string.Empty;
+        }
+
+        void Execute(UiCommand command)
+        {
+            switch (command.Type)
+            {
+                case UiCommandType.NextVisual: ChooseVisual(_visualIndex + 1); break;
+                case UiCommandType.PreviousVisual: ChooseVisual(_visualIndex - 1); break;
+                case UiCommandType.SelectVisual: ChooseVisual(command.Index); break;
+                case UiCommandType.RandomVisual: ChooseVisual(_visualIndex + Random.Range(1, _visuals.Length)); break;
+                case UiCommandType.ToggleAuto:
+                    _autoCycle = !_autoCycle;
+                    _autoTimer = 0f;
+                    break;
+                case UiCommandType.PlayPause: PlayPause(); break;
+                case UiCommandType.NextTrack: StepTrack(1); break;
+                case UiCommandType.PreviousTrack: StepTrack(-1); break;
+                case UiCommandType.SetVolume: SetVolume(command.Index / 100f); break;
+                case UiCommandType.NextSource: CycleSource(); break;
+                case UiCommandType.SelectSource: ChooseSource(command.Index); break;
+                case UiCommandType.CyclePalette: CyclePalette(); break;
+                case UiCommandType.SelectPalette:
+                    _paletteIndex = Mathf.Clamp(command.Index, 0, _palettes.Length - 1);
+                    ApplyLook();
+                    break;
+                case UiCommandType.CycleBackground: ToggleBackground(); break;
+                case UiCommandType.SelectBackground:
+                    if (command.Index >= 0 && command.Index < _backgroundModes.Count) UiSetBackground(_backgroundModes[command.Index]);
+                    break;
+                case UiCommandType.CycleFeel: CycleFeel(1); break;
+                case UiCommandType.SelectFeel: UiSetFeel(command.Index); break;
+                case UiCommandType.Recenter:
+                    _chandelier.SetPinned(false);
+                    ResetView();
+                    _vrRoom.Recentre();
+                    break;
+                case UiCommandType.TogglePin: _chandelier.TogglePin(); break;
+            }
+
+            MarkDirty();
+        }
+
+        void ChooseVisual(int index)
+        {
+            ActivateVisual(index);
+            _autoTimer = 0f;
+        }
+
+        void ChooseSource(int index)
+        {
+            if (index < 0 || index >= _sources.Count) return;
+            IAudioInput source = _sources[index];
+            _micPending = false;
+            // Ask for the microphone only when the listener picks it.
+            if (source is MicrophoneInput && !MicrophoneInput.PermissionGranted)
+            {
+                _micPending = true;
+                MicrophoneInput.RequestPermission(() => _micPending = false);
+                return;
+            }
+
+            // Picking system audio again after refusing the capture prompt asks again.
+            if (source == _source && source is LoopbackInput && _loopback.State is LoopbackCaptureState.PermissionDenied
+                    or LoopbackCaptureState.Error or LoopbackCaptureState.DeviceMissing)
+            {
+                source.Start();
+                return;
+            }
+
+            SelectSource(source);
+        }
+
+        void PlayPause()
+        {
+            if (_source is ClipInput clip)
+            {
+                if (clip.Paused) clip.Resume();
+                else clip.Pause();
+            }
+            else
+            {
+                StepTrack(0);   // from a live source, Play goes back to the last track
+            }
+
+            _uiDirty = true;
+        }
+
+        void StepTrack(int direction)
+        {
+            var tracks = new List<int>();
+            for (int i = 0; i < _sources.Count; i++)
+            {
+                if (_sources[i] is ClipInput clip && clip.IsAvailable) tracks.Add(i);
+            }
+
+            if (tracks.Count == 0) return;
+            int at = tracks.IndexOf(_sourceIndex);
+            int next = at >= 0 ? tracks[(at + direction + tracks.Count) % tracks.Count]
+                : tracks.Contains(_lastTrackIndex) ? _lastTrackIndex : tracks[0];
+            _micPending = false;
+            SelectSource(_sources[next]);
+        }
+
+        void SetVolume(float volume)
+        {
+            _volume = Mathf.Clamp01(volume);
+            _state.Volume = _volume;
+            if (_source is ClipInput clip) clip.Volume = _volume;
+        }
+
+        void TickAutoCycle(float dt)
+        {
+            if (!_autoCycle || (_ui != null && _ui.SheetOpen)) return;
+            _autoTimer += dt;
+            // Change on a beat if one comes soon, so the cut lands with the music.
+            if (_autoTimer < AutoCycleSeconds || (!_analyzer.Features.Beat && _autoTimer < AutoCycleSeconds + 6f)) return;
+            _autoTimer = 0f;
+            ActivateVisual(_visualIndex + 1);
+        }
+
+        // ---------------------------------------------------------------- remembered choices
+
+        void RememberChoices()
+        {
+            if (_ui == null || !_ready) return;
+            UserSettings.SetString("visual", _visual?.Name);
+            UserSettings.SetString("palette", PaletteName());
+            UserSettings.SetString("background", _background.Mode.ToString());
+            UserSettings.SetInt("feel", _feelIndex);
+            UserSettings.SetInt("volume", Mathf.RoundToInt(_volume * 100f));
+            UserSettings.SetInt("auto", _autoCycle ? 1 : 0);
+            UserSettings.SetString("source", SourceKey(_source));
+        }
+
+        static string SourceKey(IAudioInput source)
+        {
+            switch (source)
+            {
+                case ClipInput clip: return "track:" + clip.ClipName;
+                case MicrophoneInput _: return "mic";
+                case SyntheticInput _: return "test";
+                default: return string.Empty;   // system audio asks for permission, so it is never restored
+            }
+        }
+
+        /// <summary>Applies the last session's choices on top of the defaults. Screens only.</summary>
+        void RestoreChoices(ref int visualIndex)
+        {
+            if (!DevicePresentation.OnScreenHudIsPrimary(_surface)) return;
+
+            string palette = UserSettings.GetString("palette", string.Empty);
+            for (int i = 0; i < _palettes.Length; i++)
+            {
+                if (_palettes[i].Name == palette) _paletteIndex = i;
+            }
+
+            if (System.Enum.TryParse(UserSettings.GetString("background", string.Empty), out BackgroundController.BackgroundMode mode)
+                && _backgroundModes.Contains(mode))
+            {
+                _background.SetMode(mode);
+            }
+
+            _feelIndex = MusicReadout.WrapFeel(UserSettings.GetInt("feel", _feelIndex));
+            _volume = Mathf.Clamp01(UserSettings.GetInt("volume", 100) / 100f);
+            _autoCycle = UserSettings.GetInt("auto", 0) == 1;
+
+            string visual = UserSettings.GetString("visual", string.Empty);
+            for (int i = 0; i < _visuals.Length; i++)
+            {
+                if (_visuals[i].Name == visual) visualIndex = i;
+            }
+
+            string source = UserSettings.GetString("source", string.Empty);
+            if (source.Length == 0) return;
+            for (int i = 0; i < _sources.Count; i++)
+            {
+                if (SourceKey(_sources[i]) == source && _sources[i].IsAvailable) _sourceIndex = i;
+            }
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (!_ready) return;
+            if (paused) UserSettings.Save();
+            else if (_source is MicrophoneInput) _source.Start();   // recording stops in the background
+        }
+
+        void OnApplicationQuit() => UserSettings.Save();
+    }
+}

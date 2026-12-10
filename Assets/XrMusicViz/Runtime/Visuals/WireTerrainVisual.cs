@@ -1,139 +1,87 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 using XrMusicViz.Core;
 using XrMusicViz.Look;
 
 namespace XrMusicViz.Visuals
 {
     /// <summary>
-    /// Triangulated wire sheet. Log bands lift the columns. A pointer pushes a mound;
-    /// a pinch pulls the same wires higher.
+    /// A landscape of the music flowing away along the floor: across is frequency (bass in the middle, mirrored),
+    /// distance is time. A new ridge of light is laid every 45 ms and each kick's ridge stays lit, so beats march
+    /// to the horizon; treble hits glint on the flanks. A hand raises a hill and a pinch pulls it higher.
+    /// <see cref="WireTerrainSim"/> keeps the history; XrWireTerrain raises the wires from it as a texture.
     /// </summary>
     public sealed class WireTerrainVisual : VisualBase
     {
-        readonly WireTerrainSim _sim = new WireTerrainSim();
-        readonly Vector3[] _vertices = new Vector3[WireTerrainSim.Vertices];
-        readonly Color[] _colors = new Color[WireTerrainSim.Vertices];
-        readonly Color[] _haze = new Color[WireTerrainSim.Vertices];
+        static readonly int HeightsId = Shader.PropertyToID("_Heights");
+        static readonly int LevelId = Shader.PropertyToID("_Level");
 
-        readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
-        Mesh _fill;
-        MeshRenderer _fillRenderer;
-        RibbonMesh _wires;
-        Material _ribbonMat;
-        Material _fillMat;
-        ParticleSystem _sparks;
-        Material _particleMat;
+        // Tónandi Grove sets this lower to make the landscape a distant backdrop.
+        internal float Brightness = 1f;
+
+        WireTerrainSim _sim;
+        TonandiDraw _draw;
+        Texture2D _heights;
 
         public override string Name => VisualCatalogContract.DisplayName(VisualCatalogContract.WireTerrain);
-        public float SpectrumResponse => _sim.SpectrumResponse;
-        public float HandResponse => _sim.HandResponse;
-
-        public float VertexHeight(int x, int z)
-        {
-            int id = z * WireTerrainSim.Width + x;
-            return _vertices[id].y;
-        }
+        public override VisualFraming Framing =>
+            new VisualFraming(1.65f, WireTerrainSim.CentreY, -26f, StagePlacement.Ground);
+        public float SpectrumResponse => _sim?.SpectrumResponse ?? 0f;
+        public float HandResponse => _sim?.HandResponse ?? 0f;
+        public float VertexHeight(int x, int z) => _sim?.VertexHeight(x, z) ?? 0f;
 
         protected override void OnBuild()
         {
-            _particleMat = VisualUtil.CreateOwnedParticleMaterial(Context.BarMaterial);
-            _ribbonMat = CreatureDraw.RibbonMaterial(Context.BarMaterial);
-            _wires = new RibbonMesh("Wire Ribbons", _sim.LineIndices.Length / 2, 2, _ribbonMat, Root);
-
-            int cellsX = WireTerrainSim.Width - 1;
-            int cellsZ = WireTerrainSim.Height - 1;
-            var tris = new int[cellsX * cellsZ * 6];
-            int w = 0;
-            for (int z = 0; z < cellsZ; z++)
+            _sim = new WireTerrainSim { FillPoints = false };
+            _heights = new Texture2D(WireTerrainSim.Width, WireTerrainSim.Height, TextureFormat.RFloat, false, true)
             {
-                for (int x = 0; x < cellsX; x++)
-                {
-                    int i = z * WireTerrainSim.Width + x;
-                    tris[w++] = i;
-                    tris[w++] = i + WireTerrainSim.Width;
-                    tris[w++] = i + 1;
-                    tris[w++] = i + 1;
-                    tris[w++] = i + WireTerrainSim.Width;
-                    tris[w++] = i + WireTerrainSim.Width + 1;
-                }
-            }
-
-            _fill = new Mesh { name = "Wire Fill", indexFormat = IndexFormat.UInt16 };
-            _fill.MarkDynamic();
-            _fill.vertices = _vertices;
-            _fill.triangles = tris;
-            _fill.colors = _colors;
-            Material additive = VisualUtil.AdditiveMaterial(Context.BarMaterial);
-            _fillMat = additive != null ? new Material(additive) { name = "Wire Fill" } : Context.BarMaterial;
-            var sheet = new GameObject("Wire Sheet");
-            sheet.transform.SetParent(Root, false);
-            sheet.AddComponent<MeshFilter>().sharedMesh = _fill;
-            _fillRenderer = sheet.AddComponent<MeshRenderer>();
-            _fillRenderer.sharedMaterial = _fillMat;
-            // The sheet is only a faint haze under the wires; a lit solid surface reads as a game floor.
-            if (_fillMat != Context.BarMaterial && _fillMat.HasProperty("_Color")) _fillMat.color = new Color(0.1f, 0.12f, 0.13f, 0.1f);
-            if (_fillMat != Context.BarMaterial && _fillMat.HasProperty("_BaseColor")) _fillMat.SetColor("_BaseColor", new Color(0.1f, 0.12f, 0.13f, 0.1f));
-            _fillRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            _fillRenderer.receiveShadows = false;
-
-            _sparks = VisualUtil.MakeRichParticles(Root, "Wire Sparks", _particleMat, XrDeviceBudget.WireParticles, trails: true, lifetime: 0.9f);
-            var shape = _sparks.shape;
-            shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(XrDeviceBudget.WireExtentX, 0.4f, XrDeviceBudget.WireExtentZ);
-            _sparks.transform.localPosition = new Vector3(0f, -0.4f, 0f);
+                name = "Wire Heights",
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var bounds = new Bounds(new Vector3(0f, -0.1f, 0f), new Vector3(3f, 2.2f, 3.2f));
+            _draw = new TonandiDraw(Root, "Terrain", "XrMusicViz/WireTerrain", TonandiGeometry.Wire(),
+                _sim.Uniforms, bounds, Context.BarMaterial);
+            if (_draw.Material == null) return;
+            _draw.Material.SetTexture(HeightsId, _heights);
+            _draw.Material.SetFloat(LevelId, Brightness);
         }
 
         public override void Tick(AudioFeatures features, Palette palette, float dt)
         {
-            _sim.Tick(features, PrimaryCreature, SecondaryCreature, dt);
-            float max = 0.001f;
-            for (int i = 0; i < WireTerrainSim.Vertices; i++)
+            _sim.Tick(features, Aimed(PrimaryHand), Aimed(SecondaryHand), dt);
+            // Straight into the texture's own memory: SetPixelData(float[]) allocates on every call.
+            _heights.GetRawTextureData<float>().CopyFrom(_sim.History);
+            _heights.Apply(false);
+            _draw.Apply(palette);
+        }
+
+        /// <summary>
+        /// A mouse or finger on a screen as the spot of landscape under it, so the hill rises where it is pointed
+        /// whatever the angle of the view. Pointing past the landscape or at the sky touches nothing.
+        /// </summary>
+        CreatureHand Aimed(VisualHandPoint hand)
+        {
+            Camera cam = TonandiAim.SightOf(hand);
+            if (cam == null) return hand.ToCreatureHand();
+            if (!TonandiAim.OnFloor(cam, Root, hand.LocalPosition, WireTerrainSim.Floor, out Vector3 at)
+                || Mathf.Abs(at.x) > WireTerrainSim.SpanX * 0.5f + 0.5f
+                || Mathf.Abs(at.z) > WireTerrainSim.SpanZ * 0.5f + 0.5f)
             {
-                _vertices[i] = CreatureDraw.Point(_sim.Positions, i);
-                float h = _vertices[i].y + 0.55f;
-                if (h > max) max = h;
+                return default;
             }
 
-            for (int i = 0; i < WireTerrainSim.Vertices; i++)
-            {
-                float h = (_vertices[i].y + 0.55f) / max;
-                _colors[i] = VisualUtil.Emissive(palette, Mathf.Lerp(0.05f, 0.22f, h), 0.35f + h, 1.8f);
-            }
-
-            for (int i = 0; i < _colors.Length; i++) _haze[i] = CreatureDraw.Hush(_colors[i]) * 0.12f;
-            _fill.vertices = _vertices;
-            _fill.colors = _haze;
-            _fill.RecalculateBounds();
-            float wireWidth = 0.012f + 0.01f * features.Bass;
-            int edges = _sim.LineIndices.Length / 2;
-            for (int e = 0; e < edges; e++)
-            {
-                int a = _sim.LineIndices[e * 2];
-                int b = _sim.LineIndices[e * 2 + 1];
-                _wires.WriteSegment(e, _vertices[a], _vertices[b], _colors[a], wireWidth);
-            }
-
-            _wires.Upload();
-            Color wash = VisualUtil.Emissive(palette, 0.08f, 0.3f + features.Bass * 0.3f, 1.1f);
-            wash.a = 0.07f;
-            VisualUtil.SetColor(_fillRenderer, _block, wash);
-            CreatureDraw.SetRate(_sparks, _sim.SparkRate);
-            var main = _sparks.main;
-            main.startColor = VisualUtil.Emissive(palette, features.Centroid, 0.6f + features.Flux, 2f);
+            hand.LocalPosition = at;
+            hand.Direct = true;
+            return hand.ToCreatureHand();
         }
 
         protected override void OnTeardown()
         {
-            CreatureDraw.DestroyOwned(_particleMat);
-            CreatureDraw.DestroyOwned(_ribbonMat);
-            if (_fillMat != null && (Context == null || _fillMat != Context.BarMaterial)) CreatureDraw.DestroyOwned(_fillMat);
-            CreatureDraw.DestroyOwned(_fill);
-            CreatureDraw.DestroyOwned(_wires != null ? _wires.Mesh : null);
-            _particleMat = null;
-            _ribbonMat = null;
-            _fillMat = null;
-            _fill = null;
+            _draw?.Release();
+            _draw = null;
+            CreatureDraw.DestroyOwned(_heights);
+            _heights = null;
+            _sim = null;
         }
     }
 }

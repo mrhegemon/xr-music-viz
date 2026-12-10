@@ -1,6 +1,8 @@
 # Visual catalog
 
-Cycle with **[V]**, a tap, the world-HUD Visual button, or the right controller B button. Forty-five visuals. Indices 0–21 are the shipped chandeliers. Tónandi organisms are 22–28. Expansion chandeliers are 29–40. Flocks are 41–44.
+> Out of date. The placement table and the controls table below describe the first version: a headset now hangs the stage 2 m above the head and 0.25 m forward (set on `Main.unity`; the code defaults are 1.75 m and 0.85 m), the desktop camera orbits instead of mapping the mouse into the stage, and a tap on a phone hides or shows the controls instead of changing the scene. See the note on [README.md](README.md).
+
+Cycle with **[V]**, a tap, the world-HUD Visual button, or the right controller B button. Indices 0–21 are the shipped chandeliers. Tónandi organisms are 22–28. Expansion chandeliers are 29–40. Flocks are 41–44. The list below stops at 44: the app now has 60 scenes, and the [README](../../README.md#scenes) lists all of them.
 
 The on-screen panel and the world HUD both show the current visual's name. The square logo is [docs/store/icon-1024.png](../store/icon-1024.png).
 

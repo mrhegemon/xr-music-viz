@@ -3,7 +3,8 @@
     "rootNamespace": "XrMusicViz.Tests",
     "references": [
         "XrMusicViz.Core",
-        "XrMusicViz.Runtime"
+        "XrMusicViz.Runtime",
+        "Unity.XR.Management"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

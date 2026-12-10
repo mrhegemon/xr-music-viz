@@ -4,7 +4,9 @@
 **How:** Unity editor Game view, Play mode, **Flat**, **1600×900**. Meta XR Simulator was the system OpenXR runtime; this capture left that runtime in place and did not start XR, so the view is the windowed panel, not an immersive session.  
 **Build:** the editor player of current `main`, not a separate `Builds/Desktop/XRMusicViz.app` launch.
 
-The on-screen panel is the primary control in this tour. The world HUD shot is the same actions as poke buttons in front of the camera. Shots isolate one surface. These PNGs predate the current lectern. The world HUD on current main is the Quest photo in [quest-3.md](quest-3.md). On current main each on-screen row is the button (the separate Next, Toggle, Place, and Cycle controls in these frames are gone) and Feel is the seventh row.
+**Built player, 8 Dec 2026:** `Builds/Desktop/XRMusicViz.app` from `DesktopWindowBuild` was launched on macOS. Run with `-uiSelfTest`, it drove the on-screen controls with a virtual mouse and keyboard and passed all 15 checks, in the desktop layout and with `-uiHandheld`. The screenshots below are older and show the previous panel.
+
+The on-screen panel is the primary control. The world HUD is the same actions as poke buttons in front of the camera. Shots isolate one surface. These PNGs predate the current controls. The headset world HUD is the Quest photo in [quest-3.md](quest-3.md).
 
 ## On-screen panel
 
@@ -28,7 +30,7 @@ Same rest state, drawn as a world-space panel. Status text (source, visual, pale
 
 ## Visual catalog and palette
 
-**Next** on Visual and Palette: **Multi-Ring Spectrum**, palette **Ocean**. The catalog is the visual list behind those buttons (45 visuals). This shot is that control, not a contact sheet of every visual.
+**Next** on Visual and Palette: **Multi-Ring Spectrum**, palette **Ocean**. The catalog is the visual list behind those buttons (45 visuals when this was captured, 60 now). This shot is that control, not a contact sheet of every visual.
 
 ![Visual and palette](images/desktop-macos/visual-palette.png)
 
