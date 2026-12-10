@@ -35,7 +35,7 @@ This store build starts on that demo tone and the microphone. Hands can poke and
 
 Some visuals flash on the beat, including hard cuts and bloom. This build has no flash limiter.
 
-Forty-five visuals and six palettes. Backgrounds are a solid void, a gradient dome, a synthwave horizon, and passthrough. Passthrough uses OpenXR. The app does not declare the Android camera permission.
+Sixty visuals and six palettes. Backgrounds are a solid void, a gradient dome, a synthwave horizon, and passthrough. Passthrough uses OpenXR. The app does not declare the Android camera permission.
 ```
 
 ### Category
