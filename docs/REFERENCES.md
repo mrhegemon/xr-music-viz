@@ -2,7 +2,15 @@
 
 Nine references were reviewed on 2026-11-25: the seven GitHub repositories and the two Unity Asset Store listings. GitHub facts (licence, stars, last push) come from the GitHub API. Descriptions come from each repository README.
 
-On 2026-12-02 the five targets Domiii/UnityAudioVisualizer, CristianQiu/Unity-AudioSpectrum-Synthwave, SimpleSpectrum (85294), OfficialIncubo/BeatDrop, and Audio Visualizer (47866) were re-read from public READMEs and store listings. No package was imported and no reference source was copied. See the README review notes.
+On 2026-12-02 the five targets Domiii/UnityAudioVisualizer, CristianQiu/Unity-AudioSpectrum-Synthwave, SimpleSpectrum (85294), OfficialIncubo/BeatDrop, and Audio Visualizer (47866) were re-read from public READMEs and store listings. No package was imported and no reference source was copied. The outcome of that pass:
+
+| Reference | Licence | What we kept using | What we still refuse |
+|---|---|---|---|
+| [Domiii/UnityAudioVisualizer](https://github.com/Domiii/UnityAudioVisualizer) | MIT | Circular layout, level-driven scale. The hanging drops and the pillar field are our geometry. | Their `GetSpectrumData` scripts and the rotating camera |
+| [CristianQiu/Unity-AudioSpectrum-Synthwave](https://github.com/CristianQiu/Unity-AudioSpectrum-Synthwave) | MIT | Third-octave style bands, peak influence, synthwave terrain and sun. | Their URP shaders, Jobs mesh code, music, and font |
+| [SimpleSpectrum 85294](https://assetstore.unity.com/packages/tools/audio/simplespectrum-free-audio-spectrum-generator-webgl-85294) | Asset Store EULA | Log bands, attack/decay, mic, value colour, RMS. | The package. No WebGL build. |
+| [BeatDrop](https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer) | BSD-3-Clause engine | Beat reaction, circular and spherical waves, hard cuts. | MilkDrop engine, presets, Spout, webcam |
+| [Audio Visualizer 47866](https://assetstore.unity.com/packages/tools/audio/audio-visualizer-47866) | Asset Store EULA | Bass, mid and high beats, several waveform shapes, beat-driven motion. | The package. No offline lookahead beat grid. |
 
 The Asset Store pages were read from their listing data only: title, publisher, price field and a few reviews. Neither package was imported, so nothing below describes their internals.
 

@@ -4,6 +4,8 @@ Captured **5 Dec 2026, morning** (America/Los_Angeles) on LiamBook, Unity **6000
 
 Both HUDs have changed since this capture. The on-screen panel was made compact and DPI-scaled, and the whole of each row is now the button. The world HUD was rebuilt as a room-anchored lectern panel, gained point-and-pinch rays, and its background button is now labelled Backdrop. The shots and captions on the pages that have them (desktop, iOS AR, visionOS) show the earlier layouts and have not been re-captured.
 
+On 8 Dec 2026 the on-screen panel was replaced by UI Toolkit controls: a bottom dock, a scene browser, and Look and source sheets. A built desktop player drove them with a virtual mouse and keyboard and passed all 15 checks of its UI self-test, in the desktop layout and with the phone layout. The headset panel is unchanged. The pages below predate that change; current screenshots are in [docs/media](../media/).
+
 Each file below is one device. Shots are one UI surface or one panel state, not a single frame of the whole scene. Where a target did not produce pixels, the page says so.
 
 | Device | What was captured | Page |
@@ -49,6 +51,6 @@ am start -n com.mrhegemon.xrmusicviz/com.unity3d.player.UnityPlayerGameActivity 
 
 `uiCapture=persistent` writes `ui-screens/` under the app's external files directory and copies the same files to `/sdcard/Download/xrmusicviz-ui/` when that directory is writable. A file named `ui-capture.request` in persistent data also starts the tour.
 
-States, in order: on-screen panel, world HUD, source, visual + palette, Feel Calm, Feel Normal, Feel Live, music meter (demo signal, waits for a BEAT frame), background, recenter, loopback. On Flat and Augmented, panel shots hide the world HUD and the world-HUD shot hides the screen panel, so each file is one surface. In play the on-screen panel is drawn on Flat and Augmented, and the world HUD is in the scene in every mode. In an Immersive session with an active XR device the on-screen panel is not drawn, and the world HUD is the UI.
+States, in order: on-screen panel, world HUD, source, visual + palette, Feel Calm, Feel Normal, Feel Live, music meter (demo signal, waits for a BEAT frame), background, recenter, loopback. On Flat and Augmented, panel shots hide the world HUD and the world-HUD shot hides the screen panel, so each file is one surface. In play the on-screen panel is drawn on Flat and Augmented. Since 8 Dec 2026 the world HUD is shown only in an Immersive session; when this was captured it was in the scene in every mode. In an Immersive session with an active XR device the on-screen panel is not drawn, and the world HUD is the UI.
 
 Do not pass `-quit` to `-runTests`. Do not enable the Quest OpenXR, ARCore, and Android XR loaders in one Android settings asset. Do not assign SimulationLoader beside the Standalone OpenXR loader.

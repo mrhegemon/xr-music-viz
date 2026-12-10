@@ -1,283 +1,232 @@
+<img src="Assets/XrMusicViz/Icon/icon-1024.png" width="112" alt="XR Music Viz icon">
+
 # XR Music Viz
 
-A 3D music visualization suite for XR that reacts to live audio. Overhead chandelier visuals in AR passthrough and VR, with a flat fallback everywhere.
+A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 60 scenes: spectrum displays, waves, light shows, creatures you can touch, and hanging mobiles. On a headset the scene hangs overhead in passthrough. On a phone in AR it floats in front of you. On a desktop you orbit it with the mouse.
 
-**Status:** overhead chandeliers plus the room-scale Tónandi organisms and four flocks, for Quest, phone AR, Android XR, visionOS (windowed), the macOS OpenXR simulator, and a resizable desktop window. Forty-five visuals, six palettes, four backgrounds. Hands poke and pinch when a headset is tracking; the on-screen panel covers desktop and phones. The plan is in [docs/PLAN.md](docs/PLAN.md). A 2026-12-02 reference re-review is in [Review notes](#review-notes-2026-12-02).
+![Scenes](docs/media/scenes.jpg)
 
-**Targets:** Meta Quest 3 · Android AR (ARCore) · Android XR · iOS AR (ARKit) · visionOS (windowed) · macOS Meta XR Simulator.
+![Desktop controls](docs/media/ui-desktop.jpg)
 
-![Platform coverage matrix](docs/media/platform-matrix.svg)
+![Scene browser](docs/media/ui-browser.jpg)
 
----
+![Phone controls](docs/media/ui-phone.jpg)
 
-## Platform matrix
+## Quick start
 
-| Platform | Menu / batch | XR | Mic + Loopback | Status |
-|---|---|---|---|---|
-| **Quest 3** | Build Quest APK | OpenXR + Meta | mic + best-effort AudioPlaybackCapture | APK built · ran on hardware |
-| **Android AR** | Build Android AR APK | ARCore | mic + MediaProjection loopback (API 29+) | APK built · ran on XR_Glasses AVD |
-| **Android XR** | Build Android XR APK | OpenXR + Android XR | same Android mic/loopback perms | APK installs · need physical HMD (emulator has no Unity OpenXR) |
-| **iOS AR** | Build iOS… / Simulator | ARKit | mic only (no 3P system audio) | Simulator launch OK · device AR next |
-| **visionOS** | Build visionOS… | Windowed player | mic only (no 3P system audio) | Simulator Flat OK · PolySpatial needs Unity Pro |
-| **macOS simulator** | Build macOS Simulator Player | Standalone OpenXR + Meta | mic + BlackHole/Multi-Output loopback | Meta XR Simulator OK |
+1. Open the project in Unity **6000.3.14f1** (Unity 6.3). Packages import on first open, which needs network access.
+2. Open `Assets/Scenes/Main.unity` and press **Play**. On the first run the app loops the bundled track Dopamine and shows Crown Bars. Later runs start with the scene, palette, backdrop, feel, volume, auto-advance setting and audio source you used last. System audio is not restored. The choices live in Unity PlayerPrefs, so **Edit > Clear All PlayerPrefs** gives you the first run again.
+3. Press **Tab** to browse scenes, **→** and **←** to step through them. If keys do nothing in the editor, click the Game view first.
 
-Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review package: `docs/all-devices-readme.md` · `media/asap-devices/` (Cursor Project store, not this git tree).
+If an OpenXR runtime is active on your machine (the Meta XR Simulator, for example), Play starts the headset mode instead. There are no on-screen controls in that mode, so Tab, H and Esc do nothing, the mouse does not orbit and your saved choices are not restored. The world panel and the other keys below still work. To get the desktop view, switch that runtime off, turn off **Initialize XR on Startup** for Standalone in XR Plug-in Management (Apply Project Setup turns it back on), or use the desktop window player.
 
-### Screenshots
-
-| Quest 3 | visionOS Simulator | iOS Simulator |
-|---|---|---|
-| ![Quest 3 running](docs/media/quest-3-running.png) | ![visionOS Simulator](docs/media/visionos-simulator-running.png) | ![iOS Simulator home](docs/media/ios-simulator-home.png) |
-
-| Android AR (AVD) | Android XR Flat (AVD) | VR chandelier |
-|---|---|---|
-| ![Android AR](docs/media/android-ar-running.png) | ![Android XR Flat](docs/media/android-xr-flat-running.png) | ![VR room Crown Bars](docs/media/viz-vr-room.png) |
-
-| Crown Bars | Multi-ring spectrum | Radial Bars |
-|---|---|---|
-| ![Crown Bars](docs/media/viz-crown-bars.png) | ![Multi-ring](docs/media/viz-multi-ring.png) | ![Radial Bars](docs/media/viz-radial-bars.png) |
-
----
-
-## What works today
-
-- **Audio sources:** live microphone (capture buffer, no playback), deterministic demo signal, **Loopback / system audio** (YouTube/Spotify/browser where the OS allows), and seven bundled sample tracks (Dopamine, Elevation, Fading Horizon, Lose You, Sunfade, Te Quiero, Teddy Bear). The app starts on Dopamine. `[S]` cycles the rest. Credits and the ID3 copyright tags are in [docs/LICENSING.md](docs/LICENSING.md).
-- **Analysis:** Hann-windowed FFT (2048), 48 log-spaced bands from 40 Hz to 16 kHz, smoothing with attack and release, auto gain, loudness, RMS, onset strength, bass/mid/treble, spectral centroid, waveform buffer, and bass/mid/treble beat detectors with a decaying pulse.
-- **Visualizations:** 45 modes. Indices 0–21 are the shipped chandeliers (Radial Bars at 20, Spectrogram Panel at 21). Tónandi organisms stay at 22–28. The twelve expansion chandeliers follow at 29–40. Four flocks follow at 41–44.
-- **Look:** six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito colour-blind-safe, Mono). Backgrounds: Solid, Gradient dome, Synthwave sun/horizon, Passthrough. Solid / Gradient / Synthwave show a simple VR room cue on desktop and in VR. Passthrough hides it.
-- **Input:** hands-first in XR (poke or point-and-pinch at the HUD, pinch grab, two-hand scale), Quest controllers (A/B/X/Y whether or not the hand-tracking subsystem is running; aim at the HUD and press grip or trigger only while it is not), keyboard, and the on-screen buttons. A tap outside the panel still cycles visuals.
-- **UI:** world-space HUD and an on-screen panel. Both show source, visual, palette, background, feel, pin, and recenter.
-- **XR modes:** Flat (desktop / windowed visionOS), Immersive (OpenXR: Quest, Android XR, macOS simulator), Augmented (ARKit / ARCore camera background).
-
-## Visualizations
-
-Overhead chandeliers hang above the head (AR passthrough or VR void). Cycle with **[V]** / tap / right B. Palettes **[P]**, sources **[S]** are unchanged.
-
-| Cluster | Modes |
-|---|---|
-| Spectrum fixtures | Crown Bars, Multi-Ring Spectrum, Pillar Field, Radial Bars |
-| Waves / terrain | Ripple Terrain, Dual-Hub Wave Bridge, Circular Wave Halo, Sphere Wave Cage, Synthwave Canopy, Spectrogram Canopy / Panel, **Wave Curtain** |
-| Particles / bloom / trails | Orbital Particle Orb, Jagged Neon Ribbons, Pulse Starburst, Hard-Cut Burst, Bloom Nova, Particle Cascade Canopy, Aurora Ribbon Bloom, **Comet Halo**, **Rain Veil** |
-| Stem / feedback layers | Spiral Ribbons, Tiered Halos, Stem Band Layers, Feedback Trail Vortex |
-| Tónandi organisms (22–28) | **Filament Meadow**, **Crimson Branch**, **Tendril Quartet**, **Lumen Trail**, **Wire Terrain**, **Neural Veil**, **Tónandi Grove** |
-| Expansion chandeliers (29–40) | **Crystal Drops**, **Helix Lanterns**, **Pendulum Crown**, **Arc Lattice**, **Lotus Canopy**, **Comet Halo**, **Rain Veil**, **Kaleidoscope Fan**, **Gyro Gimbal**, **Constellation Mobile**, **Wave Curtain**, **Chroma Flower** |
-| Flocks (41–44) | **Spore Flock**, **Lantern School**, **Kite Swarm**, **Firefly Drift** |
-
-FX helpers live in `VisualUtil` (rich particles with trails, motion trails, additive bloom shells, feedback afterimage buffers). Clears stay black/transparent for passthrough — viz draws only emissive geometry.
-
-### Tónandi creatures
-
-Six organisms at indices 22–28. Indices 0–21 are unchanged (Filament Meadow is 22, Neural Veil is 27, Tónandi Grove is 28). The twelve expansion chandeliers follow at 29–40. Same overhead anchor (~1.75 m up, ~0.85 m forward) in AR passthrough, the VR room, and the desktop player. Names show on the world HUD and the on-screen panel. Cycle with **[V]** / tap / right B. They read the existing analyzer only (log bands, beats, waveform, RMS, centroid).
-
-| # | Name | Audio | Hands |
-|---|---|---|---|
-| 22 | Filament Meadow | Bass sways the blades, mids flutter the tips, treble lifts motes | A nearby pointer parts the blades |
-| 23 | Crimson Branch | Mids lengthen limbs, beats pulse the ground ring, treble spins seeds | The nearest limb bends toward the pointer |
-| 24 | Tendril Quartet | Four creatures: bass, low-mid, high-mid, treble | The nearest creature reaches toward the pointer |
-| 25 | Lumen Trail | RMS thickens the stroke, centroid colours it, beats throw sparks | Hand draws by presence; controller grip or mouse button lays the stroke |
-| 26 | Wire Terrain | Spectrum columns lift the triangulated sheet | A push raises a mound; a pinch pulls those wires higher |
-| 27 | Neural Veil | Treble extends the inner filaments; bass swells the membrane | A nearby hand draws the membrane toward the pointer |
-| 28 | Tónandi Grove | All six at once, room scale | Same pointer, each organism in its own place |
-
-The grove is the scene-sized mode: a meadow about 6.5 m across, a wire sheet about 6.6 m across, a branch and ring a couple of metres tall, and the other organisms spread through that volume. Strands are ribbon meshes, so the whole grove stays under about 70 renderers. That fits the plan ceilings for Quest 3 (150 draws / 200k triangles, 72 Hz floor) and phones (100 draws / 150k triangles), and it fits XREAL Aura (Snapdragon Reality Elite, 1920×1200 per eye, 70° view, up to 120 Hz). Aura is optical see-through with a narrower view, so the content is emissive ribbons you turn and walk through, not a solid wall. The 70° cone does not hold the whole field at once.
-
-The three touch creatures are **Lumen Trail**, **Wire Terrain**, and **Neural Veil**. On desktop the mouse is mapped into the chandelier volume (a level gaze never hits the overhead plane). Hold the left button to pinch or draw. In XR the same path uses the hands pointer: XR hands while the hand-tracking subsystem is running, otherwise the controllers. The chandelier does not spin the camera.
-
-### Flocks
-
-Four schools appended after Chroma Flower. They share one steering model: separation, alignment, and cohesion. Bass sets cruise speed, mids tighten the school, treble pushes neighbors apart, and a beat adds a dash. A nearby pointer scatters them. A pinch draws them in.
-
-| # | Name | Body | Steering |
-|---|---|---|---|
-| 41 | Spore Flock | 48 short motes in a tight ball | Strong cohesion, short neighbor range |
-| 42 | Lantern School | 36 longer ribbons with a forward bias | Alignment leads |
-| 43 | Kite Swarm | 24 wide kites on a flat plane | Wider spacing, tails stay level |
-| 44 | Firefly Drift | 40 slow blinkers that bob | Soft alignment, treble sets the blink |
-
-Gallery (sim renders of the shipped geometry — the same positions the ribbons use — not headset captures; Unity 6000.3.14f1 was not available to record the player):
-
-![Tónandi Grove](docs/tonandi/media/tonandi-grove.gif)
-
-| Clip | Still (hand in frame) | Doc |
-|---|---|---|
-| [Filament Meadow](docs/tonandi/media/filament-meadow.mp4) | ![meadow](docs/tonandi/media/filament-meadow-hand.png) | [creatures](docs/tonandi/creatures.md) |
-| [Crimson Branch](docs/tonandi/media/crimson-branch.mp4) | ![branch](docs/tonandi/media/crimson-branch-hand.png) | [creatures](docs/tonandi/creatures.md) |
-| [Tendril Quartet](docs/tonandi/media/tendril-quartet.mp4) | ![quartet](docs/tonandi/media/tendril-quartet-hand.png) | [creatures](docs/tonandi/creatures.md) |
-| [Lumen Trail](docs/tonandi/media/lumen-trail.mp4) | ![trail](docs/tonandi/media/lumen-trail-hand.png) | [hands](docs/tonandi/hands.md) |
-| [Wire Terrain](docs/tonandi/media/wire-terrain.mp4) | ![wire](docs/tonandi/media/wire-terrain-hand.png) | [hands](docs/tonandi/hands.md) |
-| [Neural Veil](docs/tonandi/media/neural-veil.mp4) | ![veil](docs/tonandi/media/neural-veil-hand.png) | [hands](docs/tonandi/hands.md) |
-| [Tónandi Grove](docs/tonandi/media/tonandi-grove.mp4) | ![grove](docs/tonandi/media/tonandi-grove-hand.png) | [devices](docs/tonandi/devices.md) |
-
-Full write-up, tables, and embedded clips: [docs/tonandi/README.md](docs/tonandi/README.md).
-
-Review stills (concept previews; swap for Editor captures when available):
-
-![Crown Bars FX](docs/asap-viz/crown-bars-fx-preview.jpg)
-
-![Bloom Nova](docs/asap-viz/bloom-nova-preview.jpg)
-
-![Stem Band Layers](docs/asap-viz/stem-band-layers-preview.jpg)
-
-![Feedback Trail Vortex](docs/asap-viz/feedback-trail-vortex-preview.jpg)
-
-![Particle Cascade Canopy](docs/asap-viz/particle-cascade-canopy-preview.jpg)
-
-![Aurora Ribbon Bloom](docs/asap-viz/aurora-ribbon-bloom-preview.jpg)
-
-Layout previews of the twelve new fixtures (drawn from the same geometry; not a headset capture):
-
-![Twelve new chandeliers](docs/expansion-review/04-expansion-sheet.png)
-
-![Crystal Drops](docs/expansion-review/05-crystal-drops.png)
-
-![Desktop room](docs/expansion-review/03-desktop-vr-room.png)
+To build a standalone desktop app, use **XR Music Viz > Build Desktop Windowed Player**. On macOS the result is `Builds/Desktop/XRMusicViz.app` (on Windows `Builds/Desktop/XRMusicViz.exe`). It is a development build and contains all seven bundled tracks, so read [Music and licence](#music-and-licence) before you share one.
 
 ## Controls
 
-| Action | Hands | On-screen | Keyboard | Touch | Quest controllers |
-|---|---|---|---|---|---|
-| Next audio source (Mic / Demo / **Loopback** / clips) | Poke **Source** | **Source** row | `S` | | Right primary (A) |
-| Next visualization | Poke **Visual** | **Visual** row | `V` | Tap outside the panel | Right secondary (B) |
-| Previous visualization | | | `,` | | |
-| Feel (Calm / Normal / Live) | Poke the Feel button (it shows the current feel) | **Feel** row | `[` `]` | | |
-| Next palette | Poke **Palette** | **Palette** row | `P` | | Left primary (X) |
-| Next background | Poke **Backdrop** | **Background** row | `B` | | Left secondary (Y) |
-| Recentre overhead | Poke **Recenter** | **Recenter** row | `R` | | Menu button |
-| Pin / unpin | Poke **Pin** (it reads **Unpin** while pinned) | **Pin** row | `G` | | |
-| Move chandelier | Pinch near stage | | | | Grip near stage |
-| Scale chandelier | Two-hand pinch | | | | Two grips near stage |
+### Desktop
 
-The Feel row is the music meter: bass, mid, and treble, the tempo once a few beats land, and how hard the chandelier reacts. Calm is the reduced-motion end. Live pushes peaks to full. It does not spin the view. On the world HUD the same meter line sits under its four value rows, and its Feel plate shows only the current feel.
+The dock at the bottom holds the scene name and group (click it to browse), previous and next scene, auto-advance, previous track, play/pause and next track, the current source (a track's title and artist, or Microphone, Test signal or System audio, with the tempo in bpm once one is found), a three-bar level meter (bass, mid, treble) and a volume slider (shown when the source is a track). A second row has **Music** (pick the audio source), **Look** and a hide button. **Look** has palette, backdrop and feel, plus **Recentre view** and **Surprise me** (a random scene).
 
-In a headset (an Immersive session with an active XR device) the on-screen panel is not drawn and the controls are a world-space panel. It is placed in front of you, a little below eye line and tilted back like a lectern, and then stays where it is in the room. It is placed in front of you again when you press its **Recenter** button, and also if you end up far from it or it sits far below eye line. A fingertip or controller tip presses a button by touching it. Starting a pinch on a hand, or pressing grip or trigger on a controller, also presses the button the aim ray is on. Hands are used while the hand-tracking subsystem is running, and controllers otherwise. On desktop, phones, and windowed visionOS the on-screen panel is the main control.
+Play/pause is greyed out unless the source is a track. With the microphone, test signal or system audio, the previous and next track buttons start the last track.
 
-The recentre inputs differ. **Recenter** on the world HUD unpins the chandelier, puts it back overhead, and brings the world HUD panel back in front of you. The **Recenter** row on the on-screen panel unpins the chandelier and puts it back overhead, and does not ask the world HUD panel to move. `R` and the Menu button put the chandelier back overhead only, and do nothing while it is pinned.
+The dock fades away after 6 seconds without mouse movement and returns when you move the mouse. The hide button, or **H**, puts it away until you press **H** or click the **Controls** button that appears at the bottom right when you move the mouse. The dock stays up while a panel is open.
 
-![On-screen panel](docs/expansion-review/01-hud-desktop.png)
+| Mouse | |
+|---|---|
+| Drag | Orbit the scene with either button (creature scenes: right button only) |
+| Scroll | Zoom |
+| Hover, or hold left button | Touch creature scenes. Hovering is a light touch and holding is full strength. In the four flock scenes hovering pushes the creatures away and holding pulls them toward the pointer. Lumen Trail only draws while the button is held |
 
-![World-space HUD](docs/expansion-review/02-hud-world.png)
+| Key | Action |
+|---|---|
+| `→` `V` / `←` `,` | Next / previous scene |
+| `Tab` | Scene browser |
+| `A` | Auto-advance on or off. The next scene starts on the first beat after 28 s, or at 34 s if no beat comes. With the Calm feel there are no beats, so it is always 34 s |
+| `Space` | Pause or resume the track. With the microphone, test signal or system audio it starts the last track |
+| `S` | Next audio source |
+| `P` | Next palette |
+| `B` | Next backdrop |
+| `[` `]` | Previous / next feel: Calm, Normal, Live |
+| `R` | Reset the view |
+| `H` | Hide or show the controls |
+| `Esc` | Close the open panel |
+| `G` | Pin or unpin the stage (headset and AR) |
+| `T` | Switch between passthrough and the Solid backdrop (headset and AR) |
 
-Both images were added on 3 Dec 2026 in `docs/expansion-review`, before the changes described here, and do not show the current panels. In the on-screen panel each whole row is now the button (the separate Next, Toggle and Place buttons are gone), and there is a seventh row, Feel. The world HUD is now the room-anchored lectern panel described above, with seven buttons: Source, Visual, Palette, Backdrop (Background in the image), Feel (its plate shows the current feel), Recenter, and Pin (it reads Unpin while pinned). It no longer shows the "Recenter places it overhead" hint.
+The scene browser filters by group (All, Spectrum, Waves, Light, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 60 scenes.
 
-Overhead chandeliers sit above and slightly forward after startup. Recentre or grab/pin if you move. Hands UX details: Project store `docs/hands-ux.md` (screenshots in `media/asap-ux/`).
+Calm, Normal and Live scale how strongly the scenes react. Calm switches off the beat-triggered bursts and cuts and drops every other reaction to 45%, so pick it if flashing lights bother you. It tones the flashing down but does not remove all of it. The first-run hint says so.
 
-## Requirements
+### Phone
 
-- **Device targets:** Meta Quest 3; iPhone 12+ on iOS 15+; Pixel 7+ / Galaxy S22+ for phone AR; Android XR headset for true Android XR; Apple Vision Pro Simulator for visionOS windowed; macOS host for Meta XR Simulator; desktop windowed player (Windows, macOS, Linux). Phone AR turns on the AR Foundation camera background. **XR Music Viz > Build Desktop Windowed Player** stays Flat (no OpenXR). The macOS simulator build is separate and still starts OpenXR.
-- **Unity 6000.3.14f1** (Unity 6.3) — match this minor so `Packages/manifest.json` resolves as tested.
-- **Unity Hub modules:** Android Build Support (Quest + Android), iOS, visionOS. macOS Standalone for the simulator player.
-- Quest: Meta developer account + developer mode on the headset.
+Tap the scene to hide or show the controls. They also fade away by themselves after a few seconds, so a tap often brings them back. A tap while the browser or a sheet is open only closes it. Without AR, drag to orbit and pinch to zoom. In the creature scenes a one-finger drag touches the creatures, so only the pinch moves the view there. In AR the scene is placed in front of the camera when the app starts and stays fixed in the room as you move the phone. **Look > Recentre view** brings it back in front of you and unpins it.
 
-## How to run
+### Headset
 
-1. Open the project in Unity Hub with **6000.3.14f1**. Packages import on first open.
-2. Open `Assets/Scenes/Main.unity` and press **Play**. Demo signal runs until microphone access is granted.
-3. Use the keys in the table above.
-4. Recreate player settings / scene / materials: **XR Music Viz > Apply Project Setup** (safe to re-run). Apple mic/camera strings + macOS entitlements: **XR Music Viz > Apply Apple Platform Capabilities**.
-5. Build targets (each switches the right XR profile). Desktop windowed is **Build Desktop Windowed Player** (`Builds/Desktop/`).
+A control panel sits in front of you, a little below eye level: **Source, Visual, Palette, Backdrop, Feel, Recenter, Pin**. It also shows the current source, scene, palette and backdrop, and a music line with the feel, bass, mid and treble bars, the tempo and a beat flag. The Feel button shows the current feel, and Pin reads Unpin while the scene is pinned. Poke a button with a fingertip, or point at it and pinch.
 
-| Target | Menu | Output |
-|---|---|---|
-| Quest 3 | Build Quest APK | `Builds/Quest/XRMusicViz.apk` |
-| Android AR | Build Android AR APK | `Builds/AndroidAR/XRMusicViz.apk` |
-| Android XR | Build Android XR APK | `Builds/AndroidXR/XRMusicViz.apk` |
-| iOS | Build iOS Xcode Project / Simulator | `Builds/iOS` or `Builds/iOSSimulator` |
-| visionOS | Build visionOS Xcode Project | `Builds/visionOS` |
-| macOS / Meta XR Sim | Build macOS Simulator Player | `Builds/Simulator/XRMusicViz.app` |
-| Desktop windowed | Build Desktop Windowed Player | `Builds/Desktop/` |
+The panel stays where it is in the room. It moves back in front of you when you press **Recenter**, when you are more than 1.3 m from it, or when it is more than 75 cm below your eyes. The scene hangs about 2 m above your head. You can grab the scene with a pinch (hands) or the grip or trigger (controllers) when your fingertip or controller is within about 0.55 m sideways and 0.75 m up or down of its centre, and two hands scale it between 0.45 and 2.4 times. At the default placement the centre is about 2 m above your eyes, which is out of reach. **Pin** switches grabbing off. **Recenter** unpins the scene and puts it back overhead.
 
-Install Quest with `metavr app install Builds/Quest/XRMusicViz.apk`. Batch `-executeMethod` names live in [docs/NOTES.md](docs/NOTES.md).
+| Controller | Action |
+|---|---|
+| Right A / B | Next source / next scene |
+| Left X / Y | Next palette / next backdrop |
+| Menu (left controller) | Put the scene back overhead. The scene does not move while it is pinned |
+
+The panel reads hands while the hand-tracking subsystem is running and controllers while it is not. The word in its top-right corner says which. With controllers, aim at a button and pull the grip or trigger, or touch it with the controller tip. A, B, X, Y and Menu work either way. How the switch behaves on a real headset is not recorded.
+
+The headset has no scene browser yet, so **Visual** and **B** only step forward. It has no volume control, and nothing in the app asks for the microphone there: allow it for the app in the headset's settings first.
+
+## Scenes
+
+| Group | Scenes |
+|---|---|
+| **Spectrum** | Crown Bars, Multi-Ring Spectrum, Spectrogram Canopy, Pillar Field, Synthwave Canopy, Hard-Cut Burst, Radial Bars, Spectrogram Panel, Kaleidoscope Fan, Skyline Equalizer, Crystal Garden |
+| **Waves** | Ripple Terrain, Dual-Hub Wave Bridge, Jagged Neon Ribbons, Spiral Ribbons, Tiered Halos, Circular Wave Halo, Sphere Wave Cage, Aurora Ribbon Bloom, Wave Curtain, Aurora Veil, Ripple Pool, Silk Waves, Phosphor Scope, Halftone Pulse, Ink Marble |
+| **Light** | Orbital Particle Orb, Pulse Starburst, Bloom Nova, Stem Band Layers, Feedback Trail Vortex, Particle Cascade Canopy, Spiral Galaxy, Resonance Orb, Portal Rings, Mandala, Beat Fireworks, Laser Hall, Flow Storm |
+| **Creatures** | Filament Meadow, Crimson Branch, Tendril Quartet, Lumen Trail, Wire Terrain, Neural Veil, Tónandi Grove, Spore Flock, Lantern School, Kite Swarm, Firefly Drift |
+| **Mobiles** | Crystal Drops, Helix Lanterns, Pendulum Crown, Arc Lattice, Lotus Canopy, Comet Halo, Rain Veil, Gyro Gimbal, Constellation Mobile, Chroma Flower |
+
+Within a group the scenes are listed in catalog order. The browser and the arrow keys use that order across all five groups, so the groups are mixed.
+
+The creature scenes react to a mouse, a finger, hands or controllers. In a headset the stage hangs about 2 m above your head, so you reach up to touch the creature scenes and the higher ones are out of reach. Tónandi Grove is the exception: it stands on the floor around you, in a headset and in phone AR. See the [gap analysis](docs/GAP-ANALYSIS.md). The pages under [docs/tonandi](docs/tonandi/README.md) describe the first version of the Tónandi scenes, and their sizes and ranges are out of date.
+
+Six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito, Mono) and up to five backdrops apply to every scene. Okabe-Ito is built from the Okabe-Ito colour-blind-friendly set. A desktop window or a phone without AR offers four backdrops (Solid, Gradient, Synthwave, Stars). Headsets and phone AR add Passthrough.
+
+Desktop, phone and windowed visionOS remember your last scene, palette, backdrop, feel, volume, auto-advance setting and audio source. System audio is not restored. A headset starts the same way every time: Crown Bars, Synthwave, passthrough, Normal feel and the first bundled track.
+
+## Audio
+
+| Source | Where it works |
+|---|---|
+| Bundled tracks (seven) | Everywhere. They loop, and volume only affects tracks |
+| Test signal | Everywhere. A built-in 120 bpm beat that makes no sound |
+| Microphone | Wherever there is an input device and access is allowed. No run with a real microphone is recorded. Android phones ask when you pick it in the source list. macOS and iOS ask on first use (the usage text is set, but nobody has recorded the prompt). The headset panel never asks, and its Source button skips the microphone until access has been granted |
+| System audio (loopback) | macOS through a virtual device such as BlackHole. It is read through the microphone API, so macOS microphone access applies. In the macOS editor it feeds the analyzer a simulated 220 Hz tone, with no sound, unless such a device is present. Other editors always use the tone. Unproven on Android and Quest (a Quest 3 reached the permission prompt and nothing after it is recorded), although the source is still offered there. Not offered on iOS, visionOS, Windows or Linux |
+
+The headset panel calls these sources Demo signal, Loopback and Clip (file name).
+
+The analyzer runs a 2048-sample FFT on the newest audio each frame and groups it into 48 log-spaced bands from 40 Hz to 16 kHz. It applies automatic gain, detects beats separately in the bass, mid and treble ranges, tracks a loudness envelope and estimates tempo from the gaps between bass beats. The tempo is folded into 80 to 160 bpm, so a slow track reads as its double.
+
+### Loopback / system audio
+
+Setup and platform limits are in [docs/LOOPBACK.md](docs/LOOPBACK.md). That page calls Quest best effort, and its platform matrix image labels Android as supported. No file in this repository records a successful capture of real system audio on any platform, so treat all of it as unproven.
+
+## Platforms
+
+| Target | Build menu | Output | State |
+|---|---|---|---|
+| Desktop window | Build Desktop Windowed Player | `Builds/Desktop/XRMusicViz.app` (macOS) | Built and run on macOS. The UI self-test passes in the built app |
+| Quest 3 | Build Quest APK | `Builds/Quest/XRMusicViz.apk` | An earlier version ran its test tour on a Quest 3 (5 Dec 2026). A headset capture from that day shows the panel working in passthrough ([image](docs/ui/images/quest-world-hud.jpg)). The rule that moves the panel back to you came after that capture. The scenes, analyzer and look have changed too, and none of that has been run on a headset |
+| Android AR | Build Android AR APK | `Builds/AndroidAR/XRMusicViz.apk` | An earlier version started in the Android XR emulator. No run on a phone is recorded |
+| Android XR | Build Android XR APK | `Builds/AndroidXR/XRMusicViz.apk` | Installs and starts on an XREAL Android XR puck. The window closes within a second, before the UI draws. The Android XR emulator cannot run Unity OpenXR sessions |
+| iOS device | Build iOS Xcode Project | `Builds/iOS` | No run on an iPhone is recorded |
+| iOS Simulator | Build iOS Simulator Xcode Project | `Builds/iOSSimulator` | An earlier version ran in the iPhone 17 Pro simulator, without the ARKit camera |
+| visionOS | Build visionOS Xcode Project | `Builds/visionOS` | Windowed only, and the menu item builds for the simulator. An earlier version ran in the Apple Vision Pro simulator |
+| Meta XR Simulator | Build macOS Simulator Player | `Builds/Simulator/XRMusicViz.app` | `docs/NOTES.md` records an undated pass for this build with the Meta XR Simulator runtime active. No run is described |
+
+All menus are under **XR Music Viz**. Commands for batch builds, the flags they take and the launch steps for a Quest are in [docs/BUILDING.md](docs/BUILDING.md).
+
+- Menu builds are development builds. Batch builds are development builds unless you pass `-development 0`. Nothing here is store-ready: Android APKs are signed with Unity's default debug keystore, and the iOS and visionOS projects use automatic signing with the team set in `ProjectSetup.cs`. The macOS player's ad hoc signature does not survive the build; see BUILDING.md.
+- After building Android AR or Android XR, run **Apply Project Setup** before building the Quest APK from the menu, or the APK keeps the other profile. The Quest batch method does this for you.
+- Install on a Quest in developer mode with `metavr app install Builds/Quest/XRMusicViz.apk`.
+- **XR Music Viz > Apply Project Setup** sets player settings, the XR loaders and OpenXR features, imports the seven bundled tracks, applies the app icons (visionOS keeps Unity's placeholder) and updates `Assets/Scenes/Main.unity`. It creates the `Bar` and `TexturedUnlit` materials if they are missing and leaves existing ones alone. It is safe to run again, and each run overwrites hand-edited values for the settings it sets. **Apply App Icons** reassigns the icons. **Apply Apple Platform Capabilities** writes the microphone and camera usage strings into the iOS player settings and the matching project fields. iOS, visionOS and macOS builds also merge them into `Info.plist` after the build.
 
 ## Tests
 
-EditMode covers FFT, analyzer, beat detector, audio readers, HUD copy, device rules, the six Tónandi creatures (each must move from a fake spectrum and a fake hand point), and a build/tick of each expansion chandelier. PlayMode smoke runs the real app on the demo signal and walks every visual. Catalog order is also checked without the engine:
+Engine-free checks need the .NET 8 SDK:
 
 ```bash
 dotnet run --project tools/EngineFreeChecks
 ```
 
+They check the 60-scene catalog against `MusicVizApp.cs`, HUD wording, screen layout and stage placement rules, device classification, Android launch manifests, the creature and flock simulations, the music readout and the seven bundled tracks.
+
+The Unity tests cover the FFT, the spectrum analyzer, the beat detector, the audio inputs, loopback, shader compilation and the creature simulations. The PlayMode tests run the real app on the test signal, as a headset and as a flat screen, and tick every scene. Do not add `-quit`, or the runner never starts. Unity cannot open a project that another Editor has open:
+
 ```bash
 /Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile tests.log
+```
+
+```bash
 /Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults play.xml -logFile play.log
 ```
 
-Do not add `-quit` to test runs: it exits before the test runner starts. Latest recorded results: [docs/NOTES.md §1](docs/NOTES.md).
+A development desktop player can drive its own on-screen controls with a virtual mouse and keyboard. It sets its own window size, logs `UI-SELFTEST PASS` with the number of checks and exits with 0 when every check passed. On a failed check it logs `UI-SELFTEST FAIL` and exits with 1. It exists only in development players and the editor, it fails on a headset surface because no on-screen controls are built there, and it does not cover touch:
 
-## Repository layout
+```bash
+"Builds/Desktop/XRMusicViz.app/Contents/MacOS/XR Music Viz" -uiSelfTest -logFile selftest.log
+```
+
+Add `-uiHandheld` to run it with the phone layout. To save screenshots of the controls, run the player with `-uiCapture <folder> -uiCaptureQuit`, and optionally `-uiCaptureSize 390x844 -uiHandheld` for a phone.
+
+To render every scene to images (needs a GPU, so no `-nographics`, and no `-quit` either: the capture exits the editor itself with 0 on success, 1 on an error and 2 if it stalls):
+
+```bash
+/Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -projectPath . -executeMethod XrMusicViz.EditorTools.GalleryCapture.CaptureFromBatch -galleryDir Builds/Gallery
+```
+
+For each scene it writes five images: three stills framed on the scene (`-galleryFrames` sets how many), the app's own flat-screen view and the view of a headset user looking up at it. It also writes one `report.json` with renderer, triangle and particle counts, tick time and allocations. Add `-galleryThumbs Assets/XrMusicViz/Resources/Thumbs` to write the scene browser thumbnails, and `-galleryOnly 0,5,12` to render only some scenes.
+
+To redraw the app icon: `python3 tools/icon/make_icon.py Assets/XrMusicViz/Icon` (needs Pillow and numpy). It writes six PNGs: icon-1024, icon-android-legacy, icon-adaptive-background, icon-adaptive-foreground, icon-round and icon-macos.
+
+## Layout
 
 ```
 Assets/
+  Scenes/Main.unity    the only scene
+  Plugins/             Android loopback class and manifest, Apple privacy files
+  StreamingAssets/Audio  empty; a loader for your own tracks exists and is switched off in Main.unity
+  XR/                  loader and settings assets
   XrMusicViz/
-    Core/              engine-free DSP
+    Core/        engine-free code: analysis, the catalog, layout rules, creature and flock simulations
     Runtime/
-      Audio/           IAudioInput: microphone, demo, loopback, clips
-      Visuals/         chandelier + FX helpers + legacy visualizations
-      Look/            palettes and backgrounds
-      App/             MusicVizApp, XR mode detection, Hands (HUD / poke / grab)
-    Editor/            ProjectSetup, per-platform builds, Apple capabilities, HandsUxCapture
+      App/       app flow, on-screen controls (Ui/), headset panel and hands (Hands/)
+      Audio/     microphone, bundled tracks, test signal, loopback
+      Look/      palettes, backdrops, floor
+      Visuals/   one file per scene (the four flocks share FlockVisuals.cs), plus shared drawing helpers
+    Audio/       the seven bundled tracks
+    Icon/        app icons
+    Materials/
+    Resources/   shaders, materials, UI styles and scene thumbnails
+    Editor/      project setup, builds, captures
     Tests/
-  Plugins/
-    Android/           RECORD_AUDIO + MODIFY_AUDIO_SETTINGS (+ Quest VR activity merge)
-    iOS/               PrivacyInfo.xcprivacy
-    OSX/               mic Info.plist strings + audio-input entitlements
-  Scenes/Main.unity
+tools/         engine-free checks, the icon generator, SimGallery (renders the creature simulations to image frames)
 docs/
-  PLAN.md  REFERENCES.md  NOTES.md  LICENSING.md
-  media/                 platform screenshots (asap-devices mirror)
-  asap-viz/              viz FX review stills
 ```
-
-## Loopback / system audio
-
-Drive visuals from music playing in **YouTube, Spotify, or a browser** (or any other app) when the platform allows system capture. Press **`[S]`** / poke **Source** until **Source** reads **Loopback**. Details, platform limits, and setup: [docs/LOOPBACK.md](docs/LOOPBACK.md).
-
-| Platform | Path |
-|---|---|
-| Android 10+ | MediaProjection consent + `AudioPlaybackCapture` (apps may opt out) |
-| Quest | Same Android path, best-effort (opt-outs / headset limits common) |
-| macOS | BlackHole / Multi-Output virtual device (ScreenCaptureKit guidance in the doc) |
-| iOS / visionOS | Not available for third-party apps — use Mic, Demo, or clips |
-
-![Loopback capturing HUD](docs/loopback-audio/hud-loopback-capturing.svg)
-
-![Source cycle including Loopback](docs/loopback-audio/source-cycle.svg)
-
-![Platform matrix](docs/loopback-audio/platform-matrix.svg)
-
-![Permission and device-missing states](docs/loopback-audio/hud-loopback-permission.svg)
-
-## Related docs (Project store)
-
-In the Music Viz XR Cursor Project store (not committed here):
-
-- All-device package — `docs/all-devices-readme.md` · `media/asap-devices/`
-- Loopback / system audio — `docs/loopback-audio.md` · `media/asap-audio/`
-- Viz FX upgrade — `docs/viz-fx-upgrade.md` · `media/asap-viz/`
-- Hands UX — `docs/hands-ux.md` · `media/asap-ux/` (merged via #7)
-- Also: `docs/visualizer-parity.md`, `docs/chandelier-visualizers.md`, `docs/multi-platform-status.md`
 
 ## Privacy
 
-Microphone and loopback audio are analysed **on the device**. They are not recorded, stored, or uploaded. Android / Quest declare `RECORD_AUDIO` (+ MediaProjection consent for loopback); iOS / visionOS / macOS ship microphone usage strings; iOS includes a Privacy Manifest with tracking off.
+Microphone and system audio are analysed on the device. The last four seconds sit in a memory buffer that new audio overwrites. The audio is never written to disk or sent anywhere. The app's own code makes no network calls. It does save your choices (scene, palette, backdrop, feel, volume, auto-advance, source and the first-run hint) in Unity PlayerPrefs.
 
-## Review notes (2026-12-02)
+In phone AR the camera image is drawn behind the scene. The app does not read camera frames in code or send them anywhere, and ARCore and ARKit use the camera for tracking. The screenshot switches (`-uiCapture`, `-captureDir`, an Android intent extra and a `ui-capture.request` file) save screen images to disk, and in AR those include the camera view.
 
-Re-read against current `main`, original code only. Nothing from these projects is vendored.
+On Android and Quest, system audio goes through Android's own capture prompt. On macOS it comes from a virtual input device that you install. The Android manifest declares RECORD_AUDIO, MODIFY_AUDIO_SETTINGS and CAMERA. Unity adds the INTERNET permission to Android development builds, and a release build may get it too, because the clip loader references UnityWebRequest (it reads local files only). Development builds also list the build machine's IP addresses in their `boot.config` and accept Unity profiler and script debugger connections. No release build has been made, so none has been inspected.
 
-| Reference | Licence | What we kept using | What we still refuse |
-|---|---|---|---|
-| [Domiii/UnityAudioVisualizer](https://github.com/Domiii/UnityAudioVisualizer) | MIT | Circular layout, level-driven scale. New hanging drops and the pillar field are our geometry. | Their `GetSpectrumData` scripts and the rotating camera |
-| [CristianQiu/Unity-AudioSpectrum-Synthwave](https://github.com/CristianQiu/Unity-AudioSpectrum-Synthwave) | MIT | Third-octave style bands, peak influence, synthwave terrain and sun, already in the analyzer and Synthwave Canopy. | Their URP shaders, Jobs mesh code, music, and font |
-| [SimpleSpectrum 85294](https://assetstore.unity.com/packages/tools/audio/simplespectrum-free-audio-spectrum-generator-webgl-85294) | Asset Store EULA | Log bands, attack/decay, mic, value colour, RMS. Listing v2.1 (2018) is unmaintained past Unity 5.5. | The package. No WebGL build. |
-| [BeatDrop](https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer) | BSD-3-Clause engine | Beat reaction, circular/spherical waves, hard cuts. README re-read this pass. | MilkDrop engine, presets, Spout, webcam |
-| [Audio Visualizer 47866](https://assetstore.unity.com/packages/tools/audio/audio-visualizer-47866) | Asset Store EULA | Bass/mid/high beats, several waveform shapes, beat-driven motion. The new pendulums, gyro, comets, and wave curtain are that idea in chandelier form. | The package. No offline lookahead beat grid. |
+## Music and licence
 
-Indices 0–21 match what shipped on main (Radial Bars at 20, Spectrogram Panel at 21). Tónandi stays at 22–28. The twelve expansion chandeliers keep their original order and sit at 29–40, after the grove. Putting them at 20–31 would have moved Tónandi off 22–28.
+The bundled tracks are other people's recordings. This project does not relicense them.
 
-## Credits and references
+| Track | Artist | Copyright tag in the file |
+|---|---|---|
+| Dopamine | KV | all rights reserved |
+| Elevation | Damtaro | CC BY-SA |
+| Fading Horizon | Mehul Choudhary | CC BY-NC-SA |
+| Lose You | Hotham | CC BY |
+| Sunfade | Roa | CC BY |
+| Te Quiero | Peyruis | all rights reserved |
+| Teddy Bear | Sakura Girl | CC BY |
 
-Informed by public projects listed in [docs/REFERENCES.md](docs/REFERENCES.md). No code is copied from them.
+**Do not share a build yet.** Each build includes all seven tracks. The owner described the set as CC0 on 3 Dec 2026, and none of the tags above says CC0. Two tracks are all rights reserved, five need the artist credited, and one of those also bars commercial use. Dopamine, one of the all-rights-reserved tracks, is the first track, so it plays on a first run and on every headset run. The on-screen controls list each track's title and artist and the headset panel shows only the file name. There is no credits screen. The tracks are committed to the repository, so making the repository public would publish them too. Details: [docs/LICENSING.md](docs/LICENSING.md).
 
-## Licence
+The code licence has not been chosen. The repository is private and should not be redistributed.
 
-The repository is private and should not be redistributed. Sample tracks and their embedded copyright tags are listed in [docs/LICENSING.md](docs/LICENSING.md). The code licence has not been chosen yet.
+## More
+
+- [Gap analysis](docs/GAP-ANALYSIS.md): what is weak or missing, app-wide and per scene
+- [Building](docs/BUILDING.md): batch builds, flags and the Quest launch steps
+- [Licensing](docs/LICENSING.md) and [loopback audio](docs/LOOPBACK.md)
+- [UI screen audit](docs/ui/index.md): notes for seven devices, with screenshots from 5 Dec 2026 for desktop, iOS and visionOS (editor and simulator frames), taken before the current controls
+- [Plan](docs/PLAN.md) and [notes](docs/NOTES.md): original design and history; parts are out of date
+- [References](docs/REFERENCES.md): projects we learned from. No code is copied from them

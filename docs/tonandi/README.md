@@ -1,5 +1,7 @@
 # Tónandi gallery
 
+> These pages describe the first version of the Tónandi scenes (catalog indices 0 to 28 at the time). Sizes, counts and hand ranges here are out of date: the app now has 60 scenes, the creatures were reworked, a tap on a phone hides the controls instead of changing the scene, and the stage hangs 2 m above the head in a headset. The code is the reference.
+
 Sim renders of the organisms shipped in this repo. Each frame is the geometry `FilamentMeadowSim`, `CrimsonBranchSim`, and the other sims write, which the Unity visuals copy onto ribbon meshes. They are **not** Quest, iPhone, or XREAL captures. Unity 6000.3.14f1 was not installed in the environment that produced these files.
 
 | Doc | What it covers |

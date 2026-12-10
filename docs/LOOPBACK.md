@@ -1,6 +1,6 @@
 # Loopback / system audio input
 
-Checked **2026-12-02** (America/Los_Angeles). Stream ownership: Audio/ + platform loopback adapters. Review screenshots in [`docs/loopback-audio/`](loopback-audio/) (mirrored to Project store `docs/loopback-audio.md` + `media/asap-audio/`).
+Checked **2026-12-02** (America/Los_Angeles). Stream ownership: Audio/ + platform loopback adapters. Illustrations (drawn mock-ups, not captures) in [`docs/loopback-audio/`](loopback-audio/) (mirrored to Project store `docs/loopback-audio.md` + `media/asap-audio/`).
 
 ## Goal
 
@@ -24,14 +24,16 @@ ILoopbackCapture → PcmRingBuffer (mono float) → LoopbackInput.ReadLatest →
 | Platform factory | `LoopbackCaptureFactory.cs` |
 | PCM ring | `Assets/XrMusicViz/Runtime/Audio/PcmRingBuffer.cs` |
 | Android / Quest native | `Assets/Plugins/Android/com/xrmusicviz/loopback/LoopbackCapture.java` |
-| HUD hook | `MusicVizApp.LoopbackHudLine` / `SelectLoopback()` (the on-screen OnGUI panel draws `LoopbackHudLine` under itself while Loopback is selected or not idle, except in an Immersive session with an active XR device; a world-space HUD could bind it, but none does yet) |
+| Status hook | `MusicVizApp.LoopbackHudLine` / `SelectLoopback()`. The on-screen controls show a notice, `System audio: <state>`, while Loopback is the source and capture is not running (`MusicVizApp.CurrentNotice`). The full line is read only by the UI capture tool and the PlayMode tests. The headset panel shows only the state in its Source value, for example `Loopback (capturing)` |
 
 ## Platform matrix
+
+The Android and Quest rows describe what the code is written to do. No file in this repository records a successful capture on either, so treat both as unproven. Android and Quest builds still list the source, and picking it opens Android's screen-capture prompt. The only device run is a Quest 3 on 2026-12-05, which reached the consent prompt and recorded `awaiting permission` (`docs/ui/quest-3.md`). No Android phone run exists.
 
 | Platform | Adapter | Behaviour |
 |---|---|---|
 | **Android 10+ (API 29+)** | `AndroidLoopbackCapture` | MediaProjection consent → `AudioPlaybackCapture` → PCM ring. Apps may **opt out** of capture. |
-| **Quest / Android XR** | `QuestLoopbackCapture` | Same Android path with Quest-specific status strings. Best-effort; many titles opt out; headset OS may limit MediaProjection. |
+| **Quest** | `QuestLoopbackCapture` | Same Android path with Quest-specific status strings. Best-effort; many titles opt out; headset OS may limit MediaProjection. Other Android devices, including Android XR, use `AndroidLoopbackCapture`. |
 | **macOS** | `MacLoopbackCapture` | Best-effort via virtual devices (**BlackHole**, Soundflower, Loopback, Multi-Output / Aggregate). ScreenCaptureKit guidance below. |
 | **iOS / visionOS** | `IosLoopbackCapture` | **Unsupported.** Apple does not allow third-party apps to read other apps’ audio. Source stays out of the `[S]` list. |
 | **Editor** | `SimulatedLoopbackCapture` (or Mac if BlackHole is present) | Exercisable in Play Mode / tests; optional auto tone when nothing pushes PCM. |
@@ -41,7 +43,7 @@ ILoopbackCapture → PcmRingBuffer (mono float) → LoopbackInput.ReadLatest →
 1. Press **`[S]`** (or right primary / A on Quest) until **Source** reads **Loopback**.
 2. Grant the platform prompt (Android/Quest MediaProjection) or ensure a macOS virtual device is routed.
 3. Play music in another app that does **not** opt out of capture.
-4. A line under the on-screen panel shows `Loopback [platform]: capturing — …` (or permission / device errors). The world HUD shows only the state, for example `Loopback (capturing)`, in its Source value; nothing binds the full line (`MusicVizApp.LoopbackHudLine`) to it. The on-screen panel is not drawn in an Immersive session with an active XR device.
+4. While capture is not running, the on-screen controls show a notice such as `System audio: awaiting permission` (or a permission or device error). Once it is capturing the notice goes away. The headset panel shows only the state, for example `Loopback (capturing)`, in its Source value. The on-screen controls are not built in an Immersive session with an active XR device.
 
 ## macOS setup (BlackHole)
 
@@ -82,7 +84,9 @@ Loopback PCM is analysed **on device** only (same as mic). It is not recorded, s
 | EditMode `LoopbackAudioInputTests` | Ring buffer, synthetic PCM → analyzer, permission denial mock, iOS unsupported, source independence, HUD formatter |
 | PlayMode `LoopbackPlayModeTests` | `SelectLoopback`, `[S]` cycle includes Loopback + Demo + Mic, denial HUD string |
 
-## Review screenshots
+## Illustrations
+
+These are drawn mock-ups, not captures. They show the intended wording and predate the current controls, so the status lines and key hints in them are out of date.
 
 | File | What it shows |
 |---|---|

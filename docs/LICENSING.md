@@ -1,6 +1,8 @@
 # Licensing
 
-Status as of 2026-11-26. The repository is private.
+Status as of 2026-12-08. The repository is private.
+
+The 2026-11-26 decision in `PLAN.md` (D11) and `NOTES.md`, to license the demo music under PolyForm Noncommercial 1.0.0, is superseded by the 2026-12-03 request below. Nothing has replaced it with a decision that fits the tags in the files.
 
 | Material | Licence | Notes |
 |---|---|---|
@@ -13,13 +15,21 @@ Status as of 2026-11-26. The repository is private.
 
 ## About PolyForm Noncommercial 1.0.0
 
+Kept for the record. The 2026-11-26 decision to use this licence for the demo music is superseded (see the top of this page), and the code licence is still not chosen, so it applies to nothing in this repository today.
+
 It allows copying, modification and use for noncommercial purposes. It does not allow commercial use. It is not an open-source licence. Read the licence text before relying on it.
 
 ## Bundled tracks
 
 Seven sample tracks live in `Assets/XrMusicViz/Audio` and are assigned on `Main.unity`, in this order, so a player build includes them and the app starts on the first clip. `[S]` / Source still cycles Microphone, Demo, Loopback, then these clips.
 
-The owner described the set as CC0 on 2026-12-03. The ID3 copyright tag in the file is not CC0 for every track. Those tags were left as they arrived. This project does not relicense the recordings.
+The owner described the set as CC0 on 2026-12-03. None of the seven ID3 copyright tags says CC0: two are all-rights-reserved, three are CC BY, one is CC BY-SA and one is CC BY-NC-SA. Those tags were left as they arrived. This project does not relicense the recordings.
+
+Every build contains all seven tracks (about 57 MB in the desktop player), and the MP3 files are committed to the repository, so a public repository would publish them too. The files carry no source link, and nothing in this repository records who holds the rights to each recording or what would let a build be shared (written permission for the two all-rights-reserved tracks, credit lines for the five Creative Commons tracks, or replacement tracks). The on-screen controls on desktop and phone show each track's title and artist in the source list. The headset panel shows only the file name. There is no credits screen or licence text.
+
+The first track, Dopamine, is one of the two all-rights-reserved tracks. It plays on a first run and on every headset run, because a headset never restores a saved source.
+
+Three files carry promotional text in their ID3 title: Fading Horizon ("No Copyright Music/Free Download"), Sunfade ("Free Download") and Teddy Bear ("Royalty Free Music / Free Download"). Those phrases are not licences. The copyright tags in the same files say cc-by-nc-sa, cc-by and cc-by. The tags are bare slugs with no licence version or source URL, so a credit line cannot link to the exact licence or the original page. Whether credit lines are enough for the Creative Commons tracks needs a legal read; the files do not settle it. The app shows the cleaned titles from `DemoTracks.cs`.
 
 | File | Title | Artist | ID3 copyright tag | Duration |
 |---|---|---|---|---|
