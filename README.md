@@ -1,5 +1,7 @@
 # XR Music Viz
 
+<img src="docs/store/icon-1024.png" alt="XR Music Viz" width="160">
+
 A 3D music visualization suite for XR that reacts to live audio. Overhead chandelier visuals in AR passthrough and VR, with a flat fallback everywhere.
 
 **Status:** overhead chandeliers plus the room-scale Tónandi organisms and four flocks, for Quest, phone AR, Android XR, visionOS (windowed), the macOS OpenXR simulator, and a resizable desktop window. Forty-five visuals, six palettes, four backgrounds. Hands poke and pinch when a headset is tracking; the on-screen panel covers desktop and phones. The plan is in [docs/PLAN.md](docs/PLAN.md). A 2026-12-02 reference re-review is in [Review notes](#review-notes-2026-12-02).
@@ -25,17 +27,21 @@ Full verification notes: [docs/NOTES.md](docs/NOTES.md). Project-store review pa
 
 ### Screenshots
 
+UI frames already in the repo. The Quest photo is the current world HUD. Panel tours for desktop, iOS, and visionOS are in [docs/ui](docs/ui/index.md).
+
+| Quest world HUD | Desktop on-screen tour | Tónandi Grove |
+|---|---|---|
+| ![Quest world HUD](docs/ui/images/quest-world-hud.jpg) | ![Desktop on-screen panel](docs/ui/images/desktop-macos/onscreen-panel.png) | ![Tónandi Grove](docs/ui/images/grove/grove-wide.png) |
+
+| iOS on-screen tour | visionOS on-screen tour | Grove, looking up |
+|---|---|---|
+| ![iOS on-screen panel](docs/ui/images/ios-ar/onscreen-panel.png) | ![visionOS on-screen panel](docs/ui/images/visionos/onscreen-panel.png) | ![Grove looking up](docs/ui/images/grove/grove-up.png) |
+
+Earlier running frames, still in `docs/media`:
+
 | Quest 3 | visionOS Simulator | iOS Simulator |
 |---|---|---|
 | ![Quest 3 running](docs/media/quest-3-running.png) | ![visionOS Simulator](docs/media/visionos-simulator-running.png) | ![iOS Simulator home](docs/media/ios-simulator-home.png) |
-
-| Android AR (AVD) | Android XR Flat (AVD) | VR chandelier |
-|---|---|---|
-| ![Android AR](docs/media/android-ar-running.png) | ![Android XR Flat](docs/media/android-xr-flat-running.png) | ![VR room Crown Bars](docs/media/viz-vr-room.png) |
-
-| Crown Bars | Multi-ring spectrum | Radial Bars |
-|---|---|---|
-| ![Crown Bars](docs/media/viz-crown-bars.png) | ![Multi-ring](docs/media/viz-multi-ring.png) | ![Radial Bars](docs/media/viz-radial-bars.png) |
 
 ---
 
@@ -94,7 +100,7 @@ Four schools appended after Chroma Flower. They share one steering model: separa
 | 43 | Kite Swarm | 24 wide kites on a flat plane | Wider spacing, tails stay level |
 | 44 | Firefly Drift | 40 slow blinkers that bob | Soft alignment, treble sets the blink |
 
-Gallery (sim renders of the shipped geometry — the same positions the ribbons use — not headset captures; Unity 6000.3.14f1 was not available to record the player):
+Gallery. Sim renders of the shipped geometry are in [docs/tonandi/media](docs/tonandi/README.md). The grove stills above are [docs/ui/images/grove](docs/ui/images/grove/grove-wide.png).
 
 ![Tónandi Grove](docs/tonandi/media/tonandi-grove.gif)
 
@@ -110,7 +116,7 @@ Gallery (sim renders of the shipped geometry — the same positions the ribbons 
 
 Full write-up, tables, and embedded clips: [docs/tonandi/README.md](docs/tonandi/README.md).
 
-Review stills (concept previews; swap for Editor captures when available):
+FX helper previews already in `docs/asap-viz` (not headset captures):
 
 ![Crown Bars FX](docs/asap-viz/crown-bars-fx-preview.jpg)
 
@@ -153,11 +159,13 @@ In a headset (an Immersive session with an active XR device) the on-screen panel
 
 The recentre inputs differ. **Recenter** on the world HUD unpins the chandelier, puts it back overhead, and brings the world HUD panel back in front of you. The **Recenter** row on the on-screen panel unpins the chandelier and puts it back overhead, and does not ask the world HUD panel to move. `R` and the Menu button put the chandelier back overhead only, and do nothing while it is pinned.
 
-![On-screen panel](docs/expansion-review/01-hud-desktop.png)
+![Quest world HUD](docs/ui/images/quest-world-hud.jpg)
 
-![World-space HUD](docs/expansion-review/02-hud-world.png)
+That Quest frame is the current world HUD: Source, Visual, Palette, Backdrop, the meter, and the plates Source, Visual, Palette, Backdrop, Feel (the plate shows the current feel; this frame reads Normal), Recenter, and Pin. It does not show "Recenter places it overhead".
 
-Both images were added on 3 Dec 2026 in `docs/expansion-review`, before the changes described here, and do not show the current panels. In the on-screen panel each whole row is now the button (the separate Next, Toggle and Place buttons are gone), and there is a seventh row, Feel. The world HUD is now the room-anchored lectern panel described above, with seven buttons: Source, Visual, Palette, Backdrop (Background in the image), Feel (its plate shows the current feel), Recenter, and Pin (it reads Unpin while pinned). It no longer shows the "Recenter places it overhead" hint.
+![Desktop on-screen tour](docs/ui/images/desktop-macos/onscreen-panel.png)
+
+The on-screen shots in [docs/ui](docs/ui/index.md) (desktop, iOS AR, visionOS) are the panel captures in the repo. They still draw a separate Next, Toggle, Place, or Cycle control on each row. On current main each whole row is the button, a chevron sits at the right, and Feel is the seventh row. There is no newer on-screen capture in the tree. iOS: [docs/ui/ios-ar.md](docs/ui/ios-ar.md). visionOS: [docs/ui/visionos.md](docs/ui/visionos.md). Quest tour notes: [docs/ui/quest-3.md](docs/ui/quest-3.md).
 
 Overhead chandeliers sit above and slightly forward after startup. Recentre or grab/pin if you move. Hands UX details: Project store `docs/hands-ux.md` (screenshots in `media/asap-ux/`).
 
@@ -186,7 +194,7 @@ Overhead chandeliers sit above and slightly forward after startup. Recentre or g
 | macOS / Meta XR Sim | Build macOS Simulator Player | `Builds/Simulator/XRMusicViz.app` |
 | Desktop windowed | Build Desktop Windowed Player | `Builds/Desktop/` |
 
-Install Quest with `metavr app install Builds/Quest/XRMusicViz.apk`. Batch `-executeMethod` names live in [docs/NOTES.md](docs/NOTES.md).
+Install Quest with `metavr app install Builds/Quest/XRMusicViz.apk`. Batch `-executeMethod` names live in [docs/NOTES.md](docs/NOTES.md). Which of those artifacts are in this commit: [docs/releases.md](docs/releases.md). None of the player binaries are.
 
 A store or release player build passes `-development 0` or `-storeBuild 1` on those batch entry points (Quest, phone AR, Android XR, iOS, visionOS, desktop, and the macOS simulator). That build does not package the seven sample tracks. The editor menus are development builds and still include them. How the files are left out is in [docs/LICENSING.md](docs/LICENSING.md). Phone AR uses application id `com.mrhegemon.xrmusicviz.phone` and target SDK 36 for that build only, then restores Quest (`com.mrhegemon.xrmusicviz`, target SDK 34). Android XR uses `com.mrhegemon.xrmusicviz.xr` and stays on target SDK 34.
 
@@ -223,9 +231,13 @@ Assets/
     iOS/               PrivacyInfo.xcprivacy
     OSX/               mic Info.plist strings + audio-input entitlements
   Scenes/Main.unity
+LICENSE                 PolyForm Noncommercial 1.0.0 (app code)
 docs/
-  PLAN.md  REFERENCES.md  NOTES.md  LICENSING.md
-  media/                 platform screenshots (asap-devices mirror)
+  PLAN.md  REFERENCES.md  NOTES.md  LICENSING.md  releases.md
+  ui/                    panel tours and the Quest world-HUD photo
+  tonandi/media/         organism sim renders
+  store/icon-1024.png    square logo
+  media/                 earlier platform screenshots
   asap-viz/              viz FX review stills
 ```
 
@@ -282,4 +294,4 @@ Informed by public projects listed in [docs/REFERENCES.md](docs/REFERENCES.md). 
 
 ## Licence
 
-The repository is private and should not be redistributed. Sample tracks and their embedded copyright tags are listed in [docs/LICENSING.md](docs/LICENSING.md). Store and release builds omit those tracks. The code licence has not been chosen yet.
+The app code is [PolyForm Noncommercial License 1.0.0](LICENSE). The text at the repo root is the standard licence from polyformproject.org. It is not an open-source licence. Sample tracks are not under it. Their ID3 tags were not rewritten, and the set is not CC0. Credits and the track table are in [docs/LICENSING.md](docs/LICENSING.md). Store and release builds omit those tracks.

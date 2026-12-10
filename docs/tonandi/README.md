@@ -4,7 +4,7 @@ Sim renders of the organisms shipped in this repo. Each frame is the geometry `F
 
 | Doc | What it covers |
 |---|---|
-| [catalog.md](catalog.md) | Every visual, index 0–28, plus the older device stills |
+| [catalog.md](catalog.md) | All 45 visuals, indices 0–44, plus the UI stills |
 | [creatures.md](creatures.md) | The six organisms: bands, size, stills, GIF, MP4 |
 | [hands.md](hands.md) | How the pointer draws, pushes, pinches, and pulls |
 | [devices.md](devices.md) | Quest 3, modern iPhone, XREAL Aura, and the grove |
