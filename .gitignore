@@ -51,3 +51,9 @@ crashlytics-build.properties
 # XR simulation per-user preferences (recreated by Unity)
 /Assets/XR/UserSimulationSettings/
 /Assets/XR/UserSimulationSettings.meta
+
+# Test output written by the README commands
+/results.xml
+/play.xml
+/tests.log
+/play.log
