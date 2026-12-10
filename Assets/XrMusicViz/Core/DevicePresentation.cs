@@ -91,6 +91,13 @@ namespace XrMusicViz.Core
         /// <summary>Phone AR only. Quest passthrough is OpenXR and does not declare CAMERA.</summary>
         public static bool DeclareCameraPermission(Kind kind) => kind == Kind.PhoneAr;
 
+        /// <summary>
+        /// Pico has no vendor SDK here. The Android head-tracking feature (version 1, the same
+        /// version Quest's OpenXR manifest uses) asks the runtime for a position-and-rotation view.
+        /// The scene TrackedPoseDriver is RotationAndPosition.
+        /// </summary>
+        public static bool DeclareHeadTracking(Kind kind) => kind == Kind.Pico;
+
         public static string ManifestXml(Kind kind)
         {
             string categories = "                <category android:name=\"android.intent.category.LAUNCHER\" />\n";
@@ -106,6 +113,10 @@ namespace XrMusicViz.Core
 
             string xrFeature = DeclareOpenXrSoftwareFeature(kind)
                 ? "    <uses-feature android:name=\"android.software.xr.api.openxr\" android:required=\"false\" />\n"
+                : string.Empty;
+
+            string headTracking = DeclareHeadTracking(kind)
+                ? "    <uses-feature android:name=\"android.hardware.vr.headtracking\" android:required=\"false\" android:version=\"1\" />\n"
                 : string.Empty;
 
             string cameraPermission = DeclareCameraPermission(kind)
@@ -132,6 +143,7 @@ namespace XrMusicViz.Core
                 + "    <uses-feature android:name=\"android.hardware.camera.ar\" android:required=\"false\" />\n"
                 + "    <uses-feature android:name=\"com.google.ar.core\" android:required=\"false\" />\n"
                 + xrFeature
+                + headTracking
                 + "    <application>\n"
                 + ActivityElement(kind)
                 + "            <intent-filter>\n"

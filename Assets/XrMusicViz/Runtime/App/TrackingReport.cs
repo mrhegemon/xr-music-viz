@@ -60,7 +60,9 @@ namespace XrMusicViz.App
             if (position)
             {
                 _sixDof = true;
-                Debug.Log("XR Music Viz: 6DoF head tracking started");
+                Vector3 at = Vector3.zero;
+                head.TryGetFeatureValue(CommonUsages.devicePosition, out at);
+                Debug.Log("XR Music Viz: 6DoF head tracking started at " + at.ToString("F3"));
                 return;
             }
 
