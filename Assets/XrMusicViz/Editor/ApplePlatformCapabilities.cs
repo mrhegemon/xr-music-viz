@@ -3,6 +3,7 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.iOS.Xcode;
 using UnityEngine;
 
 namespace XrMusicViz.EditorTools
@@ -29,6 +30,11 @@ namespace XrMusicViz.EditorTools
             if (target == BuildTarget.iOS || target == BuildTarget.VisionOS)
             {
                 EnsureAppleUsageDescriptions(output);
+                if (target == BuildTarget.iOS)
+                {
+                    LinkIosFrameworksAfterIl2Cpp(output);
+                }
+
                 return;
             }
 
@@ -37,6 +43,40 @@ namespace XrMusicViz.EditorTools
                 EnsureMacUsageDescriptions(output);
                 EnsureMacEntitlements(output);
             }
+        }
+
+        /// <summary>
+        /// UnityFramework links il2cpp.a last. Append ARKit and the system frameworks after it,
+        /// as separate -framework pairs. PBXProject collapses a repeated "-framework" token.
+        /// Batch exports also need <c>-buildTarget iOS</c> so ARKit's native archive is copied.
+        /// </summary>
+        static void LinkIosFrameworksAfterIl2Cpp(string xcodeProjectPath)
+        {
+            string projPath = PBXProject.GetPBXProjectPath(xcodeProjectPath);
+            if (!File.Exists(projPath)) return;
+
+            // PBXProject collapses repeated "-framework" entries, which leaves the framework
+            // names as loose files on the link line. Write each flag as its own pair.
+            string text = File.ReadAllText(projPath);
+            const string anchor = "\"$CONFIGURATION_BUILD_DIR/il2cpp.a\",";
+            const string flags =
+                "\"$CONFIGURATION_BUILD_DIR/il2cpp.a\",\n" +
+                "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tFoundation,\n" +
+                "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tARKit,\n" +
+                "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tCoreAudio,\n" +
+                "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tAudioToolbox,\n" +
+                "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tAVFoundation,\n" +
+                "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tUIKit,\n" +
+                "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tCoreVideo,\n" +
+                "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tMetal,\n" +
+                "\t\t\t\t\t\"-framework\",\n\t\t\t\t\tQuartzCore,";
+            if (text.Contains(anchor) && !text.Contains("\"-framework\",\n\t\t\t\t\tARKit,"))
+            {
+                text = text.Replace(anchor, flags);
+                File.WriteAllText(projPath, text);
+            }
+
+            Debug.Log("XR Music Viz: linked ARKit and Foundation after il2cpp.a in UnityFramework.");
         }
 
         static void EnsureAppleUsageDescriptions(string xcodeProjectPath)
