@@ -11,6 +11,8 @@ namespace XrMusicViz.Audio
     {
         public const double Bpm = 120.0;
 
+        static readonly double[] Partials = { 110.0, 165.0, 220.0, 277.18 };
+
         readonly int _sampleRate;
         readonly Func<double> _clock;
         double _startSeconds;
@@ -74,11 +76,10 @@ namespace XrMusicViz.Audio
             double hat = Noise(index) * Math.Exp(-hatT * 60.0) * 0.25;
 
             // Detuned pad (A2, E3, A3, C#4) with a slow swell.
-            double[] partials = { 110.0, 165.0, 220.0, 277.18 };
             double pad = 0.0;
-            for (int p = 0; p < partials.Length; p++)
+            for (int p = 0; p < Partials.Length; p++)
             {
-                pad += Math.Sin(2.0 * Math.PI * partials[p] * t) * (0.12 / (p + 1));
+                pad += Math.Sin(2.0 * Math.PI * Partials[p] * t) * (0.12 / (p + 1));
             }
             pad *= 0.6 + 0.4 * Math.Sin(2.0 * Math.PI * 0.05 * t);
 

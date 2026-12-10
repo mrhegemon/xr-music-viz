@@ -7,7 +7,7 @@ namespace XrMusicViz.Audio
     /// Best-effort macOS system-audio path.
     /// Prefer a virtual loopback device (BlackHole, Soundflower, Loopback) listed by <see cref="Microphone"/>.
     /// ScreenCaptureKit can also capture process/system audio on macOS 13+, but requires a native helper;
-    /// see docs/loopback-audio.md for setup. This class uses the virtual-device path when present.
+    /// see docs/LOOPBACK.md for setup. This class uses the virtual-device path when present.
     /// </summary>
     public sealed class MacLoopbackCapture : ILoopbackCapture
     {
@@ -59,7 +59,7 @@ namespace XrMusicViz.Audio
                 _status =
                     "No virtual loopback device found. Install BlackHole (https://existential.audio/blackhole/), " +
                     "create a Multi-Output Device that includes BlackHole + your speakers, set it as system output, " +
-                    "then press [S] again. ScreenCaptureKit native capture is documented in docs/loopback-audio.md.";
+                    "then press [S] again. ScreenCaptureKit native capture is described in docs/LOOPBACK.md.";
                 return;
             }
 
