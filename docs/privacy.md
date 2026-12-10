@@ -1,6 +1,6 @@
 # Privacy and age rating
 
-This is the policy a store listing can link to. XR Music Viz has no account and no server.
+This is the policy a store listing can link to. Vibe Vision has no account and no server.
 
 ## Audio
 

@@ -48,9 +48,9 @@ namespace XrMusicViz.EditorTools
         const string XrGeneralSettingsPath = "Assets/XR/XRGeneralSettingsPerBuildTarget.asset";
         const string AppleTeamId = StoreIdentifiers.AppleTeamId;
         const string MicrophoneReason =
-            "XR Music Viz analyses live audio on the device (microphone, and system audio when you allow capture) to draw visuals. Audio is not recorded or uploaded.";
+            "Vibe Vision analyses live audio on the device (microphone, and system audio when you allow capture) to draw visuals. Audio is not recorded or uploaded.";
         const string CameraReason =
-            "XR Music Viz uses the camera for AR placement of the music visualizer in your space.";
+            "Vibe Vision uses the camera for AR placement of the music visualizer in your space.";
 
         [MenuItem("XR Music Viz/Apply Project Setup")]
         public static void ApplyFromMenu()
@@ -178,7 +178,7 @@ namespace XrMusicViz.EditorTools
         static void ConfigurePlayerSettings()
         {
             PlayerSettings.companyName = "mrhegemon";
-            PlayerSettings.productName = "XR Music Viz";
+            PlayerSettings.productName = "Vibe Vision";
             PlayerSettings.colorSpace = ColorSpace.Linear;
 
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, StoreIdentifiers.QuestApplicationId);

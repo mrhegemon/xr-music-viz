@@ -13,7 +13,7 @@ Paste each block as-is. Limits are Meta's: name 40, short description 500, long 
 ### Name
 
 ```
-XR Music Viz
+Vibe Vision
 ```
 
 ### Short description
@@ -25,7 +25,7 @@ Overhead visuals for Quest that react to the microphone or a built-in demo tone.
 ### Long description
 
 ```
-XR Music Viz is an overhead visualizer for Meta Quest. The fixtures hang in the room and move with the sound. You can stand in passthrough or in a simple virtual room.
+Vibe Vision is an overhead visualizer for Meta Quest. The fixtures hang in the room and move with the sound. You can stand in passthrough or in a simple virtual room.
 
 The microphone is analysed in memory on the headset. It is not recorded. It is not written to a file. It is not stored. It is not uploaded. There is no account and no server. Closing the app drops the samples. If you deny the microphone, a built-in demo tone keeps the visuals moving.
 
@@ -83,7 +83,7 @@ You do these. The first click, once you are signed in, is **Create a New App**.
 
 1. Open [https://developers.meta.com/vr/manage/](https://developers.meta.com/vr/manage/) and sign in with the Meta account that administers the developer org.
 2. Click **Create a New App**.
-3. Enter the name `XR Music Viz`. The package id is not this field. Step 17 checks it on the build.
+3. Enter the name `Vibe Vision`. The package id is not this field. Step 17 checks it on the build.
 4. From **Platform**, select **Meta Horizon Store**.
 5. Click **Create**.
 6. If the app is not already open, click **My Apps** in the left-side navigation, then click the app.
