@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using XrMusicViz.Core;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEditor.XR.Management;
 using UnityEditor.XR.OpenXR.Features;
@@ -121,9 +122,8 @@ namespace XrMusicViz.EditorTools
         {
             Material bar = EnsureMaterial("Bar", "Unlit/Color");
             Material textured = EnsureMaterial("TexturedUnlit", "Unlit/Texture");
-            Material dome = EnsureMaterial("BackgroundDome", "Unlit/Texture");
             AudioClip[] demoClips = EnsureDemoAudioClips();
-            EnsureScene(bar, textured, dome, demoClips);
+            EnsureScene(bar, textured, demoClips);
             AssetDatabase.SaveAssets();
         }
 
@@ -213,7 +213,57 @@ namespace XrMusicViz.EditorTools
             SetProjectSettingsString("microphoneUsageDescription", MicrophoneReason);
             SetProjectSettingsString("cameraUsageDescription", CameraReason);
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, BundleId);
+
+            ApplyIcons();
         }
+
+        const string IconFolder = "Assets/XrMusicViz/Icon";
+
+        /// <summary>
+        /// App icons drawn by tools/icon/make_icon.py: the default, macOS and Windows, Android (adaptive, round and
+        /// legacy) and iOS. visionOS keeps Unity's placeholder layers: its icon is three stacked layers whose order
+        /// has not been checked in the visionOS toolchain.
+        /// </summary>
+        [MenuItem("XR Music Viz/Apply App Icons")]
+        public static void ApplyIcons()
+        {
+            Texture2D square = LoadIcon("icon-1024");
+            if (square == null)
+            {
+                Debug.LogWarning("XR Music Viz: no icons in " + IconFolder + "; run tools/icon/make_icon.py.");
+                return;
+            }
+
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { square }, IconKind.Any);
+
+            Texture2D mac = LoadIcon("icon-macos");
+            var sizes = new Texture2D[PlayerSettings.GetIconSizes(NamedBuildTarget.Standalone, IconKind.Any).Length];
+            for (int i = 0; i < sizes.Length; i++) sizes[i] = mac;
+            PlayerSettings.SetIcons(NamedBuildTarget.Standalone, sizes, IconKind.Any);
+
+            Texture2D legacy = LoadIcon("icon-android-legacy");
+            Texture2D round = LoadIcon("icon-round");
+            Texture2D back = LoadIcon("icon-adaptive-background");
+            Texture2D front = LoadIcon("icon-adaptive-foreground");
+            foreach (NamedBuildTarget target in new[] { NamedBuildTarget.Android, NamedBuildTarget.iOS })
+            {
+                foreach (PlatformIconKind kind in PlayerSettings.GetSupportedIconKinds(target))
+                {
+                    PlatformIcon[] icons = PlayerSettings.GetPlatformIcons(target, kind);
+                    foreach (PlatformIcon icon in icons)
+                    {
+                        if (target == NamedBuildTarget.iOS) icon.SetTexture(square);
+                        else if (icon.maxLayerCount > 1) icon.SetTextures(back, front);   // Android adaptive
+                        else icon.SetTexture(kind.ToString().Contains("Round") ? round : legacy);
+                    }
+
+                    PlayerSettings.SetPlatformIcons(target, kind, icons);
+                    Debug.Log($"XR Music Viz: {target.TargetName} {kind} icons set ({icons.Length} sizes)");
+                }
+            }
+        }
+
+        static Texture2D LoadIcon(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconFolder}/{name}.png");
 
         public static void ConfigureAndroidProfile(AndroidXrProfile profile)
         {
@@ -534,7 +584,7 @@ namespace XrMusicViz.EditorTools
             return material;
         }
 
-        static void EnsureScene(Material bar, Material textured, Material dome, AudioClip[] demoClips)
+        static void EnsureScene(Material bar, Material textured, AudioClip[] demoClips)
         {
             Scene scene = File.Exists(ScenePath)
                 ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single)
@@ -567,7 +617,6 @@ namespace XrMusicViz.EditorTools
             var so = new SerializedObject(app);
             so.FindProperty("barMaterial").objectReferenceValue = bar;
             so.FindProperty("texturedMaterial").objectReferenceValue = textured;
-            so.FindProperty("backgroundMaterial").objectReferenceValue = dome;
             so.FindProperty("preferMicrophone").boolValue = false;
             // Inspector clips are authoritative when Project Setup imported them.
             so.FindProperty("loadStreamingAssetsClips").boolValue = demoClips == null || demoClips.Length == 0;
