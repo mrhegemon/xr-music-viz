@@ -53,7 +53,22 @@ namespace XrMusicViz.Visuals
                 new SporeFlockVisual(),
                 new LanternSchoolVisual(),
                 new KiteSwarmVisual(),
-                new FireflyDriftVisual()
+                new FireflyDriftVisual(),
+                new AuroraVeilVisual(),
+                new SpiralGalaxyVisual(),
+                new RipplePoolVisual(),
+                new ResonanceOrbVisual(),
+                new SilkWavesVisual(),
+                new PortalRingsVisual(),
+                new MandalaVisual(),
+                new BeatFireworksVisual(),
+                new SkylineEqualizerVisual(),
+                new PhosphorScopeVisual(),
+                new LaserHallVisual(),
+                new FlowStormVisual(),
+                new CrystalGardenVisual(),
+                new HalftonePulseVisual(),
+                new InkMarbleVisual()
             };
         }
     }

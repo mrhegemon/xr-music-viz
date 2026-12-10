@@ -50,6 +50,7 @@ namespace XrMusicViz.Visuals
             r.renderMode = ParticleSystemRenderMode.Billboard;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+            r.applyActiveColorSpace = true;
             r.sortingFudge = -10f; // draw after the wires so the bloom sits over them
         }
 

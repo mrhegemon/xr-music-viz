@@ -42,7 +42,8 @@ namespace XrMusicViz.Visuals
         public static Color Glow(Palette palette, float t, float level)
         {
             Color c = palette.Sample(Mathf.Clamp01(t));
-            float gain = 0.2f + 0.8f * Mathf.Clamp01(level);
+            // Quiet elements stay lit rather than turning into dim, muddy objects.
+            float gain = 0.34f + 0.66f * Mathf.Clamp01(level);
             c.r = Mathf.Min(1.5f, c.r * gain * 1.35f);
             c.g = Mathf.Min(1.5f, c.g * gain * 1.35f);
             c.b = Mathf.Min(1.5f, c.b * gain * 1.35f);
@@ -57,6 +58,21 @@ namespace XrMusicViz.Visuals
         {
             float t = Mathf.Clamp01(level);
             return Glow(palette, t, 0.35f + 0.65f * t);
+        }
+
+        /// <summary>
+        /// Average level of the bands between two positions in the spectrum (0 = lowest, 1 = highest),
+        /// so every band is heard even when there are fewer elements than bands.
+        /// </summary>
+        public static float BandRange(AudioFeatures features, float from, float to)
+        {
+            int n = features.BandCount;
+            if (n <= 0) return 0f;
+            int a = Mathf.Clamp(Mathf.FloorToInt(from * n), 0, n - 1);
+            int b = Mathf.Clamp(Mathf.CeilToInt(to * n), a + 1, n);
+            float sum = 0f;
+            for (int i = a; i < b; i++) sum += features.Bands[i];
+            return sum / (b - a);
         }
 
         /// <summary>Picks a band for element i of count without allocating.</summary>
@@ -87,28 +103,37 @@ namespace XrMusicViz.Visuals
         static Material _additiveMaterial;
         static Material _particleMaterial;
 
+        // The shaders live in Resources, so Shader.Find works in player builds. Particles/Standard Unlit
+        // is stripped from builds, which drew particles as opaque white squares.
+        static Material Make(string shaderName, string materialName, Material fallback)
+        {
+            Shader shader = Shader.Find(shaderName);
+            if (shader != null) return new Material(shader) { name = materialName };
+            Debug.LogError($"XrMusicViz: shader {shaderName} is missing.");
+            return fallback != null ? new Material(fallback) { name = materialName } : null;
+        }
+
+        // Materials stored in Resources with instancing on, so builds keep the instanced variants.
+        static Material FromResources(string resource, string materialName, Material fallback)
+        {
+            var source = Resources.Load<Material>(resource);
+            if (source == null) return fallback;
+            return new Material(source) { name = materialName, enableInstancing = true };
+        }
+
+        /// <summary>The lit-looking body material handed to visuals as <see cref="VisualContext.BarMaterial"/>.</summary>
+        public static Material SolidMaterial(Material fallback) => FromResources("XrSolid", "Chandelier Solid", fallback);
+
         public static Material LineMaterial(Material fallback)
         {
-            if (_lineMaterial != null) return _lineMaterial;
-            Shader s = Shader.Find("Sprites/Default");
-            if (s == null) s = Shader.Find("Legacy Shaders/Particles/Alpha Blended Premultiply");
-            if (s == null) return fallback;
-            _lineMaterial = new Material(s) { name = "Chandelier Line" };
+            if (_lineMaterial == null) _lineMaterial = Make("XrMusicViz/GlowLine", "Chandelier Line", fallback);
             return _lineMaterial;
         }
 
-        /// <summary>Additive unlit material used as a bloom / emissive proxy (passthrough-safe).</summary>
+        /// <summary>Soft additive light for bloom shells and glowing bodies. Shared: do not destroy or modify.</summary>
         public static Material AdditiveMaterial(Material fallback)
         {
-            if (_additiveMaterial != null) return _additiveMaterial;
-            Shader s = Shader.Find("Particles/Standard Unlit");
-            if (s == null) s = Shader.Find("Legacy Shaders/Particles/Additive");
-            if (s == null) s = Shader.Find("Mobile/Particles/Additive");
-            if (s == null) return fallback;
-            _additiveMaterial = new Material(s) { name = "Chandelier Additive" };
-            // Prefer additive colour mode when the particle shader exposes it (Unity Particles/Standard Unlit).
-            if (_additiveMaterial.HasProperty("_ColorMode"))
-                _additiveMaterial.SetFloat("_ColorMode", 1f);
+            if (_additiveMaterial == null) _additiveMaterial = FromResources("XrHalo", "Chandelier Halo", fallback);
             return _additiveMaterial;
         }
 
@@ -127,6 +152,7 @@ namespace XrMusicViz.Visuals
             lr.shadowCastingMode = ShadowCastingMode.Off;
             lr.receiveShadows = false;
             lr.textureMode = LineTextureMode.Stretch;
+            lr.applyActiveColorSpace = true;
             lr.colorGradient = new Gradient();
             return lr;
         }
@@ -146,6 +172,7 @@ namespace XrMusicViz.Visuals
             tr.shadowCastingMode = ShadowCastingMode.Off;
             tr.receiveShadows = false;
             tr.numCapVertices = 2;
+            tr.applyActiveColorSpace = true;
             Gradient g = new Gradient();
             g.SetKeys(
                 new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
@@ -163,7 +190,7 @@ namespace XrMusicViz.Visuals
             main.loop = true;
             main.playOnAwake = true;
             main.startLifetime = 2.2f;
-            main.startSize = 0.04f;
+            main.startSize = 0.06f;
             main.startSpeed = 0.05f;
             main.maxParticles = max;
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
@@ -187,6 +214,9 @@ namespace XrMusicViz.Visuals
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.sharedMaterial = material;
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.applyActiveColorSpace = true;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
             return ps;
         }
 
@@ -204,14 +234,16 @@ namespace XrMusicViz.Visuals
             ParticleSystem ps = MakeGlowParticles(parent, name, material, max);
             var main = ps.main;
             main.startLifetime = lifetime;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.09f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.13f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.02f, 0.35f);
             main.gravityModifier = -0.02f;
             main.scalingMode = ParticleSystemScalingMode.Local;
 
             var sizeOverLifetime = ps.sizeOverLifetime;
             sizeOverLifetime.enabled = true;
-            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.2f, 1f, 0f));
+            // Born near full size, swell briefly, then fade out.
+            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 0.7f), new Keyframe(0.15f, 1f), new Keyframe(1f, 0.05f)));
 
             var velocity = ps.velocityOverLifetime;
             velocity.enabled = true;
@@ -234,7 +266,7 @@ namespace XrMusicViz.Visuals
                 particleTrails.textureMode = ParticleSystemTrailTextureMode.Stretch;
 
                 var renderer = ps.GetComponent<ParticleSystemRenderer>();
-                renderer.trailMaterial = material;
+                renderer.trailMaterial = LineMaterial(material);
             }
 
             return ps;
@@ -262,19 +294,15 @@ namespace XrMusicViz.Visuals
 
         public static Material ParticleMaterial(Material fallback)
         {
-            if (_particleMaterial != null) return _particleMaterial;
-            Shader s = Shader.Find("Particles/Standard Unlit");
-            if (s == null) s = Shader.Find("Legacy Shaders/Particles/Additive");
-            if (s == null) return fallback;
-            _particleMaterial = new Material(s) { name = "Chandelier Particles" };
+            if (_particleMaterial == null) _particleMaterial = Make("XrMusicViz/GlowParticle", "Chandelier Particles", fallback);
             return _particleMaterial;
         }
 
+        /// <summary>A particle material the visual owns and destroys on teardown; never a shared one.</summary>
         public static Material CreateOwnedParticleMaterial(Material fallback)
         {
             Material shared = ParticleMaterial(fallback);
-            if (shared == fallback) return fallback;
-            return new Material(shared) { name = "Chandelier Particles Owned" };
+            return new Material(shared != null ? shared : fallback) { name = "Chandelier Particles Owned" };
         }
     }
 
