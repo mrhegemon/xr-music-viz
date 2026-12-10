@@ -17,6 +17,19 @@ namespace XrMusicViz.Tests
     {
         const BindingFlags Anything = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
+        // The app saves what the listener chose; a test must neither read nor overwrite that.
+        bool _savedDisabled;
+
+        [SetUp]
+        public void KeepSavedChoicesOut()
+        {
+            _savedDisabled = UserSettings.Disabled;
+            UserSettings.Disabled = true;
+        }
+
+        [TearDown]
+        public void PutSavedChoicesBack() => UserSettings.Disabled = _savedDisabled;
+
         [UnityTest]
         public IEnumerator SelectLoopback_FeedsAnalyzer_FromSimulatedPcm()
         {
@@ -27,7 +40,6 @@ namespace XrMusicViz.Tests
             var app = appObject.AddComponent<MusicVizApp>();
             SetField(app, "preferMicrophone", false);
             SetField(app, "loadStreamingAssetsClips", false);
-            SetField(app, "backgroundMaterial", new Material(Shader.Find("Unlit/Texture")));
 
             // Wait for Boot coroutine to finish.
             for (int i = 0; i < 180; i++) yield return null;
@@ -61,7 +73,6 @@ namespace XrMusicViz.Tests
             var app = appObject.AddComponent<MusicVizApp>();
             SetField(app, "preferMicrophone", false);
             SetField(app, "loadStreamingAssetsClips", false);
-            SetField(app, "backgroundMaterial", new Material(Shader.Find("Unlit/Texture")));
 
             for (int i = 0; i < 180; i++) yield return null;
 
