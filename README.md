@@ -1,6 +1,6 @@
 <img src="Assets/XrMusicViz/Icon/icon-1024.png" width="112" alt="XR Music Viz icon">
 
-# XR Music Viz
+# Vibe Viz
 
 A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 60 scenes: spectrum displays, waves, light shows, creatures you can touch, and hanging mobiles. On a headset the scene hangs overhead in passthrough. On a phone in AR it floats in front of you. On a desktop you orbit it with the mouse.
 
