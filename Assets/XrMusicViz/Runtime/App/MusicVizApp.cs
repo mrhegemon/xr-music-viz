@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
+#if UNITY_ANDROID && !UNITY_EDITOR
+using UnityEngine.XR.ARFoundation;
+#endif
 using XrMusicViz.App.Hands;
 using XrMusicViz.App.Ui;
 using XrMusicViz.Audio;
@@ -91,6 +94,13 @@ namespace XrMusicViz.App
         {
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             _xrMode = XrModeDetector.Detect();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (_xrMode == XrMode.Augmented)
+            {
+                yield return ARSession.CheckAvailability();
+                if (ARSession.state == ARSessionState.Unsupported) _xrMode = XrMode.Flat;
+            }
+#endif
             _surface = ToSurface(_xrMode);
             Camera view = Camera.main;
             if (view != null) view.allowHDR = false;   // no float target: cheaper, and MSAA applies

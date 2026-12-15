@@ -87,6 +87,11 @@ namespace XrMusicViz.Core
             {
                 throw new InvalidOperationException("checked-in Android manifest must match the Quest profile");
             }
+
+            string arCorePath = Path.Combine(repoRoot, "Assets", "XR", "Settings", "ARCoreSettings.asset");
+            string arCoreSettings = File.ReadAllText(arCorePath).Replace("\r\n", "\n");
+            Require(arCoreSettings, "  m_Requirement: 1\n", "ARCore is optional for phones");
+            Require(arCoreSettings, "  m_Depth: 1\n", "depth is optional for phones");
         }
 
         static void CheckIdentifiers(string repoRoot)
