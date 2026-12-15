@@ -91,7 +91,7 @@ namespace XrMusicViz.Core
             string xr = AndroidLaunchProfile.ManifestXml(AndroidLaunchProfile.Kind.AndroidXr);
 
             Expect(quest.Contains("installLocation=\"auto\""), "quest install location auto");
-            Expect(quest.Contains("sensorLandscape"), "quest landscape");
+            Expect(quest.Contains("android:screenOrientation=\"landscape\""), "quest landscape");
             Expect(quest.Contains("com.oculus.intent.category.VR"), "quest vr category");
             Expect(!quest.Contains("IMMERSIVE_HMD"), "quest is not android xr category");
             Expect(!phone.Contains("com.oculus.intent.category.VR"), "phone ar omits quest category");

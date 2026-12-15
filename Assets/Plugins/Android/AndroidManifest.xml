@@ -21,7 +21,7 @@
     <uses-feature android:name="com.google.ar.core" android:required="false" />
     <application>
         <activity android:name="com.unity3d.player.UnityPlayerGameActivity"
-            android:screenOrientation="sensorLandscape"
+            android:screenOrientation="landscape"
             tools:replace="android:screenOrientation"
             android:theme="@style/BaseUnityGameActivityTheme"
             tools:node="merge">

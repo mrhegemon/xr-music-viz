@@ -34,13 +34,17 @@ namespace XrMusicViz.EditorTools
 
         public static void BuildApk(string relativeOrAbsolutePath, bool development)
         {
+            UIOrientation previousOrientation = PlayerSettings.defaultInterfaceOrientation;
             AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Quest);
             try
             {
-            BuildApkInner(relativeOrAbsolutePath, development);
+                // Unity generates the launcher orientation from PlayerSettings and can overwrite the manifest.
+                PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+                BuildApkInner(relativeOrAbsolutePath, development);
             }
             finally
             {
+                PlayerSettings.defaultInterfaceOrientation = previousOrientation;
                 ProjectSetup.ConfigureAndroidProfile(ProjectSetup.AndroidXrProfile.Quest);
                 AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Quest);
             }

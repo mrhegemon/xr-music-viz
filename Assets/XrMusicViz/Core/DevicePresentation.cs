@@ -177,7 +177,7 @@ namespace XrMusicViz.Core
                 : string.Empty;
 
             string orientation = kind == Kind.Quest
-                ? "            android:screenOrientation=\"sensorLandscape\"\n"
+                ? "            android:screenOrientation=\"landscape\"\n"
                   + "            tools:replace=\"android:screenOrientation\"\n"
                 : string.Empty;
 
