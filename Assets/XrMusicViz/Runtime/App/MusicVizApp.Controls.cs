@@ -58,10 +58,17 @@ namespace XrMusicViz.App
             FillState();
 
             bool showHint = UserSettings.GetInt("hint", 0) == 0;
+            bool usesArCore = Application.platform == RuntimePlatform.Android
+                && _surface == DevicePresentation.Surface.Augmented;
             // "-uiHandheld" lays the controls out as on a phone, so a desktop window can show that layout.
             _ui = new ScreenUi(transform, _state, Execute, Application.isMobilePlatform || HasArg("-uiHandheld"), showHint,
-                _surface == DevicePresentation.Surface.Augmented);
+                _surface == DevicePresentation.Surface.Augmented, usesArCore);
             if (showHint) UserSettings.SetInt("hint", 1);
+            if (usesArCore && UserSettings.GetInt("arcorePrivacyNotice", 0) == 0)
+            {
+                _ui.OpenLook();
+                UserSettings.SetInt("arcorePrivacyNotice", 1);
+            }
         }
 
         static UiSource DescribeSource(IAudioInput input)
