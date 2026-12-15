@@ -16,6 +16,8 @@ iOS and visionOS use the microphone or the demo signal. If the Android or headse
 
 On compatible Android phones and iPhones, the camera provides the augmented reality view and helps the device place visuals. On compatible headsets, the operating system supplies passthrough and tracking. Vibe Vision uses tracking to place visuals and interpret gestures, where supported. The app does not save or transmit camera images or tracking data.
 
+On compatible Android phones, the augmented reality view uses Google Play Services for AR (ARCore). Google collects account or device identifiers, AR usage, and performance and diagnostic data to operate and improve ARCore. Google's privacy policy governs how it processes those data. [Google Privacy Policy](https://policies.google.com/privacy) · [ARCore data use](https://developers.google.com/ar/develop/play-safety-label)
+
 ## Deletion requests
 
 Nothing is retained for the developer to delete. To ask about your data or request deletion, use the developer contact on the store listing.

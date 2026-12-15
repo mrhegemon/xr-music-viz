@@ -17,11 +17,14 @@ namespace XrMusicViz.App.Ui
         const float HideAfterSeconds = 6f;
         const float ToastSeconds = 2.4f;
         const float HintSeconds = 12f;
+        const string GooglePrivacyPolicyUrl = "https://policies.google.com/privacy";
+        const string ArCoreDataUrl = "https://developers.google.com/ar/develop/play-safety-label";
 
         readonly UiState _state;
         readonly Action<UiCommand> _send;
         readonly bool _handheld;
         readonly bool _augmented;
+        readonly bool _usesArCore;
         readonly GameObject _host;
         readonly PanelSettings _settings;
 
@@ -75,12 +78,14 @@ namespace XrMusicViz.App.Ui
         bool _userHidden;
         bool _active = true;
 
-        public ScreenUi(Transform parent, UiState state, Action<UiCommand> send, bool handheld, bool showHint, bool augmented = false)
+        public ScreenUi(Transform parent, UiState state, Action<UiCommand> send, bool handheld, bool showHint,
+            bool augmented = false, bool usesArCore = false)
         {
             _state = state;
             _send = send;
             _handheld = handheld;
             _augmented = augmented;
+            _usesArCore = usesArCore;
             _hintTime = showHint ? HintSeconds : 0f;
 
             _settings = ScriptableObject.CreateInstance<PanelSettings>();
@@ -553,6 +558,21 @@ namespace XrMusicViz.App.Ui
             var scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             sheet.Add(scroll);
             VisualElement body = scroll.contentContainer;
+            if (_usesArCore)
+            {
+                Text(body, "xr-heading").text = "AR PRIVACY";
+                Label notice = Text(body, "xr-sub");
+                notice.text = "Android AR uses Google Play Services for AR (ARCore), which is provided by Google. "
+                    + "Google processes usage data, identifiers, and diagnostics under its privacy policy.";
+                notice.style.whiteSpace = WhiteSpace.Normal;
+                VisualElement privacyLinks = Wrap(body);
+                Button googlePrivacy = Plain(() => Application.OpenURL(GooglePrivacyPolicyUrl), "xr-segment");
+                googlePrivacy.text = "Google Privacy Policy";
+                privacyLinks.Add(googlePrivacy);
+                Button arCoreData = Plain(() => Application.OpenURL(ArCoreDataUrl), "xr-segment");
+                arCoreData.text = "ARCore data use";
+                privacyLinks.Add(arCoreData);
+            }
             Text(body, "xr-heading").text = "PALETTE";
             VisualElement swatches = Wrap(body);
             for (int i = 0; i < _state.Palettes.Length; i++)
