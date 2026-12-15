@@ -3,7 +3,7 @@ namespace XrMusicViz.Core
     /// <summary>
     /// Application ids and Android target SDK levels for store builds.
     /// The Quest / Horizon binary keeps <see cref="QuestApplicationId"/>.
-    /// Phone AR and Android XR get their own ids before any Play upload.
+    /// Google Play bundles share the phone id. Android XR development APKs have a separate id.
     /// Apple team <see cref="AppleTeamId"/> is unchanged.
     /// </summary>
     public static class StoreIdentifiers
@@ -13,6 +13,7 @@ namespace XrMusicViz.Core
         public const string AndroidXrApplicationId = "com.mrhegemon.xrmusicviz.xr";
         public const string PicoApplicationId = "com.mrhegemon.xrmusicviz.pico";
         public const string AppleTeamId = "68U45V853Y";
+        public const string PrivacyPolicyUrl = "https://github.com/mrhegemon/xr-music-viz/blob/main/docs/privacy.md";
 
         /// <summary>Quest accepts API 34 in this tree. Do not raise it with the phone Play target.</summary>
         public const int QuestTargetSdk = 34;

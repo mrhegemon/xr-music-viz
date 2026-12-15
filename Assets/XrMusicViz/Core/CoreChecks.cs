@@ -91,7 +91,7 @@ namespace XrMusicViz.Core
             string xr = AndroidLaunchProfile.ManifestXml(AndroidLaunchProfile.Kind.AndroidXr);
 
             Expect(quest.Contains("installLocation=\"auto\""), "quest install location auto");
-            Expect(quest.Contains("sensorLandscape"), "quest landscape");
+            Expect(quest.Contains("android:screenOrientation=\"landscape\""), "quest landscape");
             Expect(quest.Contains("com.oculus.intent.category.VR"), "quest vr category");
             Expect(!quest.Contains("IMMERSIVE_HMD"), "quest is not android xr category");
             Expect(!phone.Contains("com.oculus.intent.category.VR"), "phone ar omits quest category");
@@ -129,6 +129,10 @@ namespace XrMusicViz.Core
             Expect(!pico.Contains("singleTask"), "pico is not the home-space window profile");
             Expect(pico.Contains("android.hardware.vr.headtracking"), "pico requests head tracking");
             Expect(pico.Contains("android:version=\"1\""), "pico head tracking is the 6DoF feature version");
+            string picoSdk = AndroidLaunchProfile.ManifestXml(AndroidLaunchProfile.Kind.Pico, useUnityPlayerActivity: true);
+            Expect(picoSdk.Contains("com.unity3d.player.UnityPlayerActivity"), "pico SDK uses UnityPlayerActivity");
+            Expect(picoSdk.Contains("@style/UnityThemeSelector"), "pico SDK uses the Activity theme");
+            Expect(picoSdk.Contains("org.khronos.openxr.intent.category.IMMERSIVE_HMD"), "pico SDK keeps the immersive category");
             Expect(!quest.Contains("headtracking"), "quest manifest leaves head tracking to the Meta feature");
             Expect(!xr.Contains("headtracking"), "android xr keeps the home-space manifest");
             Expect(StoreIdentifiers.ApplicationId(AndroidLaunchProfile.Kind.Pico) == StoreIdentifiers.PicoApplicationId, "pico id");

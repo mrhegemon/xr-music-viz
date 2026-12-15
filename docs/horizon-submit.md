@@ -4,7 +4,7 @@ Paste text and the clicks only you can make for one Meta Horizon app. Applicatio
 
 This page does not log in, does not upload a build, and does not submit the app. Button labels are the ones in Meta's publish docs as of 9 Dec 2026.
 
-The policy text is [privacy.md](privacy.md). That file is not a public page until you host it.
+The [privacy policy](https://github.com/mrhegemon/xr-music-viz/blob/main/docs/privacy.md) is publicly readable.
 
 ## Listing copy
 
@@ -79,14 +79,14 @@ RECORD_AUDIO lets the visuals react to the microphone. Audio is analysed in memo
 
 ## Clicks
 
-You do these. The first click, once you are signed in, is **Create a New App**.
+Use the existing **Vibe Vision** app in the developer dashboard.
 
 1. Open [https://developers.meta.com/vr/manage/](https://developers.meta.com/vr/manage/) and sign in with the Meta account that administers the developer org.
-2. Click **Create a New App**.
-3. Enter the name `Vibe Vision`. The package id is not this field. Step 17 checks it on the build.
-4. From **Platform**, select **Meta Horizon Store**.
-5. Click **Create**.
-6. If the app is not already open, click **My Apps** in the left-side navigation, then click the app.
+2. Click **My Apps**, then click **Vibe Vision**. If setting up a fresh publisher account that owns the app, create a Meta Horizon Store app called `Vibe Vision`.
+3. Confirm the app is in the intended organization.
+4. Open **Distribution** to find the release channels.
+5. Upload the release-signed Quest APK to **Alpha** for device validation.
+6. Open the app's listing after the build is ready for review.
 7. In the left-side navigation, expand **Distribution** and click **App Submissions**.
 8. If there is no submission row, click **Create New**.
 9. Click the submission, then click the **App Metadata** tab.
@@ -108,18 +108,12 @@ Step 16 and step 17 happen only once a build is on the app. This page does not u
 
 It goes in **App Metadata**, on **Details**, in the field labeled **Privacy Policy**.
 
-[privacy.md](privacy.md) is the text to put on that page. It is not public until you host it. Do not paste `docs/privacy.md`, a file path, or a link to this private repository. Meta requires a live https page, with no login, that is yours and that covers this app. Hosts they name are your site, Google Docs, Google Sites, or a public GitHub page. Host it first, then paste that URL.
+Paste the [public Vibe Vision privacy policy](https://github.com/mrhegemon/xr-music-viz/blob/main/docs/privacy.md) and verify it opens without signing in.
 
-## Not started
-
-Apple paid Developer Program (team `68U45V853Y`): do not enroll and do not start an App Store submission.
-
-Google Play phone: do not start a submission for `com.mrhegemon.xrmusicviz.phone`.
-
-Google Play Android XR: do not start a submission for `com.mrhegemon.xrmusicviz.xr`.
+See the [store release guide](store/release.md) for PICO, Google Play and iOS.
 
 ## Icon
 
 ![Square icon, a ring of spectrum bars around an amber disc](store/icon-1024.png)
 
-`docs/store/icon-1024.png` is an original 1024×1024 PNG drawn for this repo. The Unity 1024 slots still need that file imported in the editor. Those slots are empty in `ProjectSettings/ProjectSettings.asset`: the iPhone icon at 1024×1024, subkind App Store, and the visionOS icon at 1024×1024. Assign this file there. It is not a store upload.
+`docs/store/icon-1024.png` is an original 1024×1024 PNG drawn for this repo. Unity's iOS App Store icon is assigned in the project settings. Check the Media section in the Horizon dashboard for the listing artwork it requires.

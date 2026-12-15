@@ -1,6 +1,6 @@
 # Licensing
 
-Status as of 2026-12-09. The repository is private. The app code is PolyForm Noncommercial 1.0.0. The text is [LICENSE](../LICENSE) at the repo root, copied from [polyformproject.org](https://polyformproject.org/licenses/noncommercial/1.0.0.txt).
+The repository is public as of December 14, 2026. The app code uses PolyForm Noncommercial 1.0.0. The text is [LICENSE](../LICENSE) at the repo root, copied from [polyformproject.org](https://polyformproject.org/licenses/noncommercial/1.0.0.txt).
 
 The 2026-11-26 decision in `PLAN.md` (D11) and `NOTES.md` was to license the demo music under PolyForm Noncommercial 1.0.0. That does not apply to the recordings. The 2026-12-03 request to treat them as CC0 was not applied. The ID3 tags were left as they arrived.
 

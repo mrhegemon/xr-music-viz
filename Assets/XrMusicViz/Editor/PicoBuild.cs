@@ -7,9 +7,8 @@ using UnityEngine;
 namespace XrMusicViz.EditorTools
 {
     /// <summary>
-    /// Android ARM64 APK using the Khronos OpenXR loader already in this project.
-    /// Pico's own SDK is not vendored. 6DoF is the OpenXR head pose (position and rotation)
-    /// when a Pico runtime is present. The Quest loader and application id are restored after the build.
+    /// Android ARM64 APK using OpenXR. The PICO SDK is required for PICO Store packaging.
+    /// The Quest loader and application id are restored after the build.
     /// </summary>
     public static class PicoBuild
     {
@@ -33,7 +32,6 @@ namespace XrMusicViz.EditorTools
 
         public static void BuildApk(string relativeOrAbsolutePath, bool development)
         {
-            AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Pico);
             try
             {
                 BuildApkInner(relativeOrAbsolutePath, development);
@@ -48,6 +46,19 @@ namespace XrMusicViz.EditorTools
         static void BuildApkInner(string relativeOrAbsolutePath, bool development)
         {
             ProjectSetup.ApplyForAndroidProfile(ProjectSetup.AndroidXrProfile.Pico);
+            bool usePicoSdk = ProjectSetup.IsPicoOpenXrSupportEnabled();
+            if (StoreTrackExclusion.StoreBuildRequested() && !usePicoSdk)
+            {
+                throw new InvalidOperationException(
+                    "PICO Store builds need the PICO Unity SDK in Unity OpenXR mode. See docs/store/release.md.");
+            }
+
+            if (usePicoSdk)
+            {
+                PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
+            }
+
+            AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Pico, useUnityPlayerActivity: usePicoSdk);
 
             string outputPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), relativeOrAbsolutePath));
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? "Builds/Pico");

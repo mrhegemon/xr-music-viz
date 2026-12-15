@@ -11,6 +11,7 @@
         "Unity.XR.OpenXR.Features.MetaQuestSupport",
         "Unity.XR.ARCore",
         "Unity.XR.ARKit",
+        "Unity.XR.Hands",
         "Unity.InputSystem"
     ],
     "includePlatforms": [

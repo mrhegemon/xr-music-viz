@@ -7,7 +7,7 @@ using UnityEngine;
 namespace XrMusicViz.EditorTools
 {
     /// <summary>
-    /// Builds an Android ARM64 APK with ARCore as the XR loader (handheld AR / AR emulator).
+    /// Builds an Android ARM64 APK or App Bundle with ARCore as the XR loader (handheld AR / AR emulator).
     /// </summary>
     public static class AndroidArBuild
     {
@@ -22,29 +22,38 @@ namespace XrMusicViz.EditorTools
         /// <summary>
         /// Command-line:
         /// Unity -batchmode -nographics -projectPath . -executeMethod XrMusicViz.EditorTools.AndroidArBuild.BuildFromBatch -quit
+        /// Pass an .aab path to -buildOutput for Google Play.
         /// </summary>
         public static void BuildFromBatch()
         {
             string output = GetArg("-buildOutput") ?? DefaultApkPath;
             bool development = GetArg("-development") != "0";
-            BuildApk(output, development);
+            bool appBundle = string.Equals(Path.GetExtension(output), ".aab", StringComparison.OrdinalIgnoreCase);
+            Build(output, development, appBundle);
         }
 
         public static void BuildApk(string relativeOrAbsolutePath, bool development)
         {
+            Build(relativeOrAbsolutePath, development, appBundle: false);
+        }
+
+        static void Build(string relativeOrAbsolutePath, bool development, bool appBundle)
+        {
+            bool previousAppBundle = EditorUserBuildSettings.buildAppBundle;
             AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.ArCore);
             try
             {
-            BuildApkInner(relativeOrAbsolutePath, development);
+            BuildPlayer(relativeOrAbsolutePath, development, appBundle);
             }
             finally
             {
+                EditorUserBuildSettings.buildAppBundle = previousAppBundle;
                 ProjectSetup.ConfigureAndroidProfile(ProjectSetup.AndroidXrProfile.Quest);
                 AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Quest);
             }
         }
 
-        static void BuildApkInner(string relativeOrAbsolutePath, bool development)
+        static void BuildPlayer(string relativeOrAbsolutePath, bool development, bool appBundle)
         {
             ProjectSetup.ApplyForAndroidProfile(ProjectSetup.AndroidXrProfile.ArCore);
 
@@ -52,7 +61,8 @@ namespace XrMusicViz.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? "Builds/AndroidAR");
 
             EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
-            EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.buildAppBundle = appBundle;
+            string artifact = appBundle ? "App Bundle" : "APK";
             EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
 
             var options = new BuildPlayerOptions
@@ -66,16 +76,16 @@ namespace XrMusicViz.EditorTools
                     : BuildOptions.None
             };
 
-            Debug.Log($"XR Music Viz: building Android AR APK → {outputPath} (development={development})");
+            Debug.Log($"XR Music Viz: building Android AR {artifact} → {outputPath} (development={development})");
             BuildReport report = StoreTrackExclusion.Build(options, development);
             BuildSummary summary = report.summary;
 
             if (summary.result != BuildResult.Succeeded)
             {
-                throw new Exception($"XR Music Viz: Android AR APK build failed: {summary.result} ({summary.totalErrors} errors)");
+                throw new Exception($"XR Music Viz: Android AR {artifact} build failed: {summary.result} ({summary.totalErrors} errors)");
             }
 
-            Debug.Log($"XR Music Viz: Android AR APK ready at {outputPath} ({summary.totalSize} bytes, {summary.totalTime})");
+            Debug.Log($"XR Music Viz: Android AR {artifact} ready at {outputPath} ({summary.totalSize} bytes, {summary.totalTime})");
         }
 
         static string GetArg(string name)

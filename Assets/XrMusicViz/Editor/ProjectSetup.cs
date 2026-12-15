@@ -13,6 +13,7 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.ARCore;
 using UnityEngine.XR.ARKit;
+using UnityEngine.XR.Hands.OpenXR;
 using UnityEngine.XR.Management;
 using UnityEngine.XR.OpenXR;
 using UnityEngine.XR.OpenXR.Features;
@@ -36,7 +37,7 @@ namespace XrMusicViz.EditorTools
             ArCore,
             /// <summary>OpenXR + Android XR extensions (Android XR headsets).</summary>
             AndroidXr,
-            /// <summary>Khronos OpenXR for Pico. No Pico SDK is vendored; 6DoF is the OpenXR head pose.</summary>
+            /// <summary>OpenXR for Pico, with PICO XR Support when its SDK is installed.</summary>
             Pico
         }
 
@@ -424,9 +425,17 @@ namespace XrMusicViz.EditorTools
             "com.unity.openxr.feature.arfoundation-androidxr-camera",
         };
 
-        /// <summary>
-        /// Enables OpenXR as the XR loader for a build target.
-        /// </summary>
+        const string PicoSupportFeatureId = "com.unity.openxr.feature.pico";
+        const string Pico4ControllerFeatureId = "com.unity.openxr.feature.input.PICO4touch";
+        const string Pico4UltraControllerFeatureId = "com.unity.openxr.feature.input.PICO4Ultratouch";
+
+        public static bool IsPicoOpenXrSupportEnabled()
+        {
+            OpenXRFeature feature = FeatureHelpers.GetFeatureWithIdForBuildTarget(BuildTargetGroup.Android, PicoSupportFeatureId);
+            return feature != null && feature.enabled;
+        }
+
+        /// <summary>Enables OpenXR as the XR loader for a build target.</summary>
         static void ConfigureOpenXr(BuildTargetGroup group, bool includeMetaQuestFeature, bool enableAndroidXrFeatures, bool picoKhronos = false)
         {
             XRGeneralSettingsPerBuildTarget perTarget = LoadOrCreateXrGeneralSettings();
@@ -460,6 +469,13 @@ namespace XrMusicViz.EditorTools
             EditorUtility.SetDirty(perTarget);
 
             FeatureHelpers.RefreshFeatures(group);
+            if (group == BuildTargetGroup.Android && !picoKhronos)
+            {
+                DisableOpenXrFeature(group, PicoSupportFeatureId);
+                DisableOpenXrFeature(group, Pico4ControllerFeatureId);
+                DisableOpenXrFeature(group, Pico4UltraControllerFeatureId);
+            }
+
             if (includeMetaQuestFeature)
             {
                 EnableOpenXrFeature(group, MetaQuestFeature.featureId);
@@ -497,11 +513,35 @@ namespace XrMusicViz.EditorTools
             else if (picoKhronos)
             {
                 DisableAndroidXrOpenXrFeatures(group);
-                EnableOpenXrFeature(group, KhrSimpleControllerFeatureId);
-                EnableOpenXrFeature(group, OculusTouchControllerProfile.featureId);
-                EnableOpenXrFeature(group, HandInteractionFeatureId);
-                EnableOpenXrFeature(group, HandTrackingFeatureId);
-                Debug.Log("XR Music Viz: Pico profile is Khronos OpenXR with position and rotation head tracking. No Pico SDK is included.");
+                if (FeatureHelpers.GetFeatureWithIdForBuildTarget(group, PicoSupportFeatureId) != null)
+                {
+                    OpenXRSettings settings = OpenXRSettings.GetSettingsForBuildTargetGroup(group);
+                    foreach (OpenXRFeature profile in settings.GetFeatures<OpenXRInteractionFeature>())
+                    {
+                        if (!profile.enabled) continue;
+                        profile.enabled = false;
+                        EditorUtility.SetDirty(profile);
+                    }
+
+                    EnableOpenXrFeature(group, PicoSupportFeatureId);
+                    EnableOpenXrFeature(group, Pico4ControllerFeatureId);
+                    EnableOpenXrFeature(group, Pico4UltraControllerFeatureId);
+                    EnableOpenXrFeature(group, HandInteractionFeatureId);
+                    // The Microsoft hand interaction profile shares this subsystem's feature ID.
+                    HandTracking handTracking = settings.GetFeature<HandTracking>();
+                    if (handTracking != null && !handTracking.enabled)
+                    {
+                        handTracking.enabled = true;
+                        EditorUtility.SetDirty(handTracking);
+                    }
+                }
+                else
+                {
+                    EnableOpenXrFeature(group, KhrSimpleControllerFeatureId);
+                    EnableOpenXrFeature(group, OculusTouchControllerProfile.featureId);
+                    EnableOpenXrFeature(group, HandInteractionFeatureId);
+                    EnableOpenXrFeature(group, HandTrackingFeatureId);
+                }
             }
             else if (enableAndroidXrFeatures)
             {

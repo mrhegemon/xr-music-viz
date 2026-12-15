@@ -590,6 +590,9 @@ namespace XrMusicViz.App.Ui
             Button shuffle = IconButton(UiIcon.Kind.Shuffle, () => Send(UiCommandType.RandomVisual), "xr-labelled");
             shuffle.Add(new Label("Surprise me") { pickingMode = PickingMode.Ignore });
             actions.Add(shuffle);
+            Button privacy = Plain(() => Application.OpenURL(StoreIdentifiers.PrivacyPolicyUrl), "xr-segment");
+            privacy.text = "Privacy Policy";
+            actions.Add(privacy);
         }
 
         void Segments(VisualElement sheet, string key, IReadOnlyList<string> names, int selected, UiCommandType command)
