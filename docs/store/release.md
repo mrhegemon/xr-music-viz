@@ -39,6 +39,8 @@ Use Unity 6000.3.14f1 with Android and iOS build support. Run one Unity build at
 
 The store flags exclude the seven sample recordings. Before any upload, check the Unity build log for the exclusion and inspect the package contents. Unity's Android default signing key is a debug key. Configure the matching release or Play upload key outside version control and verify the certificate on the completed artifact. For iOS, archive the generated `Unity-iPhone` scheme for a generic iOS device, then export or upload using App Store Connect distribution signing. Increment the build number or version code above any build on the destination record.
 
+For each fresh Quest upload, choose a version code higher than every build already uploaded to that Meta app. Run Quest’s batch build with `-questVersionCode 2` for the second upload. In the submission, choose a draft build from the Production channel.
+
 For a matched Google Play release, use an Android version code greater than the highest previously uploaded code for either track. The phone build uses that code and the Android XR bundle adds one. Local Android XR APKs keep `com.mrhegemon.xrmusicviz.xr` for sideloading alongside the Play app.
 
 ## Listing copy

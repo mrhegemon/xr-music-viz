@@ -22,14 +22,28 @@ namespace XrMusicViz.EditorTools
         /// <summary>
         /// Command-line:
         /// Unity -batchmode -nographics -projectPath . -executeMethod XrMusicViz.EditorTools.QuestBuild.BuildFromBatch -quit
-        /// Optional: -buildOutput Builds/Quest/XRMusicViz.apk
+        /// Optional: -buildOutput Builds/Quest/XRMusicViz.apk -questVersionCode 2
         /// </summary>
         public static void BuildFromBatch()
         {
+            string versionArg = GetArg("-questVersionCode");
+            int previousVersionCode = PlayerSettings.Android.bundleVersionCode;
+            int versionCode = previousVersionCode;
+            if (versionArg != null && (!int.TryParse(versionArg, out versionCode) || versionCode < 1))
+                throw new ArgumentException("-questVersionCode must be a positive integer.");
+
             ProjectSetup.Apply();
             string output = GetArg("-buildOutput") ?? DefaultApkPath;
             bool development = GetArg("-development") != "0";
-            BuildApk(output, development);
+            try
+            {
+                PlayerSettings.Android.bundleVersionCode = versionCode;
+                BuildApk(output, development);
+            }
+            finally
+            {
+                PlayerSettings.Android.bundleVersionCode = previousVersionCode;
+            }
         }
 
         public static void BuildApk(string relativeOrAbsolutePath, bool development)
