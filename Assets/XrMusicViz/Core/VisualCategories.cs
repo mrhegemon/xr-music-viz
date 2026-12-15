@@ -37,7 +37,7 @@ namespace XrMusicViz.Core
             { "Crystal Drops", Mobiles }, { "Helix Lanterns", Mobiles }, { "Pendulum Crown", Mobiles },
             { "Arc Lattice", Mobiles }, { "Lotus Canopy", Mobiles }, { "Comet Halo", Mobiles },
             { "Rain Veil", Mobiles }, { "Gyro Gimbal", Mobiles }, { "Constellation Mobile", Mobiles },
-            { "Chroma Flower", Mobiles },
+            { "Chroma Flower", Mobiles }, { "Phosphor Chandelier", Mobiles },
 
             { "Skyline Equalizer", Spectrum }, { "Phosphor Scope", Waves }, { "Laser Hall", Light }, { "Flow Storm", Light }, { "Crystal Garden", Spectrum }, { "Halftone Pulse", Waves }, { "Ink Marble", Waves }
         };

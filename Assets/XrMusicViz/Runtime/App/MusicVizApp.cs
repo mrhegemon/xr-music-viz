@@ -201,7 +201,7 @@ namespace XrMusicViz.App
                 _background.SetMode(BackgroundController.BackgroundMode.Gradient);
             }
 
-            int startVisual = 0;
+            int startVisual = VisualCatalogContract.PhosphorChandelier;
             RestoreChoices(ref startVisual);
 
             string bgArg = GetArg("-demoBackground");
@@ -746,7 +746,8 @@ namespace XrMusicViz.App
                 new FlowStormVisual(),
                 new CrystalGardenVisual(),
                 new HalftonePulseVisual(),
-                new InkMarbleVisual()
+                new InkMarbleVisual(),
+                new PhosphorChandelierVisual()
             };
         }
 

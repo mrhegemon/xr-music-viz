@@ -2,7 +2,7 @@
 
 # Vibe Viz
 
-A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 60 scenes: spectrum displays, waves, light shows, creatures you can touch, and hanging mobiles. On a headset the scene hangs overhead in passthrough. On a phone in AR it floats in front of you. On a desktop you orbit it with the mouse.
+A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 61 scenes: spectrum displays, waves, light shows, creatures you can touch, and hanging mobiles. On a headset the scene hangs overhead in passthrough. On a phone in AR it floats in front of you. On a desktop you orbit it with the mouse.
 
 ![Scenes](docs/media/scenes.jpg)
 
@@ -15,7 +15,7 @@ A music visualizer for headsets, phones and desktops. It listens to a microphone
 ## Quick start
 
 1. Open the project in Unity **6000.3.14f1** (Unity 6.3). Packages import on first open, which needs network access.
-2. Open `Assets/Scenes/Main.unity` and press **Play**. On the first run the app loops the bundled track Dopamine and shows Crown Bars. Later runs start with the scene, palette, backdrop, feel, volume, auto-advance setting and audio source you used last. System audio is not restored. The choices live in Unity PlayerPrefs, so **Edit > Clear All PlayerPrefs** gives you the first run again.
+2. Open `Assets/Scenes/Main.unity` and press **Play**. On the first run the app loops the bundled track Dopamine and shows Phosphor Chandelier. Later runs start with the scene, palette, backdrop, feel, volume, auto-advance setting and audio source you used last. System audio is not restored. The choices live in Unity PlayerPrefs, so **Edit > Clear All PlayerPrefs** gives you the first run again.
 3. Press **Tab** to browse scenes, **→** and **←** to step through them. If keys do nothing in the editor, click the Game view first.
 
 If an OpenXR runtime is active on your machine (the Meta XR Simulator, for example), Play starts the headset mode instead. There are no on-screen controls in that mode, so Tab, H and Esc do nothing, the mouse does not orbit and your saved choices are not restored. The world panel and the other keys below still work. To get the desktop view, switch that runtime off, turn off **Initialize XR on Startup** for Standalone in XR Plug-in Management (Apply Project Setup turns it back on), or use the desktop window player.
@@ -54,7 +54,7 @@ The dock fades away after 6 seconds without mouse movement and returns when you 
 | `G` | Pin or unpin the stage (headset and AR) |
 | `T` | Switch between passthrough and the Solid backdrop (headset and AR) |
 
-The scene browser filters by group (All, Spectrum, Waves, Light, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 60 scenes.
+The scene browser filters by group (All, Spectrum, Waves, Light, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 61 scenes.
 
 Calm, Normal and Live scale how strongly the scenes react. Calm switches off the beat-triggered bursts and cuts and drops every other reaction to 45%, so pick it if flashing lights bother you. It tones the flashing down but does not remove all of it. The first-run hint says so.
 
@@ -86,7 +86,9 @@ The headset has no scene browser yet, so **Visual** and **B** only step forward.
 | **Waves** | Ripple Terrain, Dual-Hub Wave Bridge, Jagged Neon Ribbons, Spiral Ribbons, Tiered Halos, Circular Wave Halo, Sphere Wave Cage, Aurora Ribbon Bloom, Wave Curtain, Aurora Veil, Ripple Pool, Silk Waves, Phosphor Scope, Halftone Pulse, Ink Marble |
 | **Light** | Orbital Particle Orb, Pulse Starburst, Bloom Nova, Stem Band Layers, Feedback Trail Vortex, Particle Cascade Canopy, Spiral Galaxy, Resonance Orb, Portal Rings, Mandala, Beat Fireworks, Laser Hall, Flow Storm |
 | **Creatures** | Filament Meadow, Crimson Branch, Tendril Quartet, Lumen Trail, Wire Terrain, Neural Veil, Tónandi Grove, Spore Flock, Lantern School, Kite Swarm, Firefly Drift |
-| **Mobiles** | Crystal Drops, Helix Lanterns, Pendulum Crown, Arc Lattice, Lotus Canopy, Comet Halo, Rain Veil, Gyro Gimbal, Constellation Mobile, Chroma Flower |
+| **Mobiles** | Crystal Drops, Helix Lanterns, Pendulum Crown, Arc Lattice, Lotus Canopy, Comet Halo, Rain Veil, Gyro Gimbal, Constellation Mobile, Chroma Flower, Phosphor Chandelier |
+
+**Phosphor Chandelier** wraps a crystal fixture in three loops of light. The current waveform leaves fading traces in space. Bass opens the loops and sends a pulse through the drops, while treble adds glints. Walk around it in XR or drag to orbit on a flat screen.
 
 Within a group the scenes are listed in catalog order. The browser and the arrow keys use that order across all five groups, so the groups are mixed.
 
@@ -94,7 +96,7 @@ The creature scenes react to a mouse, a finger, hands or controllers. In a heads
 
 Six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito, Mono) and up to five backdrops apply to every scene. Okabe-Ito is built from the Okabe-Ito colour-blind-friendly set. A desktop window or a phone without AR offers four backdrops (Solid, Gradient, Synthwave, Stars). Headsets and phone AR add Passthrough.
 
-Desktop, phone and windowed visionOS remember your last scene, palette, backdrop, feel, volume, auto-advance setting and audio source. System audio is not restored. A headset starts the same way every time: Crown Bars, Synthwave, passthrough, Normal feel and the first bundled track.
+Desktop, phone and windowed visionOS remember your last scene, palette, backdrop, feel, volume, auto-advance setting and audio source. System audio is not restored. A headset starts the same way every time: Phosphor Chandelier, Synthwave, passthrough, Normal feel and the first bundled track.
 
 ## Audio
 
@@ -131,7 +133,7 @@ All menus are under **XR Music Viz**. Commands for batch builds, the flags they 
 
 For store artifacts and submission steps for Quest, PICO, Google Play and iOS, see the [store release guide](docs/store/release.md).
 
-- Menu builds are development builds. Batch builds are development builds unless you pass `-development 0` or `-storeBuild 1`. A store or release player build leaves the seven sample tracks out. Phone AR, Android XR, and Pico switch application id for that build only, then restore Quest (`com.mrhegemon.xrmusicviz`, target SDK 34). Nothing here is store-ready: Android APKs are signed with Unity's default debug keystore, and the iOS and visionOS projects use automatic signing with the team set in `ProjectSetup.cs`. The macOS player's ad hoc signature does not survive the build; see BUILDING.md.
+- Menu builds are development builds. Batch builds are development builds unless you pass `-development 0` or `-storeBuild 1`. A store or release player build leaves the seven sample tracks out. Phone AR, Android XR, and Pico switch application id for that build only, then restore Quest (`com.mrhegemon.xrmusicviz`, target SDK 34). The Android XR Google Play bundle uses the phone app ID on a dedicated track, while the local Android XR APK keeps its own ID. Nothing here is store-ready: Android APKs are signed with Unity's default debug keystore, and the iOS and visionOS projects use automatic signing with the team set in `ProjectSetup.cs`. The macOS player's ad hoc signature does not survive the build; see BUILDING.md.
 - Android AR, Android XR, and Pico restore the Quest OpenXR profile and the Quest launcher manifest when the build finishes. The Quest batch method also runs Apply Project Setup first.
 - Install on a Quest in developer mode with `metavr app install Builds/Quest/XRMusicViz.apk`.
 - **XR Music Viz > Apply Project Setup** sets player settings, the XR loaders and OpenXR features, imports the seven bundled tracks, applies the app icons (visionOS keeps Unity's placeholder) and updates `Assets/Scenes/Main.unity`. It creates the `Bar` and `TexturedUnlit` materials if they are missing and leaves existing ones alone. It is safe to run again, and each run overwrites hand-edited values for the settings it sets. **Apply App Icons** reassigns the icons. **Apply Apple Platform Capabilities** writes the microphone and camera usage strings into the iOS player settings and the matching project fields. iOS, visionOS and macOS builds also merge them into `Info.plist` after the build.
@@ -144,7 +146,7 @@ Engine-free checks need the .NET 8 SDK:
 dotnet run --project tools/EngineFreeChecks
 ```
 
-They check the 60-scene catalog against `MusicVizApp.cs`, HUD wording, screen layout and stage placement rules, device classification, Android launch manifests, the creature and flock simulations, the music readout and the seven bundled tracks.
+They check the 61-scene catalog against `MusicVizApp.cs`, HUD wording, screen layout and stage placement rules, device classification, Android launch manifests, the creature and flock simulations, the music readout and the seven bundled tracks.
 
 The Unity tests cover the FFT, the spectrum analyzer, the beat detector, the audio inputs, loopback, shader compilation and the creature simulations. The PlayMode tests run the real app on the test signal, as a headset and as a flat screen, and tick every scene. Do not add `-quit`, or the runner never starts. Unity cannot open a project that another Editor has open:
 

@@ -45,7 +45,7 @@ namespace XrMusicViz.Tests
             for (int i = 0; i < 120; i++) yield return null;
 
             Assert.That(GameObject.Find("Stage"), Is.Not.Null, "stage was not built");
-            Assert.That(GameObject.Find("Crown Bars"), Is.Not.Null, "first visual was not built");
+            Assert.That(GameObject.Find("Phosphor Chandelier"), Is.Not.Null, "first visual was not built");
 
             // The test host may or may not start an XR loader, so judge against the surface the app chose.
             var surface = (DevicePresentation.Surface)GetField(app, "_surface");
@@ -72,7 +72,7 @@ namespace XrMusicViz.Tests
             Assert.That(BackgroundMode(app), Is.EqualTo("Synthwave"), "the backdrop toggle never reached Synthwave");
             Assert.That(GameObject.Find("Synthwave Backdrop"), Is.Not.Null, "the synthwave scenery was not built");
 
-            // Exercise a richer FX visual mid-catalog, then return to the default chandelier.
+            // Exercise a richer FX visual mid-catalog, then return to a legacy visual.
             Call(app, "ActivateVisual", 15); // Bloom Nova
             for (int i = 0; i < 60; i++) yield return null;
             Assert.That(GameObject.Find("Bloom Nova"), Is.Not.Null, "bloom nova visual was not built");

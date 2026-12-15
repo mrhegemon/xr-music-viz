@@ -87,7 +87,8 @@ namespace XrMusicViz.Core
             new Entry("FlowStormVisual", "Flow Storm"),
             new Entry("CrystalGardenVisual", "Crystal Garden"),
             new Entry("HalftonePulseVisual", "Halftone Pulse"),
-            new Entry("InkMarbleVisual", "Ink Marble")
+            new Entry("InkMarbleVisual", "Ink Marble"),
+            new Entry("PhosphorChandelierVisual", "Phosphor Chandelier")
         };
 
         public const int FilamentMeadow = 22;
@@ -131,6 +132,7 @@ namespace XrMusicViz.Core
         public const int CrystalGarden = 57;
         public const int HalftonePulse = 58;
         public const int InkMarble = 59;
+        public const int PhosphorChandelier = 60;
 
         public static int Count => Entries.Length;
 
@@ -141,9 +143,9 @@ namespace XrMusicViz.Core
 
         public static void Validate()
         {
-            if (Entries.Length != 60)
+            if (Entries.Length != PhosphorChandelier + 1)
             {
-                throw new InvalidOperationException("catalog length " + Entries.Length + " != 60");
+                throw new InvalidOperationException("catalog length " + Entries.Length + " != " + (PhosphorChandelier + 1));
             }
 
             var seen = new HashSet<string>();
@@ -203,7 +205,8 @@ namespace XrMusicViz.Core
             Expect(Entries[CrystalGarden].DisplayName == "Crystal Garden", "crystal garden");
             Expect(Entries[HalftonePulse].DisplayName == "Halftone Pulse", "halftone pulse");
             Expect(Entries[InkMarble].DisplayName == "Ink Marble", "ink marble");
-            Expect(InkMarble == Entries.Length - 1, "ink marble is last");
+            Expect(Entries[PhosphorChandelier].DisplayName == "Phosphor Chandelier", "phosphor chandelier");
+            Expect(PhosphorChandelier == Entries.Length - 1, "phosphor chandelier is last");
         }
 
         internal static void Expect(bool ok, string message)

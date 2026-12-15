@@ -3,6 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using XrMusicViz.Core;
 
 namespace XrMusicViz.EditorTools
 {
@@ -41,14 +42,16 @@ namespace XrMusicViz.EditorTools
         static void Build(string relativeOrAbsolutePath, bool development, bool appBundle)
         {
             bool previousAppBundle = EditorUserBuildSettings.buildAppBundle;
+            int previousVersionCode = PlayerSettings.Android.bundleVersionCode;
             AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.AndroidXr);
             try
             {
-            BuildPlayer(relativeOrAbsolutePath, development, appBundle);
+                BuildPlayer(relativeOrAbsolutePath, development, appBundle);
             }
             finally
             {
                 EditorUserBuildSettings.buildAppBundle = previousAppBundle;
+                PlayerSettings.Android.bundleVersionCode = previousVersionCode;
                 ProjectSetup.ConfigureAndroidProfile(ProjectSetup.AndroidXrProfile.Quest);
                 AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Quest);
             }
@@ -62,6 +65,13 @@ namespace XrMusicViz.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? "Builds/AndroidXR");
 
             EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+            if (appBundle)
+            {
+                // Google Play serves mobile and Android XR tracks from the same app record.
+                PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, StoreIdentifiers.PhoneArApplicationId);
+                PlayerSettings.Android.bundleVersionCode = checked(PlayerSettings.Android.bundleVersionCode + 1);
+            }
+
             EditorUserBuildSettings.buildAppBundle = appBundle;
             string artifact = appBundle ? "App Bundle" : "APK";
             EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;

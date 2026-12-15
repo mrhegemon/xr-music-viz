@@ -1,12 +1,12 @@
 # Vibe Vision store release
 
-Use the identifier already assigned to each build profile. The two Google Play editions use separate package IDs and app records.
+Use one Vibe Vision app record for Google Play. The mobile bundle goes on the mobile track and the OpenXR bundle goes on the dedicated Android XR track. Both use the same upload key.
 
 | Edition | Artifact | Identifier | First distribution step |
 | --- | --- | --- | --- |
 | Meta Quest | Release-signed APK, API 34 | `com.mrhegemon.xrmusicviz` | Upload to the existing Vibe Vision app's Alpha channel and run the Horizon VRC checks on supported headsets. [Meta Horizon release manifests](https://developers.meta.com/vr/resources/publish-mobile-manifest/) |
 | PICO | Release-signed APK | `com.mrhegemon.xrmusicviz.pico` | Select the Consumer Store and the device families validated on hardware. [PICO build upload](https://developer.picoxr.com/document/distribute/upload-a-build/) |
-| Android XR | Upload-key-signed AAB, API 34 | `com.mrhegemon.xrmusicviz.xr` | Enable the dedicated Android XR form factor and use its testing track. The merged manifest must require OpenXR and start in Full Space. [Google Android XR distribution](https://developer.android.com/develop/xr/package-and-distribute) |
+| Android XR | Upload-key-signed AAB, API 34 | `com.mrhegemon.xrmusicviz.phone` | Enable the dedicated Android XR form factor and use its testing track. The merged manifest must require OpenXR and start in Full Space. [Google Android XR distribution](https://developer.android.com/develop/xr/package-and-distribute) |
 | Android phones | Upload-key-signed AAB, API 36 | `com.mrhegemon.xrmusicviz.phone` | Use the mobile internal testing track. Validate ARCore on a supported phone, the flat fallback, and 16 KB page-size compatibility. [Play target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878) |
 | iOS | App Store distribution archive | `com.mrhegemon.xrmusicviz` | Use Apple team `68U45V853Y` and test the signed build in TestFlight. [Vibe Vision: Music Visualizer draft](https://appstoreconnect.apple.com/apps/6847382364/distribution/ios/version/inflight) |
 
@@ -39,6 +39,8 @@ Use Unity 6000.3.14f1 with Android and iOS build support. Run one Unity build at
 
 The store flags exclude the seven sample recordings. Before any upload, check the Unity build log for the exclusion and inspect the package contents. Unity's Android default signing key is a debug key. Configure the matching release or Play upload key outside version control and verify the certificate on the completed artifact. For iOS, archive the generated `Unity-iPhone` scheme for a generic iOS device, then export or upload using App Store Connect distribution signing. Increment the build number or version code above any build on the destination record.
 
+For a matched Google Play release, use an Android version code greater than the highest previously uploaded code for either track. The phone build uses that code and the Android XR bundle adds one. Local Android XR APKs keep `com.mrhegemon.xrmusicviz.xr` for sideloading alongside the Play app.
+
 ## Listing copy
 
 ### Name
@@ -47,15 +49,15 @@ Vibe Vision
 
 ### Short description
 
-Music-reactive visuals with a built-in demo beat.
+Music-reactive chandeliers, phosphor trails and a built-in demo beat.
 
 ### Headset description
 
-Watch overhead sculptures, light trails and room-scale scenes move with sound. Choose from 60 visuals, change the color palette, and adjust how strongly the scene reacts. Use your microphone for live sound or start with the built-in demo beat. Some scenes contain rhythmic flashes and bright pulses.
+Walk around a crystal chandelier as it spins waveforms into fading loops of light. Explore 61 scenes, pick a color palette and adjust how strongly the scene reacts. Use your microphone for live sound or start with the built-in demo beat. Some scenes contain rhythmic flashes and bright pulses.
 
 ### Phone description
 
-Turn live sound into animated light and color. Explore 60 visuals, pick a palette and adjust the intensity. On compatible devices, use the camera to place visuals in your room. The built-in demo beat works without microphone access. Some scenes contain rhythmic flashes and bright pulses.
+Turn live sound into a chandelier of crystal and light. Explore 61 scenes, pick a palette and adjust the intensity. On compatible devices, use the camera to place visuals in your room. The built-in demo beat works without microphone access. Some scenes contain rhythmic flashes and bright pulses.
 
 ### Reviewer notes
 
