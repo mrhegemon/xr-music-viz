@@ -18,22 +18,12 @@ On compatible Android phones and iPhones, the camera provides the augmented real
 
 ## Deletion requests
 
-Nothing is retained, so there is nothing to delete. A request to delete personal data is answered by confirming that: the app keeps no audio, no account, and no identifier that could be erased. Send the request to the contact address on the store listing. The reply is that confirmation. There is no export, because nothing is held.
+Nothing is retained for the developer to delete. To ask about your data or request deletion, use the developer contact on the store listing.
 
-## Age rating
+## Audience and flashing visuals
 
-Rate the app **13+ / Teen**. It is not a kids app, and it is not in a children's or Made for Kids program.
-
-There is no account, no chat, and no advertising. There is a microphone.
-
-The visuals include beat flashes, including Hard Cut Burst and Bloom Nova. A flash limiter is not in this build. Do not answer a questionnaire with "no flashing."
-
-On Meta, use the 13+ or mixed-ages group, not the children group. Set comfort to **Moderate** until a worn session is on record. Do not claim a lower comfort rating before that.
+Vibe Vision is intended for teens and adults ages 13 and up. Some scenes, including Hard Cut Burst and Bloom Nova, contain flashing lights.
 
 ## Permissions
 
-The Quest / Horizon manifest declares `RECORD_AUDIO` and does not declare `CAMERA`. Passthrough uses OpenXR. `FOREGROUND_SERVICE_MEDIA_PROJECTION` is not declared. Loopback is never required to install or to use the app.
-
-The phone AR manifest also declares `CAMERA` for AR placement. The camera feature is not required to install.
-
-The Android XR manifest declares the microphone and does not declare `CAMERA`.
+Vibe Vision requests microphone access for live audio. On compatible phones it requests camera access for AR placement. Headsets with passthrough supply it through their XR runtime. Choose the built-in demo signal or the flat view where available to use the app with those permissions turned off.

@@ -98,7 +98,7 @@ namespace XrMusicViz.Core
         /// </summary>
         public static bool DeclareHeadTracking(Kind kind) => kind == Kind.Pico;
 
-        public static string ManifestXml(Kind kind)
+        public static string ManifestXml(Kind kind, bool useUnityPlayerActivity = false)
         {
             string categories = "                <category android:name=\"android.intent.category.LAUNCHER\" />\n";
             if (IncludeQuestVrCategory(kind))
@@ -152,7 +152,7 @@ namespace XrMusicViz.Core
                 + xrFeature
                 + headTracking
                 + "    <application>\n"
-                + ActivityElement(kind)
+                + ActivityElement(kind, useUnityPlayerActivity)
                 + "            <intent-filter>\n"
                 + "                <action android:name=\"android.intent.action.MAIN\" />\n"
                 + categories
@@ -168,7 +168,7 @@ namespace XrMusicViz.Core
                 + "</manifest>\n";
         }
 
-        static string ActivityElement(Kind kind)
+        static string ActivityElement(Kind kind, bool useUnityPlayerActivity)
         {
             string homeSpace = KeepHomeSpaceWindow(kind)
                 ? "            android:exported=\"true\"\n"
@@ -181,10 +181,12 @@ namespace XrMusicViz.Core
                   + "            tools:replace=\"android:screenOrientation\"\n"
                 : string.Empty;
 
-            return "        <activity android:name=\"com.unity3d.player.UnityPlayerGameActivity\"\n"
+            string activity = useUnityPlayerActivity ? "UnityPlayerActivity" : "UnityPlayerGameActivity";
+            string theme = useUnityPlayerActivity ? "UnityThemeSelector" : "BaseUnityGameActivityTheme";
+            return $"        <activity android:name=\"com.unity3d.player.{activity}\"\n"
                 + homeSpace
                 + orientation
-                + "            android:theme=\"@style/BaseUnityGameActivityTheme\"\n"
+                + $"            android:theme=\"@style/{theme}\"\n"
                 + "            tools:node=\"merge\">\n";
         }
     }

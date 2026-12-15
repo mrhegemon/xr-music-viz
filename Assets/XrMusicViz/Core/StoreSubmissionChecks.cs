@@ -155,10 +155,9 @@ namespace XrMusicViz.Core
             Require(privacy, "not stored", "privacy storage");
             Require(privacy, "not uploaded", "privacy upload");
             Require(privacy, "Nothing is retained", "privacy deletion");
-            Require(privacy, "13+ / Teen", "age rating");
-            Require(privacy, "not a kids app", "kids exclusion");
-            Require(privacy, "no flashing", "flashing note");
-            Require(privacy, "Moderate", "comfort");
+            Require(privacy, "ages 13 and up", "intended audience");
+            Require(privacy, "flashing lights", "flashing note");
+            Require(privacy, "camera access", "camera permission");
 
             string readme = File.ReadAllText(Path.Combine(repoRoot, "README.md"));
             Require(readme, "docs/privacy.md", "readme privacy link");

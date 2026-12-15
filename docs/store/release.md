@@ -10,7 +10,7 @@ Use the identifier already assigned to each build profile. The two Google Play e
 | Android phones | Upload-key-signed AAB, API 36 | `com.mrhegemon.xrmusicviz.phone` | Use the mobile internal testing track. Validate ARCore on a supported phone, the flat fallback, and 16 KB page-size compatibility. [Play target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878) |
 | iOS | App Store distribution archive | `com.mrhegemon.xrmusicviz` | Use Apple team `68U45V853Y` and test the signed build in TestFlight. [Vibe Vision: Music Visualizer draft](https://appstoreconnect.apple.com/apps/6847382364/distribution/ios/version/inflight) |
 
-PICO's first-build review checks the SDK version metadata in the merged manifest. Install PICO Unity SDK 6.3.2 in a separate release checkout using Package Manager → Install package from git URL and the URL below. The PICO build enables the SDK's PICO XR Support feature in OpenXR. Verify the finished APK contains the SDK's `pvr.sdk.version` and `pxr.sdk.version_code` metadata. Validate head pose, controller and hand input, audio and performance on the PICO model going in the listing. [PICO first version release](https://developer.picoxr.com/document/distribute/app-publish-first-version/)
+PICO's first-build review checks the SDK version metadata in the merged manifest. Install PICO Unity SDK 6.3.2 in a separate release checkout using Package Manager → Install package from git URL and the URL below. The PICO build enables PICO XR Support, the PICO 4 and 4 Ultra controller profiles and the SDK's required Activity launcher. Verify the finished APK contains the SDK's `pvr.sdk.version` and `pxr.sdk.version_code` metadata. Validate head pose, controller and hand input, audio and performance on the PICO model going in the listing. [PICO first version release](https://developer.picoxr.com/document/distribute/app-publish-first-version/)
 
 ```text
 https://github.com/Pico-Developer/PICO-Unity-SDK.git?path=/XR#a4010e79840d27b66e1dc564784217f7a1ea6654
@@ -47,7 +47,7 @@ Vibe Vision
 
 ### Short description
 
-Music-reactive visuals for your room, with a built-in demo beat.
+Music-reactive visuals with a built-in demo beat.
 
 ### Headset description
 
@@ -65,5 +65,5 @@ Launch the app with the built-in demo signal to verify the visuals without grant
 
 - Link the public [Vibe Vision privacy policy](https://github.com/mrhegemon/xr-music-viz/blob/main/docs/privacy.md) in each listing. Set the publisher's verified support contact and verify that the policy link opens from each release build.
 - Complete each store's privacy and content questionnaires based on the shipped build. The policy describes on-device audio and camera handling. Disclose the flashing visuals when asked.
-- Capture current screenshots from each edition. Use the [app icon](icon-1024.png) as the source for platform-specific icon sizes and check media dimensions in each console. Keep headset captures specific to the model and behavior advertised.
+- Capture current screenshots from each edition. Use the [in-app icon](../../Assets/XrMusicViz/Icon/icon-1024.png) as the source for platform-specific icon sizes and check media dimensions in each console. Keep headset captures specific to the model and behavior advertised. [Quest media](https://developers.meta.com/vr/resources/asset-guidelines/), [PICO media](https://developer.picoxr.com/document/distribute/app-publish-first-version/), [Google Play media](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
 - Confirm publisher, pricing, distribution rights and store terms before review. The [licensing notes](../LICENSING.md) describe which assets ship and the code license. The public repository contains the original sample recordings. Store builds exclude them.

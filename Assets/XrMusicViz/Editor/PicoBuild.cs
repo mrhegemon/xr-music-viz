@@ -32,7 +32,6 @@ namespace XrMusicViz.EditorTools
 
         public static void BuildApk(string relativeOrAbsolutePath, bool development)
         {
-            AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Pico);
             try
             {
                 BuildApkInner(relativeOrAbsolutePath, development);
@@ -47,10 +46,19 @@ namespace XrMusicViz.EditorTools
         static void BuildApkInner(string relativeOrAbsolutePath, bool development)
         {
             ProjectSetup.ApplyForAndroidProfile(ProjectSetup.AndroidXrProfile.Pico);
-            if (StoreTrackExclusion.StoreBuildRequested())
+            bool usePicoSdk = ProjectSetup.IsPicoOpenXrSupportEnabled();
+            if (StoreTrackExclusion.StoreBuildRequested() && !usePicoSdk)
             {
-                ProjectSetup.RequirePicoStoreSupport();
+                throw new InvalidOperationException(
+                    "PICO Store builds need the PICO Unity SDK in Unity OpenXR mode. See docs/store/release.md.");
             }
+
+            if (usePicoSdk)
+            {
+                PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
+            }
+
+            AndroidLaunchManifest.Use(ProjectSetup.AndroidXrProfile.Pico, useUnityPlayerActivity: usePicoSdk);
 
             string outputPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), relativeOrAbsolutePath));
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? "Builds/Pico");
