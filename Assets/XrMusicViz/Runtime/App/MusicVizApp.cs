@@ -453,6 +453,9 @@ namespace XrMusicViz.App
                     _chandelier.TogglePin();
                     MarkDirty();
                     break;
+                case WorldSpaceHud.Action.OpenPrivacyPolicy:
+                    Application.OpenURL(StoreIdentifiers.PrivacyPolicyUrl);
+                    break;
             }
 
             if (head != null)

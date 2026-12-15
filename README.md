@@ -129,6 +129,8 @@ Setup and platform limits are in [docs/LOOPBACK.md](docs/LOOPBACK.md). That page
 
 All menus are under **XR Music Viz**. Commands for batch builds, the flags they take and the launch steps for a Quest are in [docs/BUILDING.md](docs/BUILDING.md).
 
+For store artifacts and submission steps for Quest, PICO, Google Play and iOS, see the [store release guide](docs/store/release.md).
+
 - Menu builds are development builds. Batch builds are development builds unless you pass `-development 0` or `-storeBuild 1`. A store or release player build leaves the seven sample tracks out. Phone AR, Android XR, and Pico switch application id for that build only, then restore Quest (`com.mrhegemon.xrmusicviz`, target SDK 34). Nothing here is store-ready: Android APKs are signed with Unity's default debug keystore, and the iOS and visionOS projects use automatic signing with the team set in `ProjectSetup.cs`. The macOS player's ad hoc signature does not survive the build; see BUILDING.md.
 - Android AR, Android XR, and Pico restore the Quest OpenXR profile and the Quest launcher manifest when the build finishes. The Quest batch method also runs Apply Project Setup first.
 - Install on a Quest in developer mode with `metavr app install Builds/Quest/XRMusicViz.apk`.
@@ -221,7 +223,7 @@ The bundled tracks are other people's recordings. This project does not relicens
 
 **Do not share a development build yet.** Editor and development builds include all seven tracks. A store or release player build (`-development 0` or `-storeBuild 1`) leaves them out. The owner described the set as CC0 on 3 Dec 2026, and none of the tags above says CC0. Two tracks are all rights reserved, five need the artist credited, and one of those also bars commercial use. Dopamine, one of the all-rights-reserved tracks, is the first track, so it plays on a first run and on every headset run of a development build. The on-screen controls list each track's title and artist and the headset panel shows only the file name. There is no credits screen. The tracks are committed to the repository, so making the repository public would publish them too. Details: [docs/LICENSING.md](docs/LICENSING.md).
 
-The app code is [PolyForm Noncommercial License 1.0.0](LICENSE). It is not an open-source licence. The sample tracks are not under it. The repository is private and should not be redistributed.
+The app code uses the [PolyForm Noncommercial License 1.0.0](LICENSE). The sample tracks in the public repository carry their own terms.
 
 ## More
 

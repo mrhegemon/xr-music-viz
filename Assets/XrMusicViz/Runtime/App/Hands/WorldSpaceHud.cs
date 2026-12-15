@@ -27,7 +27,8 @@ namespace XrMusicViz.App.Hands
             CycleBackground,
             Recenter,
             TogglePin,
-            CycleFeel
+            CycleFeel,
+            OpenPrivacyPolicy
         }
 
         struct Button
@@ -131,9 +132,10 @@ namespace XrMusicViz.App.Hands
                 MakeButton("Visual", Action.CycleVisual, new Vector3(-0.5f * step, rowA, 0f)),
                 MakeButton("Palette", Action.CyclePalette, new Vector3(0.5f * step, rowA, 0f)),
                 MakeButton("Backdrop", Action.CycleBackground, new Vector3(1.5f * step, rowA, 0f)),
-                MakeButton("Feel", Action.CycleFeel, new Vector3(-1f * step, rowB, 0f)),
-                MakeButton("Recenter", Action.Recenter, new Vector3(0f, rowB, 0f)),
-                MakeButton("Pin", Action.TogglePin, new Vector3(1f * step, rowB, 0f))
+                MakeButton("Feel", Action.CycleFeel, new Vector3(-1.5f * step, rowB, 0f)),
+                MakeButton("Recenter", Action.Recenter, new Vector3(-0.5f * step, rowB, 0f)),
+                MakeButton("Pin", Action.TogglePin, new Vector3(0.5f * step, rowB, 0f)),
+                MakeButton("Privacy", Action.OpenPrivacyPolicy, new Vector3(1.5f * step, rowB, 0f))
             };
 
             _tipMesh = RoundedRect(1f, 1f, 0.5f, Color.white);

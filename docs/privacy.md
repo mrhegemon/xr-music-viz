@@ -1,6 +1,6 @@
-# Privacy and age rating
+# Vibe Vision privacy policy
 
-This is the policy a store listing can link to. Vibe Vision has no account and no server.
+Vibe Vision has no account or app server. The app does not share camera or audio data with the developer or third parties. The operating system manages camera and microphone permissions, and you can revoke them in system settings.
 
 ## Audio
 
@@ -10,9 +10,11 @@ It is not recorded. It is not written to a file. It is not stored. It is not upl
 
 Closing the app drops the in-memory samples. Denying the microphone leaves the built-in demo signal.
 
-iOS and visionOS cannot hear other apps. They use the microphone or the demo signal. Loopback on Android and Quest is optional. The app runs without it.
+iOS and visionOS use the microphone or the demo signal. If the Android or headset build offers system audio, you can choose another source or stop sharing in the system controls. The app runs without system audio.
 
-The Apple privacy manifest lists no collected data types while this stays true.
+## Camera and tracking
+
+On compatible Android phones and iPhones, the camera provides the augmented reality view and helps the device place visuals. On compatible headsets, the operating system supplies passthrough and tracking. Vibe Vision uses tracking to place visuals and interpret gestures, where supported. The app does not save or transmit camera images or tracking data.
 
 ## Deletion requests
 

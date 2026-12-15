@@ -36,7 +36,7 @@ namespace XrMusicViz.EditorTools
             ArCore,
             /// <summary>OpenXR + Android XR extensions (Android XR headsets).</summary>
             AndroidXr,
-            /// <summary>Khronos OpenXR for Pico. No Pico SDK is vendored; 6DoF is the OpenXR head pose.</summary>
+            /// <summary>OpenXR for Pico, with PICO XR Support when its SDK is installed.</summary>
             Pico
         }
 
@@ -424,9 +424,21 @@ namespace XrMusicViz.EditorTools
             "com.unity.openxr.feature.arfoundation-androidxr-camera",
         };
 
-        /// <summary>
-        /// Enables OpenXR as the XR loader for a build target.
-        /// </summary>
+        const string PicoSupportFeatureId = "com.unity.openxr.feature.pico";
+        const string Pico4ControllerFeatureId = "com.unity.openxr.feature.input.PICO4touch";
+        const string Pico4UltraControllerFeatureId = "com.unity.openxr.feature.input.PICO4Ultratouch";
+
+        public static void RequirePicoStoreSupport()
+        {
+            OpenXRFeature feature = FeatureHelpers.GetFeatureWithIdForBuildTarget(BuildTargetGroup.Android, PicoSupportFeatureId);
+            if (feature == null || !feature.enabled)
+            {
+                throw new InvalidOperationException(
+                    "PICO Store builds need the PICO Unity SDK in Unity OpenXR mode. See docs/store/release.md.");
+            }
+        }
+
+        /// <summary>Enables OpenXR as the XR loader for a build target.</summary>
         static void ConfigureOpenXr(BuildTargetGroup group, bool includeMetaQuestFeature, bool enableAndroidXrFeatures, bool picoKhronos = false)
         {
             XRGeneralSettingsPerBuildTarget perTarget = LoadOrCreateXrGeneralSettings();
@@ -460,6 +472,13 @@ namespace XrMusicViz.EditorTools
             EditorUtility.SetDirty(perTarget);
 
             FeatureHelpers.RefreshFeatures(group);
+            if (group == BuildTargetGroup.Android && !picoKhronos)
+            {
+                DisableOpenXrFeature(group, PicoSupportFeatureId);
+                DisableOpenXrFeature(group, Pico4ControllerFeatureId);
+                DisableOpenXrFeature(group, Pico4UltraControllerFeatureId);
+            }
+
             if (includeMetaQuestFeature)
             {
                 EnableOpenXrFeature(group, MetaQuestFeature.featureId);
@@ -501,7 +520,12 @@ namespace XrMusicViz.EditorTools
                 EnableOpenXrFeature(group, OculusTouchControllerProfile.featureId);
                 EnableOpenXrFeature(group, HandInteractionFeatureId);
                 EnableOpenXrFeature(group, HandTrackingFeatureId);
-                Debug.Log("XR Music Viz: Pico profile is Khronos OpenXR with position and rotation head tracking. No Pico SDK is included.");
+                if (FeatureHelpers.GetFeatureWithIdForBuildTarget(group, PicoSupportFeatureId) != null)
+                {
+                    EnableOpenXrFeature(group, PicoSupportFeatureId);
+                    EnableOpenXrFeature(group, Pico4ControllerFeatureId);
+                    EnableOpenXrFeature(group, Pico4UltraControllerFeatureId);
+                }
             }
             else if (enableAndroidXrFeatures)
             {
