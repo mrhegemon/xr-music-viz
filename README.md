@@ -2,7 +2,7 @@
 
 # Vibe Viz
 
-A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 62 scenes: spectrum displays, waves, light shows, creatures you can touch, hanging mobiles, and Room Surfaces, which stands spectrum bars on detected floors, tables and walls. On a headset the other scenes hang overhead in passthrough. On a phone in AR they float in front of you. On a desktop you orbit it with the mouse.
+A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 74 scenes: spectrum displays, waves, light shows, 3D fractals, creatures you can touch, hanging mobiles, and Room Surfaces, which stands spectrum bars on detected floors, tables and walls. On a headset the other scenes hang overhead in passthrough. On a phone in AR they float in front of you. On a desktop you orbit it with the mouse.
 
 ![Scenes](docs/media/scenes.jpg)
 
@@ -54,7 +54,7 @@ The dock fades away after 6 seconds without mouse movement and returns when you 
 | `G` | Pin or unpin the stage (headset and AR) |
 | `T` | Switch between passthrough and the Solid backdrop (headset and AR) |
 
-The scene browser filters by group (All, Spectrum, Waves, Light, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 62 scenes.
+The scene browser filters by group (All, Spectrum, Waves, Light, Fractals, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 74 scenes.
 
 Calm, Normal and Live scale how strongly the scenes react. Calm switches off the beat-triggered bursts and cuts and drops every other reaction to 45%, so pick it if flashing lights bother you. It tones the flashing down but does not remove all of it. The first-run hint says so.
 
@@ -64,7 +64,7 @@ Tap the scene to hide or show the controls. They also fade away by themselves af
 
 ### Headset
 
-A control panel sits in front of you, a little below eye level: **Source, Visual, Palette, Backdrop, Feel, Recenter, Pin**. It also shows the current source, scene, palette and backdrop, and a music line with the feel, bass, mid and treble bars, the tempo and a beat flag. The Feel button shows the current feel, and Pin reads Unpin while the scene is pinned. Poke a button with a fingertip, or point at it and pinch.
+A control panel sits in front of you, a little below eye level: **Back, Next, Palette, Backdrop, Source, Feel, Recenter, Pin, Hide, Privacy**. It also shows the current source, scene, palette and backdrop, and a music line with the feel, bass, mid and treble bars, the tempo and a beat flag. The Feel button shows the current feel, and Pin reads Unpin while the scene is pinned. Poke a button with a fingertip, or point at it and pinch. **Hide** puts the panel away; the Menu button brings it back.
 
 The panel stays where it is in the room. It moves back in front of you when you press **Recenter**, when you are more than 1.3 m from it, or when it is more than 75 cm below your eyes. The scene hangs about 2 m above your head. You can grab the scene with a pinch (hands) or the grip or trigger (controllers) when your fingertip or controller is within about 0.55 m sideways and 0.75 m up or down of its centre, and two hands scale it between 0.45 and 2.4 times. At the default placement the centre is about 2 m above your eyes, which is out of reach. **Pin** switches grabbing off. **Recenter** unpins the scene and puts it back overhead.
 
@@ -72,19 +72,19 @@ The panel stays where it is in the room. It moves back in front of you when you 
 |---|---|
 | Right A / B | Next source / next scene |
 | Left X / Y | Next palette / next backdrop |
-| Menu (left controller) | Put the scene back overhead. The scene does not move while it is pinned |
+| Menu (left controller) | Bring the panel back if it is hidden, otherwise put the scene back overhead. The scene does not move while it is pinned |
 
 The panel reads hands while the hand-tracking subsystem is running and controllers while it is not. The word in its top-right corner says which. With controllers, aim at a button and pull the grip or trigger, or touch it with the controller tip. A, B, X, Y and Menu work either way. How the switch behaves on a real headset is not recorded.
 
-The headset has no scene browser yet, so **Visual** and **B** only step forward. It has no volume control, and nothing in the app asks for the microphone there: allow it for the app in the headset's settings first.
+The headset has no scene browser yet, so **Back**, **Next** and **B** step through the scenes. It has no volume control, and nothing in the app asks for the microphone there: allow it for the app in the headset's settings first.
 
 ## Scenes
 
 | Group | Scenes |
 |---|---|
-| **Spectrum** | Crown Bars, Multi-Ring Spectrum, Spectrogram Canopy, Pillar Field, Synthwave Canopy, Hard-Cut Burst, Radial Bars, Spectrogram Panel, Kaleidoscope Fan, Skyline Equalizer, Crystal Garden, Room Surfaces |
-| **Waves** | Ripple Terrain, Dual-Hub Wave Bridge, Jagged Neon Ribbons, Spiral Ribbons, Tiered Halos, Circular Wave Halo, Sphere Wave Cage, Aurora Ribbon Bloom, Wave Curtain, Aurora Veil, Ripple Pool, Silk Waves, Phosphor Scope, Halftone Pulse, Ink Marble |
-| **Light** | Orbital Particle Orb, Pulse Starburst, Bloom Nova, Stem Band Layers, Feedback Trail Vortex, Particle Cascade Canopy, Spiral Galaxy, Resonance Orb, Portal Rings, Mandala, Beat Fireworks, Laser Hall, Flow Storm |
+| **Spectrum** | Crown Bars, Multi-Ring Spectrum, Spectrogram Canopy, Pillar Field, Synthwave Canopy, Hard-Cut Burst, Radial Bars, Spectrogram Panel, Kaleidoscope Fan, Skyline Equalizer, Crystal Garden, Room Surfaces, Light EQ |
+| **Waves** | Ripple Terrain, Dual-Hub Wave Bridge, Jagged Neon Ribbons, Spiral Ribbons, Tiered Halos, Circular Wave Halo, Sphere Wave Cage, Aurora Ribbon Bloom, Wave Curtain, Aurora Veil, Ripple Pool, Silk Waves, Phosphor Scope, Halftone Pulse, Ink Marble, Rotating Corridor, Morph Wire, Flow Warp |
+| **Light** | Orbital Particle Orb, Pulse Starburst, Bloom Nova, Stem Band Layers, Feedback Trail Vortex, Particle Cascade Canopy, Spiral Galaxy, Resonance Orb, Portal Rings, Mandala, Beat Fireworks, Laser Hall, Flow Storm, Electric Star, Cosmic Gate, Tesla Magi, Flashlights |
 | **Creatures** | Filament Meadow, Crimson Branch, Tendril Quartet, Lumen Trail, Wire Terrain, Neural Veil, Tónandi Grove, Spore Flock, Lantern School, Kite Swarm, Firefly Drift |
 | **Mobiles** | Crystal Drops, Helix Lanterns, Pendulum Crown, Arc Lattice, Lotus Canopy, Comet Halo, Rain Veil, Gyro Gimbal, Constellation Mobile, Chroma Flower, Phosphor Chandelier |
 
@@ -146,7 +146,7 @@ Engine-free checks need the .NET 8 SDK:
 dotnet run --project tools/EngineFreeChecks
 ```
 
-They check the 62-scene catalog against `MusicVizApp.cs`, HUD wording, screen layout and stage placement rules, device classification, Android launch manifests, the creature and flock simulations, the music readout and the seven bundled tracks.
+They check the 74-scene catalog against `MusicVizApp.cs`, HUD wording, screen layout and stage placement rules, device classification, Android launch manifests, the creature and flock simulations, the music readout and the seven bundled tracks.
 
 The Unity tests cover the FFT, the spectrum analyzer, the beat detector, the audio inputs, loopback, shader compilation and the creature simulations. The PlayMode tests run the real app on the test signal, as a headset and as a flat screen, and tick every scene. Do not add `-quit`, or the runner never starts. Unity cannot open a project that another Editor has open:
 

@@ -404,21 +404,21 @@ namespace XrMusicViz.App.Ui
             _scrim.Add(browser);
             _browserCard = browser;
 
-            // Title, category chips, then shuffle and close on one line. A narrow screen moves the chips to a
-            // line of their own under the title (see ArrangeHeader).
+            // Title, shuffle and close on the first line. Category chips sit on their own row so Fractals
+            // and Mobiles stay visible instead of clipping off the header.
             VisualElement header = Box("xr-row", false);
             _browserHeader = header;
             Text(header, "xr-browser-title").text = "Scenes";
-            _categoryRow = Box("xr-cats", false);
-            AddCategory(_categoryRow, null, "All");
-            foreach (string category in VisualCategories.All) AddCategory(_categoryRow, category, category);
-            header.Add(_categoryRow);
             VisualElement spacer = Box("xr-row", false);
             spacer.style.flexGrow = 1f;
             header.Add(spacer);
             header.Add(IconButton(UiIcon.Kind.Shuffle, () => Send(UiCommandType.RandomVisual)));
             header.Add(IconButton(UiIcon.Kind.Close, () => CloseSheets()));
             browser.Add(header);
+            _categoryRow = Box("xr-cats", false);
+            AddCategory(_categoryRow, null, "All");
+            foreach (string category in VisualCategories.All) AddCategory(_categoryRow, category, category);
+            browser.Add(_categoryRow);
 
             _browserScroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             _browserScroll.style.flexGrow = 1f;
@@ -740,15 +740,10 @@ namespace XrMusicViz.App.Ui
             ArrangeHeader(_safeArea.width / scale < 520f);
         }
 
-        /// <summary>Narrow screens give the category chips a line under the title instead of squeezing them beside it.</summary>
         void ArrangeHeader(bool narrow)
         {
             _root.EnableInClassList("xr-narrow", narrow);
-            if (narrow == _narrow && _categoryRow.parent != null) return;
             _narrow = narrow;
-            _categoryRow.RemoveFromHierarchy();
-            if (narrow) _browserCard.Insert(1, _categoryRow);
-            else _browserHeader.Insert(1, _categoryRow);
         }
 
         // ---------------------------------------------------------------- helpers

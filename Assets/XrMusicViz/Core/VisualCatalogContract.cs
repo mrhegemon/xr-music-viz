@@ -89,7 +89,19 @@ namespace XrMusicViz.Core
             new Entry("HalftonePulseVisual", "Halftone Pulse"),
             new Entry("InkMarbleVisual", "Ink Marble"),
             new Entry("PhosphorChandelierVisual", "Phosphor Chandelier"),
-            new Entry("RoomSurfaceVisual", "Room Surfaces")
+            new Entry("RoomSurfaceVisual", "Room Surfaces"),
+            new Entry("RotatingCorridorVisual", "Rotating Corridor"),
+            new Entry("MorphWireVisual", "Morph Wire"),
+            new Entry("FlowWarpVisual", "Flow Warp"),
+            new Entry("ElectricStarVisual", "Electric Star"),
+            new Entry("CosmicGateVisual", "Cosmic Gate"),
+            new Entry("TeslaMagiVisual", "Tesla Magi"),
+            new Entry("LightEqVisual", "Light EQ"),
+            new Entry("FlashlightsVisual", "Flashlights"),
+            new Entry("AestrethraVisual", "Aestrethra"),
+            new Entry("MandelbulbVisual", "Mandelbulb"),
+            new Entry("MandelboxVisual", "Mandelbox"),
+            new Entry("JuliaOrbVisual", "Julia Orb")
         };
 
         public const int FilamentMeadow = 22;
@@ -135,6 +147,18 @@ namespace XrMusicViz.Core
         public const int InkMarble = 59;
         public const int PhosphorChandelier = 60;
         public const int RoomSurfaces = 61;
+        public const int RotatingCorridor = 62;
+        public const int MorphWire = 63;
+        public const int FlowWarp = 64;
+        public const int ElectricStar = 65;
+        public const int CosmicGate = 66;
+        public const int TeslaMagi = 67;
+        public const int LightEq = 68;
+        public const int Flashlights = 69;
+        public const int Aestrethra = 70;
+        public const int Mandelbulb = 71;
+        public const int Mandelbox = 72;
+        public const int JuliaOrb = 73;
 
         public static int Count => Entries.Length;
 
@@ -145,9 +169,9 @@ namespace XrMusicViz.Core
 
         public static void Validate()
         {
-            if (Entries.Length != RoomSurfaces + 1)
+            if (Entries.Length != JuliaOrb + 1)
             {
-                throw new InvalidOperationException("catalog length " + Entries.Length + " != " + (PhosphorChandelier + 1));
+                throw new InvalidOperationException("catalog length " + Entries.Length + " != " + (JuliaOrb + 1));
             }
 
             var seen = new HashSet<string>();
@@ -209,7 +233,19 @@ namespace XrMusicViz.Core
             Expect(Entries[InkMarble].DisplayName == "Ink Marble", "ink marble");
             Expect(Entries[PhosphorChandelier].DisplayName == "Phosphor Chandelier", "phosphor chandelier");
             Expect(Entries[RoomSurfaces].DisplayName == "Room Surfaces", "room surfaces");
-            Expect(RoomSurfaces == Entries.Length - 1, "room surfaces is last");
+            Expect(Entries[RotatingCorridor].DisplayName == "Rotating Corridor", "rotating corridor");
+            Expect(Entries[MorphWire].DisplayName == "Morph Wire", "morph wire");
+            Expect(Entries[FlowWarp].DisplayName == "Flow Warp", "flow warp");
+            Expect(Entries[ElectricStar].DisplayName == "Electric Star", "electric star");
+            Expect(Entries[CosmicGate].DisplayName == "Cosmic Gate", "cosmic gate");
+            Expect(Entries[TeslaMagi].DisplayName == "Tesla Magi", "tesla magi");
+            Expect(Entries[LightEq].DisplayName == "Light EQ", "light eq");
+            Expect(Entries[Flashlights].DisplayName == "Flashlights", "flashlights");
+            Expect(Entries[Aestrethra].DisplayName == "Aestrethra", "aestrethra");
+            Expect(Entries[Mandelbulb].DisplayName == "Mandelbulb", "mandelbulb");
+            Expect(Entries[Mandelbox].DisplayName == "Mandelbox", "mandelbox");
+            Expect(Entries[JuliaOrb].DisplayName == "Julia Orb", "julia orb");
+            Expect(JuliaOrb == Entries.Length - 1, "julia orb is last");
         }
 
         internal static void Expect(bool ok, string message)

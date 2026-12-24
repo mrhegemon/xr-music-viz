@@ -8,10 +8,11 @@ namespace XrMusicViz.Core
         public const string Spectrum = "Spectrum";
         public const string Waves = "Waves";
         public const string Light = "Light";
+        public const string Fractals = "Fractals";
         public const string Creatures = "Creatures";
         public const string Mobiles = "Mobiles";
 
-        public static readonly string[] All = { Spectrum, Waves, Light, Creatures, Mobiles };
+        public static readonly string[] All = { Spectrum, Waves, Light, Fractals, Creatures, Mobiles };
 
         static readonly Dictionary<string, string> ByName = new Dictionary<string, string>
         {
@@ -40,7 +41,11 @@ namespace XrMusicViz.Core
             { "Chroma Flower", Mobiles }, { "Phosphor Chandelier", Mobiles },
 
             { "Skyline Equalizer", Spectrum }, { "Phosphor Scope", Waves }, { "Laser Hall", Light }, { "Flow Storm", Light }, { "Crystal Garden", Spectrum }, { "Halftone Pulse", Waves }, { "Ink Marble", Waves },
-            { "Room Surfaces", Spectrum }
+            { "Room Surfaces", Spectrum },
+            { "Light EQ", Spectrum },
+            { "Rotating Corridor", Waves }, { "Morph Wire", Waves }, { "Flow Warp", Waves },
+            { "Electric Star", Light }, { "Cosmic Gate", Light }, { "Tesla Magi", Light }, { "Flashlights", Light },
+            { "Aestrethra", Fractals }, { "Mandelbulb", Fractals }, { "Mandelbox", Fractals }, { "Julia Orb", Fractals }
         };
 
         public static string Of(string name) => name != null && ByName.TryGetValue(name, out string category) ? category : Light;
