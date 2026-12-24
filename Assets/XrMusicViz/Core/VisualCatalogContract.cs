@@ -97,7 +97,11 @@ namespace XrMusicViz.Core
             new Entry("CosmicGateVisual", "Cosmic Gate"),
             new Entry("TeslaMagiVisual", "Tesla Magi"),
             new Entry("LightEqVisual", "Light EQ"),
-            new Entry("FlashlightsVisual", "Flashlights")
+            new Entry("FlashlightsVisual", "Flashlights"),
+            new Entry("AestrethraVisual", "Aestrethra"),
+            new Entry("MandelbulbVisual", "Mandelbulb"),
+            new Entry("MandelboxVisual", "Mandelbox"),
+            new Entry("JuliaOrbVisual", "Julia Orb")
         };
 
         public const int FilamentMeadow = 22;
@@ -151,6 +155,10 @@ namespace XrMusicViz.Core
         public const int TeslaMagi = 67;
         public const int LightEq = 68;
         public const int Flashlights = 69;
+        public const int Aestrethra = 70;
+        public const int Mandelbulb = 71;
+        public const int Mandelbox = 72;
+        public const int JuliaOrb = 73;
 
         public static int Count => Entries.Length;
 
@@ -161,9 +169,9 @@ namespace XrMusicViz.Core
 
         public static void Validate()
         {
-            if (Entries.Length != Flashlights + 1)
+            if (Entries.Length != JuliaOrb + 1)
             {
-                throw new InvalidOperationException("catalog length " + Entries.Length + " != " + (Flashlights + 1));
+                throw new InvalidOperationException("catalog length " + Entries.Length + " != " + (JuliaOrb + 1));
             }
 
             var seen = new HashSet<string>();
@@ -233,7 +241,11 @@ namespace XrMusicViz.Core
             Expect(Entries[TeslaMagi].DisplayName == "Tesla Magi", "tesla magi");
             Expect(Entries[LightEq].DisplayName == "Light EQ", "light eq");
             Expect(Entries[Flashlights].DisplayName == "Flashlights", "flashlights");
-            Expect(Flashlights == Entries.Length - 1, "flashlights is last");
+            Expect(Entries[Aestrethra].DisplayName == "Aestrethra", "aestrethra");
+            Expect(Entries[Mandelbulb].DisplayName == "Mandelbulb", "mandelbulb");
+            Expect(Entries[Mandelbox].DisplayName == "Mandelbox", "mandelbox");
+            Expect(Entries[JuliaOrb].DisplayName == "Julia Orb", "julia orb");
+            Expect(JuliaOrb == Entries.Length - 1, "julia orb is last");
         }
 
         internal static void Expect(bool ok, string message)

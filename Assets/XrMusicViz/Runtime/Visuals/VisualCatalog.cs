@@ -78,7 +78,11 @@ namespace XrMusicViz.Visuals
                 new CosmicGateVisual(),
                 new TeslaMagiVisual(),
                 new LightEqVisual(),
-                new FlashlightsVisual()
+                new FlashlightsVisual(),
+                new AestrethraVisual(),
+                new MandelbulbVisual(),
+                new MandelboxVisual(),
+                new JuliaOrbVisual()
             };
         }
     }
