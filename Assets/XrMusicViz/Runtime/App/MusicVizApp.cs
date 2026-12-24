@@ -381,7 +381,12 @@ namespace XrMusicViz.App
             #region Hands UX
             if (ChandelierManipulator.MenuWasPressedThisFrame(ref _menuWasPressed))
             {
-                PlaceStage();
+                if (_worldHud.UserHidden)
+                {
+                    _worldHud.SetUserHidden(false);
+                    _worldHud.RequestPlace();
+                }
+                else PlaceStage();
             }
             #endregion
         }
@@ -443,8 +448,14 @@ namespace XrMusicViz.App
                 case WorldSpaceHud.Action.CycleSource:
                     CycleSource();
                     break;
+                case WorldSpaceHud.Action.PreviousVisual:
+                    ActivateVisual(_visualIndex - 1);
+                    break;
                 case WorldSpaceHud.Action.CycleVisual:
                     ActivateVisual(_visualIndex + 1);
+                    break;
+                case WorldSpaceHud.Action.ToggleHide:
+                    _worldHud.SetUserHidden(true);
                     break;
                 case WorldSpaceHud.Action.CycleFeel:
                     CycleFeel(1);

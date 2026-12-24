@@ -54,7 +54,7 @@ The dock fades away after 6 seconds without mouse movement and returns when you 
 | `G` | Pin or unpin the stage (headset and AR) |
 | `T` | Switch between passthrough and the Solid backdrop (headset and AR) |
 
-The scene browser filters by group (All, Spectrum, Waves, Light, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 74 scenes.
+The scene browser filters by group (All, Spectrum, Waves, Light, Fractals, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 74 scenes.
 
 Calm, Normal and Live scale how strongly the scenes react. Calm switches off the beat-triggered bursts and cuts and drops every other reaction to 45%, so pick it if flashing lights bother you. It tones the flashing down but does not remove all of it. The first-run hint says so.
 
@@ -64,7 +64,7 @@ Tap the scene to hide or show the controls. They also fade away by themselves af
 
 ### Headset
 
-A control panel sits in front of you, a little below eye level: **Source, Visual, Palette, Backdrop, Feel, Recenter, Pin**. It also shows the current source, scene, palette and backdrop, and a music line with the feel, bass, mid and treble bars, the tempo and a beat flag. The Feel button shows the current feel, and Pin reads Unpin while the scene is pinned. Poke a button with a fingertip, or point at it and pinch.
+A control panel sits in front of you, a little below eye level: **Back, Next, Palette, Backdrop, Source, Feel, Recenter, Pin, Hide, Privacy**. It also shows the current source, scene, palette and backdrop, and a music line with the feel, bass, mid and treble bars, the tempo and a beat flag. The Feel button shows the current feel, and Pin reads Unpin while the scene is pinned. Poke a button with a fingertip, or point at it and pinch. **Hide** puts the panel away; the Menu button brings it back.
 
 The panel stays where it is in the room. It moves back in front of you when you press **Recenter**, when you are more than 1.3 m from it, or when it is more than 75 cm below your eyes. The scene hangs about 2 m above your head. You can grab the scene with a pinch (hands) or the grip or trigger (controllers) when your fingertip or controller is within about 0.55 m sideways and 0.75 m up or down of its centre, and two hands scale it between 0.45 and 2.4 times. At the default placement the centre is about 2 m above your eyes, which is out of reach. **Pin** switches grabbing off. **Recenter** unpins the scene and puts it back overhead.
 
@@ -72,11 +72,11 @@ The panel stays where it is in the room. It moves back in front of you when you 
 |---|---|
 | Right A / B | Next source / next scene |
 | Left X / Y | Next palette / next backdrop |
-| Menu (left controller) | Put the scene back overhead. The scene does not move while it is pinned |
+| Menu (left controller) | Bring the panel back if it is hidden, otherwise put the scene back overhead. The scene does not move while it is pinned |
 
 The panel reads hands while the hand-tracking subsystem is running and controllers while it is not. The word in its top-right corner says which. With controllers, aim at a button and pull the grip or trigger, or touch it with the controller tip. A, B, X, Y and Menu work either way. How the switch behaves on a real headset is not recorded.
 
-The headset has no scene browser yet, so **Visual** and **B** only step forward. It has no volume control, and nothing in the app asks for the microphone there: allow it for the app in the headset's settings first.
+The headset has no scene browser yet, so **Back**, **Next** and **B** step through the scenes. It has no volume control, and nothing in the app asks for the microphone there: allow it for the app in the headset's settings first.
 
 ## Scenes
 

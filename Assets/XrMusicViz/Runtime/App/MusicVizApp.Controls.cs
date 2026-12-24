@@ -48,6 +48,7 @@ namespace XrMusicViz.App
                     Name = visual.Name,
                     Category = VisualCategories.Of(visual.Name),
                     Thumbnail = Resources.Load<Texture2D>("Thumbs/" + HudCopy.ThumbnailKey(visual.Name))
+                        ?? SceneThumb.Make(visual.Name, VisualCategories.Of(visual.Name))
                 });
             }
 
