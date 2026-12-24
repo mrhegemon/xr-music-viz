@@ -2,7 +2,7 @@
 
 # Vibe Viz
 
-A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 70 scenes: spectrum displays, waves, light shows, creatures you can touch, hanging mobiles, and Room Surfaces, which stands spectrum bars on detected floors, tables and walls. On a headset the other scenes hang overhead in passthrough. On a phone in AR they float in front of you. On a desktop you orbit it with the mouse.
+A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 74 scenes: spectrum displays, waves, light shows, 3D fractals, creatures you can touch, hanging mobiles, and Room Surfaces, which stands spectrum bars on detected floors, tables and walls. On a headset the other scenes hang overhead in passthrough. On a phone in AR they float in front of you. On a desktop you orbit it with the mouse.
 
 ![Scenes](docs/media/scenes.jpg)
 
@@ -54,7 +54,7 @@ The dock fades away after 6 seconds without mouse movement and returns when you 
 | `G` | Pin or unpin the stage (headset and AR) |
 | `T` | Switch between passthrough and the Solid backdrop (headset and AR) |
 
-The scene browser filters by group (All, Spectrum, Waves, Light, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 70 scenes.
+The scene browser filters by group (All, Spectrum, Waves, Light, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 74 scenes.
 
 Calm, Normal and Live scale how strongly the scenes react. Calm switches off the beat-triggered bursts and cuts and drops every other reaction to 45%, so pick it if flashing lights bother you. It tones the flashing down but does not remove all of it. The first-run hint says so.
 
@@ -146,7 +146,7 @@ Engine-free checks need the .NET 8 SDK:
 dotnet run --project tools/EngineFreeChecks
 ```
 
-They check the 70-scene catalog against `MusicVizApp.cs`, HUD wording, screen layout and stage placement rules, device classification, Android launch manifests, the creature and flock simulations, the music readout and the seven bundled tracks.
+They check the 74-scene catalog against `MusicVizApp.cs`, HUD wording, screen layout and stage placement rules, device classification, Android launch manifests, the creature and flock simulations, the music readout and the seven bundled tracks.
 
 The Unity tests cover the FFT, the spectrum analyzer, the beat detector, the audio inputs, loopback, shader compilation and the creature simulations. The PlayMode tests run the real app on the test signal, as a headset and as a flat screen, and tick every scene. Do not add `-quit`, or the runner never starts. Unity cannot open a project that another Editor has open:
 

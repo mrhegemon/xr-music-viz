@@ -43,7 +43,8 @@ namespace XrMusicViz.Core
             { "Room Surfaces", Spectrum },
             { "Light EQ", Spectrum },
             { "Rotating Corridor", Waves }, { "Morph Wire", Waves }, { "Flow Warp", Waves },
-            { "Electric Star", Light }, { "Cosmic Gate", Light }, { "Tesla Magi", Light }, { "Flashlights", Light }
+            { "Electric Star", Light }, { "Cosmic Gate", Light }, { "Tesla Magi", Light }, { "Flashlights", Light },
+            { "Aestrethra", Light }, { "Mandelbulb", Light }, { "Mandelbox", Light }, { "Julia Orb", Light }
         };
 
         public static string Of(string name) => name != null && ByName.TryGetValue(name, out string category) ? category : Light;
