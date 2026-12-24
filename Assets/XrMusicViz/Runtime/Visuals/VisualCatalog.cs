@@ -70,7 +70,15 @@ namespace XrMusicViz.Visuals
                 new HalftonePulseVisual(),
                 new InkMarbleVisual(),
                 new PhosphorChandelierVisual(),
-                new RoomSurfaceVisual()
+                new RoomSurfaceVisual(),
+                new RotatingCorridorVisual(),
+                new MorphWireVisual(),
+                new FlowWarpVisual(),
+                new ElectricStarVisual(),
+                new CosmicGateVisual(),
+                new TeslaMagiVisual(),
+                new LightEqVisual(),
+                new FlashlightsVisual()
             };
         }
     }
