@@ -8,9 +8,9 @@ namespace XrMusicViz.Core
     public static class HudCopy
     {
         public const string DesktopHint =
-            "Drag to look around · scroll to zoom · ← → scenes · Tab browse · space play/pause · H hide";
+            "Tab browse · ← → scenes · space play/pause · H hide";
 
-        public const string TouchHint = "Drag to look around · pinch to zoom · tap to hide or show the controls";
+        public const string TouchHint = "Tap a scene to browse · tap empty space to hide the controls";
 
         /// <summary>Phone AR: the camera is the view, so there is nothing to drag or pinch.</summary>
         public const string ArHint = "Walk around to look · tap to hide or show the controls";

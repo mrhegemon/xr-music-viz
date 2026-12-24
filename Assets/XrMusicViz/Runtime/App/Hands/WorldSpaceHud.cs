@@ -22,12 +22,14 @@ namespace XrMusicViz.App.Hands
         {
             None,
             CycleSource,
+            PreviousVisual,
             CycleVisual,
             CyclePalette,
             CycleBackground,
             Recenter,
             TogglePin,
             CycleFeel,
+            ToggleHide,
             OpenPrivacyPolicy
         }
 
@@ -45,10 +47,10 @@ namespace XrMusicViz.App.Hands
         }
 
         // Panel geometry in metres, panel-local: +x right, +y up, -z toward the user.
-        const float PanelW = 0.34f;
-        const float PanelH = 0.215f;
-        const float BtnW = 0.074f;
-        const float BtnH = 0.032f;
+        const float PanelW = 0.36f;
+        const float PanelH = 0.248f;
+        const float BtnW = 0.078f;
+        const float BtnH = 0.03f;
         const float HoverDepth = 0.07f;   // fingertip this close in front of a plate lights it
         const float PressDepth = 0.003f;  // fingertip within this of the surface (or through it) presses
         const float Distance = 0.48f;
@@ -77,7 +79,9 @@ namespace XrMusicViz.App.Hands
         Mesh _btnMesh;
         Mesh _tipMesh;
         bool _visible = true;
+        bool _userHidden;
         bool _placed;
+        bool _surfaceVisible = true;
 
         public Transform Root => _root;
         public bool Visible => _visible;
@@ -96,18 +100,18 @@ namespace XrMusicViz.App.Hands
             _root = new GameObject("WorldSpaceHud").transform;
             _root.SetParent(parent, false);
 
-            MakePlate("Panel", _root, PanelW + 0.004f, PanelH + 0.004f, 0.018f, RimColor, 0.0006f, _rimMat);
-            MakePlate("Panel Fill", _root, PanelW, PanelH, 0.016f, PanelColor, 0f, _panelMat);
+            MakePlate("Panel", _root, PanelW + 0.004f, PanelH + 0.004f, 0.018f, RimColor, 0.0006f, _rimMat, 19);
+            MakePlate("Panel Fill", _root, PanelW, PanelH, 0.016f, PanelColor, 0f, _panelMat, 20);
 
             float top = PanelH * 0.5f;
             float left = -PanelW * 0.5f + 0.018f;
             TextMesh title = CreateText("Title", _root, new Vector3(left, top - 0.016f, -0.002f), 0.011f, TextAnchor.MiddleLeft);
-            title.text = "XR MUSIC VIZ";
+            title.text = "VIBE VISION";
             title.color = new Color(0.6f, 0.9f, 0.86f, 1f);
             _handsLine = CreateText("Hands", _root, new Vector3(PanelW * 0.5f - 0.018f, top - 0.016f, -0.002f), 0.009f, TextAnchor.MiddleRight);
             _handsLine.color = LabelDim;
 
-            string[] labels = { "Source", "Visual", "Palette", "Backdrop" };
+            string[] labels = { "Source", "Scene", "Palette", "Backdrop" };
             _values = new TextMesh[labels.Length];
             for (int i = 0; i < labels.Length; i++)
             {
@@ -115,7 +119,7 @@ namespace XrMusicViz.App.Hands
                 TextMesh l = CreateText(labels[i] + " Label", _root, new Vector3(left, y, -0.002f), 0.011f, TextAnchor.MiddleLeft);
                 l.text = labels[i];
                 l.color = LabelDim;
-                _values[i] = CreateText(labels[i] + " Value", _root, new Vector3(left + 0.062f, y, -0.002f), 0.011f, TextAnchor.MiddleLeft);
+                _values[i] = CreateText(labels[i] + " Value", _root, new Vector3(left + 0.068f, y, -0.002f), 0.011f, TextAnchor.MiddleLeft);
                 _values[i].color = ValueText;
             }
 
@@ -123,19 +127,22 @@ namespace XrMusicViz.App.Hands
             _music.color = LabelDim;
 
             _btnMesh = RoundedRect(BtnW, BtnH, 0.008f, Color.white);
-            float rowA = -PanelH * 0.5f + 0.062f;
-            float rowB = -PanelH * 0.5f + 0.022f;
+            float rowA = -PanelH * 0.5f + 0.086f;
+            float rowB = -PanelH * 0.5f + 0.05f;
+            float rowC = -PanelH * 0.5f + 0.016f;
             float step = BtnW + 0.006f;
             _buttons = new[]
             {
-                MakeButton("Source", Action.CycleSource, new Vector3(-1.5f * step, rowA, 0f)),
-                MakeButton("Visual", Action.CycleVisual, new Vector3(-0.5f * step, rowA, 0f)),
+                MakeButton("Back", Action.PreviousVisual, new Vector3(-1.5f * step, rowA, 0f)),
+                MakeButton("Next", Action.CycleVisual, new Vector3(-0.5f * step, rowA, 0f)),
                 MakeButton("Palette", Action.CyclePalette, new Vector3(0.5f * step, rowA, 0f)),
                 MakeButton("Backdrop", Action.CycleBackground, new Vector3(1.5f * step, rowA, 0f)),
-                MakeButton("Feel", Action.CycleFeel, new Vector3(-1.5f * step, rowB, 0f)),
-                MakeButton("Recenter", Action.Recenter, new Vector3(-0.5f * step, rowB, 0f)),
-                MakeButton("Pin", Action.TogglePin, new Vector3(0.5f * step, rowB, 0f)),
-                MakeButton("Privacy", Action.OpenPrivacyPolicy, new Vector3(1.5f * step, rowB, 0f))
+                MakeButton("Source", Action.CycleSource, new Vector3(-1.5f * step, rowB, 0f)),
+                MakeButton("Feel", Action.CycleFeel, new Vector3(-0.5f * step, rowB, 0f)),
+                MakeButton("Recenter", Action.Recenter, new Vector3(0.5f * step, rowB, 0f)),
+                MakeButton("Pin", Action.TogglePin, new Vector3(1.5f * step, rowB, 0f)),
+                MakeButton("Hide", Action.ToggleHide, new Vector3(-0.5f * step, rowC, 0f)),
+                MakeButton("Privacy", Action.OpenPrivacyPolicy, new Vector3(0.5f * step, rowC, 0f))
             };
 
             _tipMesh = RoundedRect(1f, 1f, 0.5f, Color.white);
@@ -147,11 +154,27 @@ namespace XrMusicViz.App.Hands
             _rightCursor = MakeTip("Right Cursor", parent);
         }
 
+        public bool UserHidden => _userHidden;
+
         public void SetVisible(bool visible)
         {
-            _visible = visible;
-            if (_root != null) _root.gameObject.SetActive(visible);
-            if (!visible)
+            _surfaceVisible = visible;
+            ApplyVisible();
+        }
+
+        public void SetUserHidden(bool hidden)
+        {
+            _userHidden = hidden;
+            ApplyVisible();
+        }
+
+        public void ToggleUserHidden() => SetUserHidden(!_userHidden);
+
+        void ApplyVisible()
+        {
+            _visible = _surfaceVisible && !_userHidden;
+            if (_root != null) _root.gameObject.SetActive(_visible);
+            if (!_visible)
             {
                 if (_leftTip != null) _leftTip.gameObject.SetActive(false);
                 if (_rightTip != null) _rightTip.gameObject.SetActive(false);
@@ -208,6 +231,7 @@ namespace XrMusicViz.App.Hands
 
         public Action TickPoke(in HandsPointer.TipState left, in HandsPointer.TipState right, float dt)
         {
+            if (!_visible) return Action.None;
             ShowTip(_leftTip, left);
             ShowTip(_rightTip, right);
 
@@ -379,6 +403,7 @@ namespace XrMusicViz.App.Hands
             var face = plate.gameObject.AddComponent<MeshRenderer>();
             face.sharedMaterial = _panelMat;
             face.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            face.sortingOrder = 21;
             SetMeshColor(face, BtnColor);
 
             TextMesh text = CreateText(label + " Label", plate, new Vector3(0f, 0f, -0.002f), 0.011f, TextAnchor.MiddleCenter);
@@ -397,7 +422,7 @@ namespace XrMusicViz.App.Hands
             };
         }
 
-        void MakePlate(string name, Transform parent, float w, float h, float r, Color color, float z, Material mat)
+        void MakePlate(string name, Transform parent, float w, float h, float r, Color color, float z, Material mat, int order)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -406,6 +431,7 @@ namespace XrMusicViz.App.Hands
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.sortingOrder = order;
         }
 
         static MaterialPropertyBlock _block; // lazy: Unity forbids creating it during MonoBehaviour construction
@@ -481,9 +507,11 @@ namespace XrMusicViz.App.Hands
             mesh.characterSize = height / 11.5f;
             mesh.color = Color.white;
             mesh.text = name;
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.sortingOrder = 22;
             if (_font != null && _font.material != null)
             {
-                go.GetComponent<MeshRenderer>().sharedMaterial = _font.material;
+                renderer.sharedMaterial = _font.material;
             }
 
             return mesh;
