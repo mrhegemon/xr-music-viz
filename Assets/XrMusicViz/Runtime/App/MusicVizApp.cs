@@ -37,8 +37,8 @@ namespace XrMusicViz.App
         [Header("Look and placement")]
         [SerializeField] private Palette[] palettes = Array.Empty<Palette>();
         [SerializeField, Min(0.5f)] private float visualDistance = 2.5f;
-        [SerializeField, Min(0.5f)] private float chandelierHeight = 1.75f;
-        [SerializeField] private float chandelierForward = 0.85f;
+        [SerializeField, Min(0.5f)] private float chandelierHeight = 1.2f;
+        [SerializeField] private float chandelierForward = 0.9f;
         [SerializeField] private bool overheadChandeliers = true;
         [SerializeField] private bool defaultPassthroughInImmersive = true;
 
@@ -246,6 +246,19 @@ namespace XrMusicViz.App
 
             CreateScreenUi();
             _ready = true;
+            RememberChoices();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (Application.identifier == StoreIdentifiers.AndroidXrApplicationId
+                && !UnityEngine.Android.Permission.HasUserAuthorizedPermission("android.permission.HAND_TRACKING"))
+            {
+                UnityEngine.Android.Permission.RequestUserPermission("android.permission.HAND_TRACKING");
+            }
+#endif
+            if (_surface == DevicePresentation.Surface.Immersive && UserSettings.GetInt("flashNotice", 0) == 0)
+            {
+                _worldHud.ShowNotice(HudCopy.FlashNotice, 12f);
+                UserSettings.SetInt("flashNotice", 1);
+            }
 
             Debug.Log($"XR Music Viz: mode={_xrMode}, source={_source?.DisplayName ?? "none"}, sources={_sources.Count}, visual={_visual?.Name}");
             StartSelfTest();
@@ -596,6 +609,7 @@ namespace XrMusicViz.App
         {
             _hudStatusDirty = true;
             _uiDirty = true;
+            RememberChoices();
         }
 
         void CycleSource()

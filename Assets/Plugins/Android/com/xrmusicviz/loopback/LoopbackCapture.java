@@ -54,6 +54,9 @@ public final class LoopbackCapture {
     private AudioRecord audioRecord;
     private Thread readerThread;
     private volatile boolean running;
+    private int pendingResult = Activity.RESULT_CANCELED;
+    private Intent pendingData;
+    private volatile boolean waitingForForeground;
 
     public LoopbackCapture(Activity activity) {
         this.activity = activity;
@@ -108,11 +111,37 @@ public final class LoopbackCapture {
         }
         state = STATE_STARTING;
         statusMessage = "Starting AudioPlaybackCapture…";
-        startCapture(resultCode, data);
+        pendingResult = resultCode;
+        pendingData = data;
+        startForegroundThenCapture();
+    }
+
+    /** Called by {@link LoopbackCaptureService} after startForeground. */
+    public void onForegroundReady() {
+        if (!waitingForForeground) return;
+        waitingForForeground = false;
+        final int resultCode = pendingResult;
+        final Intent data = pendingData;
+        new Handler(Looper.getMainLooper()).post(() -> startCapture(resultCode, data));
+    }
+
+    private void startForegroundThenCapture() {
+        waitingForForeground = true;
+        try {
+            Intent service = new Intent(activity, LoopbackCaptureService.class);
+            service.setAction(LoopbackCaptureService.ACTION_START);
+            if (Build.VERSION.SDK_INT >= 26) activity.startForegroundService(service);
+            else activity.startService(service);
+        } catch (Exception ex) {
+            waitingForForeground = false;
+            state = STATE_ERROR;
+            statusMessage = "Could not start the capture service: " + ex.getMessage();
+            Log.e(TAG, "foreground service failed", ex);
+        }
     }
 
     private void startCapture(int resultCode, Intent data) {
-        stopInternal(false);
+        stopInternal(false, false);
         try {
             MediaProjectionManager manager =
                     (MediaProjectionManager) activity.getSystemService(Context.MEDIA_PROJECTION_SERVICE);
@@ -122,6 +151,12 @@ public final class LoopbackCapture {
                 statusMessage = "MediaProjection was null after consent.";
                 return;
             }
+            mediaProjection.registerCallback(new MediaProjection.Callback() {
+                @Override
+                public void onStop() {
+                    stop();
+                }
+            }, new Handler(Looper.getMainLooper()));
 
             AudioPlaybackCaptureConfiguration config =
                     new AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
@@ -226,10 +261,10 @@ public final class LoopbackCapture {
     }
 
     public void stop() {
-        stopInternal(true);
+        stopInternal(true, true);
     }
 
-    private void stopInternal(boolean updateIdleStatus) {
+    private void stopInternal(boolean updateIdleStatus, boolean stopService) {
         running = false;
         Thread thread = readerThread;
         readerThread = null;
@@ -256,6 +291,14 @@ public final class LoopbackCapture {
             } catch (Exception ignored) {
             }
             mediaProjection = null;
+        }
+        if (stopService) {
+            try {
+                Intent stop = new Intent(activity, LoopbackCaptureService.class);
+                stop.setAction(LoopbackCaptureService.ACTION_STOP);
+                activity.startService(stop);
+            } catch (Exception ignored) {
+            }
         }
         synchronized (gate) {
             ringWrite = 0;

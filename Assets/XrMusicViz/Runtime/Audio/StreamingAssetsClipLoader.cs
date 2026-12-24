@@ -50,7 +50,7 @@ namespace XrMusicViz.Audio
             if (onComplete != null) onComplete(clips.ToArray());
         }
 
-        static IEnumerator LoadClip(string path, Action<AudioClip> onLoaded)
+        public static IEnumerator LoadClip(string path, Action<AudioClip> onLoaded)
         {
             string url = path.Contains("://") ? path : "file://" + path;
             AudioType type = AudioTypeFromPath(path);

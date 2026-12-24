@@ -3,7 +3,7 @@
   Merged into the generated Android manifest for Quest, phone AR, and Android XR.
   Microphone: RECORD_AUDIO. Loopback / system-audio: RECORD_AUDIO + MODIFY_AUDIO_SETTINGS
   and LoopbackPermissionActivity (MediaProjection consent). Loopback is optional and never required.
-  No CAPTURE_AUDIO_OUTPUT. FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.
+  No CAPTURE_AUDIO_OUTPUT. System audio starts LoopbackCaptureService before MediaProjection.
   CAMERA is declared only for the phone AR profile. Quest passthrough is OpenXR and does not use it.
   Camera and ARCore features stay required=false so a build still installs without them.
   One Android loader at a time: Quest OpenXR, ARCore, Android XR, or Pico OpenXR. Never combined.
@@ -16,6 +16,9 @@
 >
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
     <uses-feature android:name="com.google.ar.core" android:required="false" />
@@ -37,5 +40,14 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name="com.xrmusicviz.loopback.UserTrackPicker"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <service
+            android:name="com.xrmusicviz.loopback.LoopbackCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
     </application>
 </manifest>

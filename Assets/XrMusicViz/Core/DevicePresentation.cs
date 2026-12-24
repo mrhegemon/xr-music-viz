@@ -123,6 +123,10 @@ namespace XrMusicViz.Core
                 ? "    <uses-permission android:name=\"android.permission.CAMERA\" />\n"
                 : string.Empty;
 
+            string handPermission = kind == Kind.AndroidXr
+                ? "    <uses-permission android:name=\"android.permission.HAND_TRACKING\" />\n"
+                : string.Empty;
+
             string questPackaging = kind == Kind.Quest
                 ? "    android:installLocation=\"auto\"\n"
                   + "    tools:replace=\"android:installLocation\"\n"
@@ -133,7 +137,7 @@ namespace XrMusicViz.Core
                 + "  Merged into the generated Android manifest for Quest, phone AR, and Android XR.\n"
                 + "  Microphone: RECORD_AUDIO. Loopback / system-audio: RECORD_AUDIO + MODIFY_AUDIO_SETTINGS\n"
                 + "  and LoopbackPermissionActivity (MediaProjection consent). Loopback is optional and never required.\n"
-                + "  No CAPTURE_AUDIO_OUTPUT. FOREGROUND_SERVICE_MEDIA_PROJECTION stays omitted until a real service exists.\n"
+                + "  No CAPTURE_AUDIO_OUTPUT. System audio starts LoopbackCaptureService before MediaProjection.\n"
                 + "  CAMERA is declared only for the phone AR profile. Quest passthrough is OpenXR and does not use it.\n"
                 + "  Camera and ARCore features stay required=false so a build still installs without them.\n"
                 + "  One Android loader at a time: Quest OpenXR, ARCore, Android XR, or Pico OpenXR. Never combined.\n"
@@ -145,7 +149,11 @@ namespace XrMusicViz.Core
                 + ">\n"
                 + "    <uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n"
                 + "    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />\n"
+                + "    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\" />\n"
+                + "    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION\" />\n"
+                + "    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />\n"
                 + cameraPermission
+                + handPermission
                 + "    <uses-feature android:name=\"android.hardware.microphone\" android:required=\"false\" />\n"
                 + "    <uses-feature android:name=\"android.hardware.camera.ar\" android:required=\"false\" />\n"
                 + "    <uses-feature android:name=\"com.google.ar.core\" android:required=\"false\" />\n"
@@ -164,6 +172,15 @@ namespace XrMusicViz.Core
                 + "            android:exported=\"false\"\n"
                 + "            android:excludeFromRecents=\"true\"\n"
                 + "            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\" />\n"
+                + "        <activity\n"
+                + "            android:name=\"com.xrmusicviz.loopback.UserTrackPicker\"\n"
+                + "            android:exported=\"false\"\n"
+                + "            android:excludeFromRecents=\"true\"\n"
+                + "            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\" />\n"
+                + "        <service\n"
+                + "            android:name=\"com.xrmusicviz.loopback.LoopbackCaptureService\"\n"
+                + "            android:exported=\"false\"\n"
+                + "            android:foregroundServiceType=\"mediaProjection\" />\n"
                 + "    </application>\n"
                 + "</manifest>\n";
         }

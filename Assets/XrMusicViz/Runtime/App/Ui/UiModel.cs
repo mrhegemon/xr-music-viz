@@ -27,7 +27,8 @@ namespace XrMusicViz.App.Ui
         SelectFeel,
         Recenter,
         TogglePin,
-        TogglePlacement
+        TogglePlacement,
+        OpenTrack
     }
 
     public readonly struct UiCommand
