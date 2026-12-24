@@ -39,7 +39,8 @@ namespace XrMusicViz.Core
             { "Rain Veil", Mobiles }, { "Gyro Gimbal", Mobiles }, { "Constellation Mobile", Mobiles },
             { "Chroma Flower", Mobiles }, { "Phosphor Chandelier", Mobiles },
 
-            { "Skyline Equalizer", Spectrum }, { "Phosphor Scope", Waves }, { "Laser Hall", Light }, { "Flow Storm", Light }, { "Crystal Garden", Spectrum }, { "Halftone Pulse", Waves }, { "Ink Marble", Waves }
+            { "Skyline Equalizer", Spectrum }, { "Phosphor Scope", Waves }, { "Laser Hall", Light }, { "Flow Storm", Light }, { "Crystal Garden", Spectrum }, { "Halftone Pulse", Waves }, { "Ink Marble", Waves },
+            { "Room Surfaces", Spectrum }
         };
 
         public static string Of(string name) => name != null && ByName.TryGetValue(name, out string category) ? category : Light;

@@ -321,6 +321,7 @@ namespace XrMusicViz.App
             _background.Tick(_analyzer.Features.Loudness, _analyzer.Features.Pulse, dt);
             _vrRoom.Tick(_analyzer.Features.BassHit, dt);
             if (_visual != null) _visual.Tick(_analyzer.Features, _palettes[_paletteIndex], dt);
+            if (_analyzer.Features.Beat) PulseBeat(_analyzer.Features.BeatStrength);
             TickAutoCycle(dt);
         }
 
@@ -747,7 +748,8 @@ namespace XrMusicViz.App
                 new CrystalGardenVisual(),
                 new HalftonePulseVisual(),
                 new InkMarbleVisual(),
-                new PhosphorChandelierVisual()
+                new PhosphorChandelierVisual(),
+                new RoomSurfaceVisual()
             };
         }
 
@@ -806,6 +808,22 @@ namespace XrMusicViz.App
         {
             string value = GetArg(name);
             return float.TryParse(value, out float parsed) ? parsed : fallback;
+        }
+
+        static void PulseBeat(float strength)
+        {
+            float amplitude = Mathf.Clamp01(0.22f + 0.5f * strength);
+            PulseHand(XRNode.LeftHand, amplitude);
+            PulseHand(XRNode.RightHand, amplitude);
+        }
+
+        static void PulseHand(XRNode hand, float amplitude)
+        {
+            UnityEngine.XR.InputDevice device = InputDevices.GetDeviceAtXRNode(hand);
+            if (!device.isValid) return;
+            if (!device.TryGetHapticCapabilities(out HapticCapabilities capabilities)) return;
+            if (!capabilities.supportsImpulse) return;
+            device.SendHapticImpulse(0u, amplitude, 0.045f);
         }
 
         static bool HasArg(string name)

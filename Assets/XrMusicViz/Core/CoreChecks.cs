@@ -12,7 +12,22 @@ namespace XrMusicViz.Core
             CheckLayout();
             CheckDevices();
             CheckAndroidProfiles();
+            CheckRoomSurfaces();
         }
+
+        static void CheckRoomSurfaces()
+        {
+            Expect(RoomSurfaceLayout.BarCount(0.1f) == 0, "tiny surface has no bars");
+            Expect(RoomSurfaceLayout.BarCount(3.2f) == RoomSurfaceLayout.MaxBars, "wide wall caps bars");
+            Expect(RoomSurfaceLayout.Usable(2f, 1.5f), "wall is usable");
+            Expect(!RoomSurfaceLayout.Usable(0.2f, 1f), "sliver is not usable");
+            float left = RoomSurfaceLayout.BarCenter(0, 4, 2f);
+            float right = RoomSurfaceLayout.BarCenter(3, 4, 2f);
+            Expect(left < 0f && right > 0f && MathfApproximately(-left, right), "bars sit across the middle");
+            Expect(RoomSurfaceLayout.BarHeight(1f, 1f, true) > RoomSurfaceLayout.BarHeight(0.2f, 0.1f, false), "loud bar is taller");
+        }
+
+        static bool MathfApproximately(float a, float b) => System.Math.Abs(a - b) < 0.0001f;
 
         static void CheckHud()
         {

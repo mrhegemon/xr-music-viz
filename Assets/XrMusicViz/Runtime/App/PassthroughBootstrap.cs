@@ -24,6 +24,7 @@ namespace XrMusicViz.App
             EnsureArSession();
             EnsureCameraManager();
             TrySetFloorTrackingOrigin();
+            EnsurePlaneManager();
             SetPassthroughEnabled(true);
             Debug.Log("XR Music Viz: passthrough bootstrap ready (ARCameraManager + floor tracking origin).");
         }
