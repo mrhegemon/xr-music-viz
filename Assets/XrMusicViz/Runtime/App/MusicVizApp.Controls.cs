@@ -157,6 +157,7 @@ namespace XrMusicViz.App
                 case UiCommandType.SetVolume: SetVolume(command.Index / 100f); break;
                 case UiCommandType.NextSource: CycleSource(); break;
                 case UiCommandType.SelectSource: ChooseSource(command.Index); break;
+                case UiCommandType.OpenTrack: StartCoroutine(OpenUserTrack()); break;
                 case UiCommandType.CyclePalette: CyclePalette(); break;
                 case UiCommandType.SelectPalette:
                     _paletteIndex = Mathf.Clamp(command.Index, 0, _palettes.Length - 1);
@@ -261,7 +262,7 @@ namespace XrMusicViz.App
 
         void RememberChoices()
         {
-            if (_ui == null || !_ready) return;
+            if (!_ready) return;
             UserSettings.SetString("visual", _visual?.Name);
             UserSettings.SetString("palette", PaletteName());
             UserSettings.SetString("background", _background.Mode.ToString());
@@ -282,10 +283,9 @@ namespace XrMusicViz.App
             }
         }
 
-        /// <summary>Applies the last session's choices on top of the defaults. Screens only.</summary>
+        /// <summary>Applies the last session's choices on top of the defaults.</summary>
         void RestoreChoices(ref int visualIndex)
         {
-            if (!DevicePresentation.OnScreenHudIsPrimary(_surface)) return;
 
             string palette = UserSettings.GetString("palette", string.Empty);
             for (int i = 0; i < _palettes.Length; i++)
@@ -325,5 +325,102 @@ namespace XrMusicViz.App
         }
 
         void OnApplicationQuit() => UserSettings.Save();
+
+        System.Collections.IEnumerator OpenUserTrack()
+        {
+            string path = null;
+#if UNITY_EDITOR
+            path = UnityEditor.EditorUtility.OpenFilePanel("Open a track", "", "mp3,wav,ogg");
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            bool pickerStarted = false;
+            try
+            {
+                using (var picker = new AndroidJavaClass("com.xrmusicviz.loopback.UserTrackPicker"))
+                {
+                    picker.CallStatic("begin");
+                }
+                using (var activity = new AndroidJavaClass("com.unity3d.player.UnityPlayer")
+                           .GetStatic<AndroidJavaObject>("currentActivity"))
+                using (var intent = new AndroidJavaObject("android.content.Intent", activity,
+                           new AndroidJavaClass("com.xrmusicviz.loopback.UserTrackPicker")))
+                {
+                    activity.Call("startActivity", intent);
+                    pickerStarted = true;
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("XR Music Viz: file picker failed: " + ex.Message);
+            }
+
+            float waited = 0f;
+            while (pickerStarted && waited < 120f)
+            {
+                bool done = false;
+                try
+                {
+                    using (var picker = new AndroidJavaClass("com.xrmusicviz.loopback.UserTrackPicker"))
+                    {
+                        done = picker.CallStatic<bool>("isDone");
+                        if (done) path = picker.CallStatic<string>("getPath");
+                    }
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogWarning("XR Music Viz: file picker poll failed: " + ex.Message);
+                    break;
+                }
+
+                if (done) break;
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+#elif UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX
+            path = PickMacTrack();
+#endif
+            if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) yield break;
+
+            AudioClip clip = null;
+            yield return StreamingAssetsClipLoader.LoadClip(path, loaded => clip = loaded);
+            if (clip == null) yield break;
+
+            var input = new ClipInput(clip);
+            _sources.Add(input);
+            if (_ui != null)
+            {
+                _state.Sources.Add(DescribeSource(input));
+            }
+
+            SelectSource(input);
+            MarkDirty();
+        }
+
+#if UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX
+        static string PickMacTrack()
+        {
+            try
+            {
+                var start = new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "/usr/bin/osascript",
+                    Arguments = "-e 'POSIX path of (choose file of type {\"public.mp3\",\"public.wav\",\"public.audio\"} with prompt \"Open a track\")'",
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false
+                };
+                using (var process = System.Diagnostics.Process.Start(start))
+                {
+                    if (process == null) return null;
+                    string output = process.StandardOutput.ReadToEnd().Trim();
+                    process.WaitForExit();
+                    return process.ExitCode == 0 ? output : null;
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("XR Music Viz: Mac file picker failed: " + ex.Message);
+                return null;
+            }
+        }
+#endif
     }
 }

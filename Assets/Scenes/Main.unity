@@ -150,7 +150,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: XrMusicViz.Runtime::XrMusicViz.App.MusicVizApp
   barMaterial: {fileID: 2100000, guid: 6dc42c92bcd5c4c4297789919e357e5d, type: 2}
   texturedMaterial: {fileID: 2100000, guid: 0d64689ac4b7b49f39495494455ba8be, type: 2}
-  backgroundMaterial: {fileID: 2100000, guid: 643f6a1d9e3dc4cad98656de0988e973, type: 2}
   demoClips:
   - {fileID: 8300000, guid: b16f3c4c059dc47ce8bbe9a60cc70a34, type: 3}
   - {fileID: 8300000, guid: 9b8c7a836c2a743fd990a82473224294, type: 3}
@@ -163,8 +162,8 @@ MonoBehaviour:
   loadStreamingAssetsClips: 0
   palettes: []
   visualDistance: 2.5
-  chandelierHeight: 2
-  chandelierForward: 0.25
+  chandelierHeight: 1.2
+  chandelierForward: 0.9
   overheadChandeliers: 1
   defaultPassthroughInImmersive: 1
 --- !u!4 &1304173322

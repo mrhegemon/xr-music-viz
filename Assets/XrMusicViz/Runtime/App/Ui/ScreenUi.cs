@@ -525,6 +525,17 @@ namespace XrMusicViz.App.Ui
         {
             var scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             sheet.Add(scroll);
+            Button open = Plain(() =>
+            {
+                Send(UiCommandType.OpenTrack);
+                CloseSheets();
+            }, "xr-listrow");
+            open.Add(new UiIcon(UiIcon.Kind.Note));
+            VisualElement openText = Box("xr-listrow-text", false);
+            Text(openText, "xr-title").text = "Open a file";
+            Text(openText, "xr-sub").text = "Play your own mp3, wav or ogg";
+            open.Add(openText);
+            scroll.Add(open);
             UiSourceKind? group = null;
             for (int i = 0; i < _state.Sources.Count; i++)
             {

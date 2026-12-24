@@ -69,6 +69,8 @@ namespace XrMusicViz.App.Hands
         TextMesh[] _values = Array.Empty<TextMesh>();
         TextMesh _music;
         TextMesh _handsLine;
+        TextMesh _notice;
+        float _noticeLeft;
         Material _panelMat;
         Material _rimMat;
         Material _tipMat;
@@ -125,6 +127,9 @@ namespace XrMusicViz.App.Hands
 
             _music = CreateText("Music", _root, new Vector3(left, top - 0.108f, -0.002f), 0.009f, TextAnchor.MiddleLeft);
             _music.color = LabelDim;
+            _notice = CreateText("Notice", _root, new Vector3(0f, top - 0.124f, -0.002f), 0.008f, TextAnchor.MiddleCenter);
+            _notice.color = LabelDim;
+            _notice.gameObject.SetActive(false);
 
             _btnMesh = RoundedRect(BtnW, BtnH, 0.008f, Color.white);
             float rowA = -PanelH * 0.5f + 0.086f;
@@ -182,6 +187,14 @@ namespace XrMusicViz.App.Hands
         }
 
         /// <summary>Bring the panel back in front of the user on the next head update.</summary>
+        public void ShowNotice(string text, float seconds)
+        {
+            if (_notice == null) return;
+            _notice.text = text ?? string.Empty;
+            _noticeLeft = seconds;
+            _notice.gameObject.SetActive(!string.IsNullOrEmpty(text) && seconds > 0f);
+        }
+
         public void RequestPlace() => _placed = false;
 
         public void SetStatus(string mode, string source, string visual, string palette, string background, bool pinned, bool handsActive, string music, string feel)
@@ -232,6 +245,11 @@ namespace XrMusicViz.App.Hands
         public Action TickPoke(in HandsPointer.TipState left, in HandsPointer.TipState right, float dt)
         {
             if (!_visible) return Action.None;
+            if (_noticeLeft > 0f)
+            {
+                _noticeLeft -= dt;
+                if (_noticeLeft <= 0f && _notice != null) _notice.gameObject.SetActive(false);
+            }
             ShowTip(_leftTip, left);
             ShowTip(_rightTip, right);
 
