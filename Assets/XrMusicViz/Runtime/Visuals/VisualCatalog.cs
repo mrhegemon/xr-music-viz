@@ -69,7 +69,8 @@ namespace XrMusicViz.Visuals
                 new CrystalGardenVisual(),
                 new HalftonePulseVisual(),
                 new InkMarbleVisual(),
-                new PhosphorChandelierVisual()
+                new PhosphorChandelierVisual(),
+                new RoomSurfaceVisual()
             };
         }
     }

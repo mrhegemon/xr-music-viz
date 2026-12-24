@@ -25,7 +25,7 @@ Overhead visuals for Quest that react to the microphone or a built-in demo tone.
 ### Long description
 
 ```
-Vibe Vision is an overhead visualizer for Meta Quest. The fixtures hang in the room and move with the sound. You can stand in passthrough or in a simple virtual room.
+Vibe Vision is a music visualizer for Meta Quest. Scenes hang in the room, and Room Surfaces stands spectrum bars on the floor, tables and walls. You can stand in passthrough or in a simple virtual room.
 
 The microphone is analysed in memory on the headset. It is not recorded. It is not written to a file. It is not stored. It is not uploaded. There is no account and no server. Closing the app drops the samples. If you deny the microphone, a built-in demo tone keeps the visuals moving.
 
@@ -35,7 +35,7 @@ This store build starts on that demo tone and the microphone. Hands can poke and
 
 Some visuals flash on the beat, including hard cuts and bloom. This build has no flash limiter.
 
-Sixty visuals and six palettes. Backgrounds are a solid void, a gradient dome, a synthwave horizon, and passthrough. Passthrough uses OpenXR. The app does not declare the Android camera permission.
+Sixty-two visuals and six palettes. Backgrounds are a solid void, a gradient dome, a synthwave horizon, and passthrough. Passthrough uses OpenXR. The app does not declare the Android camera permission.
 ```
 
 ### Category

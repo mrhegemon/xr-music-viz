@@ -55,11 +55,11 @@ Music-reactive chandeliers, phosphor trails and a built-in demo beat.
 
 ### Headset description
 
-Walk around a crystal chandelier as it spins waveforms into fading loops of light. Explore 61 scenes, pick a color palette and adjust how strongly the scene reacts. Use your microphone for live sound or start with the built-in demo beat. Some scenes contain rhythmic flashes and bright pulses.
+Walk around a crystal chandelier as it spins waveforms into fading loops of light. Explore 62 scenes, pick a color palette and adjust how strongly the scene reacts. Use your microphone for live sound or start with the built-in demo beat. Some scenes contain rhythmic flashes and bright pulses.
 
 ### Phone description
 
-Turn live sound into a chandelier of crystal and light. Explore 61 scenes, pick a palette and adjust the intensity. On compatible devices, use the camera to place visuals in your room. The built-in demo beat works without microphone access. Some scenes contain rhythmic flashes and bright pulses.
+Turn live sound into a chandelier of crystal and light. Explore 62 scenes, pick a palette and adjust the intensity. On compatible devices, use the camera to place visuals in your room. The built-in demo beat works without microphone access. Some scenes contain rhythmic flashes and bright pulses.
 
 ### Reviewer notes
 
