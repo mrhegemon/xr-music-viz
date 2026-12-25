@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Vision — music visuals for headsets, phones and desktops</title>
+  <meta name="description" content="Vibe Vision turns live sound into 74 music-reactive scenes for Quest, phones and desktops.">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="assets/icon.png" alt=""> Vibe Vision</a>
+      <nav>
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="scenes.html">Scenes</a>
+        <a href="guide.html">Guide</a>
+        <a href="compare.html">Compare</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/mrhegemon/xr-music-viz">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <p class="kicker">Headset · phone · desktop</p>
+        <h1>Music, standing in the room.</h1>
+        <p class="lede">Vibe Vision listens to a track, a microphone or a test beat and drives 74 scenes: spectrum crowns, light halls, fractals, creatures you can touch, and mobiles that hang overhead.</p>
+        <div class="actions">
+          <a class="btn primary" href="guide.html">How to use it</a>
+          <a class="btn" href="https://github.com/mrhegemon/xr-music-viz">Source on GitHub</a>
+        </div>
+        <div class="pills">
+          <span>74 scenes</span>
+          <span>6 palettes</span>
+          <span>Calm / Normal / Live</span>
+          <span>On-device audio</span>
+        </div>
+      </div>
+      <figure class="hero-media">
+        <video src="media/quest-sim-reel.mp4" poster="assets/crown-bars.png" controls muted playsinline></video>
+        <figcaption class="caption">Meta XR Simulator capture, 24 Dec 2026. The panel still reads XR MUSIC VIZ in this build.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>What it does</h2>
+      <div class="grid3">
+        <article class="card">
+          <img src="assets/chandelier.png" alt="Phosphor Chandelier">
+          <div class="body">
+            <h3>Phosphor Chandelier</h3>
+            <p>The first scene: a crystal fixture with waveform loops, bass pulses and treble glints.</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="assets/laser-hall.png" alt="Laser Hall">
+          <div class="body">
+            <h3>Room-sized light</h3>
+            <p>Laser Hall, Bloom Nova and Feedback Trail Vortex fill a headset view. Calm tones the flashes down.</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="assets/ink-marble.png" alt="Ink Marble">
+          <div class="body">
+            <h3>One catalog, many looks</h3>
+            <p>Spectrum, Waves, Light, Fractals, Creatures and Mobiles. Six palettes restyle every scene.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Where it runs</h2>
+      <table>
+        <thead><tr><th>Surface</th><th>What you do</th><th>State</th></tr></thead>
+        <tbody>
+          <tr><td>Desktop window</td><td>Orbit with the mouse, Tab to browse, dock at the bottom</td><td>Built and run on macOS</td></tr>
+          <tr><td>Quest headset</td><td>Passthrough, world panel, hands or controllers</td><td>Earlier tour ran; current scenes need a fresh headset pass</td></tr>
+          <tr><td>Phone</td><td>Tap to hide controls; AR places the scene in front of you</td><td>Phone AR layout exists; a real-phone run is still open</td></tr>
+          <tr><td>Pico, Android XR, iOS, visionOS</td><td>Separate builds</td><td>Builds exist; store listings are not live</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="note">
+      <h2>Before a store listing</h2>
+      <p>This repository is a development project. Store builds leave the seven sample tracks out. Development builds still include them, and those recordings keep their own licences. The desktop UI stills in the guide show an earlier 53-scene browser. Code is PolyForm Noncommercial.</p>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">Vibe Vision · mrhegemon · <a href="privacy.html">Privacy</a> · <a href="https://github.com/mrhegemon/xr-music-viz">github.com/mrhegemon/xr-music-viz</a></div>
+  </footer>
+</body>
+</html>
