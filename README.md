@@ -235,3 +235,6 @@ The app code uses the [PolyForm Noncommercial License 1.0.0](LICENSE). The sampl
 - [UI screen audit](docs/ui/index.md): notes for seven devices, with screenshots from 5 Dec 2026 for desktop, iOS and visionOS (editor and simulator frames), taken before the current controls
 - [Plan](docs/PLAN.md) and [notes](docs/NOTES.md): original design and history; parts are out of date
 - [References](docs/REFERENCES.md): projects we learned from. No code is copied from them
+- [Competitor review](docs/COMPETITORS.md), [current UI review](docs/ui/current.md), [launch prep](docs/marketing/LAUNCH.md)
+- Promo site sources: [`site/`](site/index.html)
+
