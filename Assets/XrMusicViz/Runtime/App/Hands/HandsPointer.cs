@@ -34,7 +34,6 @@ namespace XrMusicViz.App.Hands
         public TipState Left;
         public TipState Right;
         public bool HandsSubsystemActive { get; private set; }
-        public bool VirtualOverrideActive => _virtualOverride;
 
         readonly List<XRHandSubsystem> _handSubsystems = new List<XRHandSubsystem>();
         XRHandSubsystem _hands;
@@ -50,6 +49,8 @@ namespace XrMusicViz.App.Hands
         bool _hadLeftPos;
         bool _hadRightPos;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public bool VirtualOverrideActive => _virtualOverride;
         bool _virtualOverride;
         TipState _virtualLeft;
         TipState _virtualRight;
@@ -65,11 +66,13 @@ namespace XrMusicViz.App.Hands
         {
             _virtualOverride = false;
         }
+#endif
 
         public void Tick(float dt = 1f / 72f)
         {
             float safeDt = Mathf.Max(1f / 240f, dt);
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_virtualOverride)
             {
                 HandsSubsystemActive = _virtualLeft.IsHand || _virtualRight.IsHand;
@@ -81,6 +84,7 @@ namespace XrMusicViz.App.Hands
                 EvaluatePalmToHead(ref Right);
                 return;
             }
+#endif
 
             EnsureHandsSubsystem();
             HandsSubsystemActive = _hands != null && _hands.running;

@@ -10,7 +10,7 @@ namespace XrMusicViz.App
 {
     /// <summary>
     /// What the on-screen controls show and ask for, auto-advance, and the choices remembered between runs
-    /// (on screens only; a headset starts the same way every time).
+    /// on both screens and headsets.
     /// </summary>
     public sealed partial class MusicVizApp
     {
@@ -55,14 +55,18 @@ namespace XrMusicViz.App
             foreach (IAudioInput source in _sources) _state.Sources.Add(DescribeSource(source));
             foreach (BackgroundController.BackgroundMode mode in _backgroundModes) _state.Backgrounds.Add(mode.ToString());
             _state.Palettes = _palettes;
+            _state.CanOpenTrack = HasTrackPicker();
             _state.Volume = _volume;
             FillState();
 
             bool showHint = UserSettings.GetInt("hint", 0) == 0;
             bool usesArCore = Application.platform == RuntimePlatform.Android
                 && _surface == DevicePresentation.Surface.Augmented;
-            // "-uiHandheld" lays the controls out as on a phone, so a desktop window can show that layout.
-            _ui = new ScreenUi(transform, _state, Execute, Application.isMobilePlatform || HasArg("-uiHandheld"), showHint,
+            bool handheld = Application.isMobilePlatform;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            handheld |= HasArg("-uiHandheld");
+#endif
+            _ui = new ScreenUi(transform, _state, Execute, handheld, showHint,
                 _surface == DevicePresentation.Surface.Augmented, usesArCore);
             if (showHint) UserSettings.SetInt("hint", 1);
             if (usesArCore && UserSettings.GetInt("arcorePrivacyNotice", 0) == 0)
@@ -77,15 +81,15 @@ namespace XrMusicViz.App
             switch (input)
             {
                 case ClipInput clip:
-                    return new UiSource { Title = HudCopy.TrackTitle(clip.ClipName), Detail = HudCopy.TrackArtist(clip.ClipName), Kind = UiSourceKind.Track };
+                    return new UiSource { Title = HudCopy.TrackTitle(clip.ClipName), Detail = "Local file", Kind = UiSourceKind.Track };
                 case MicrophoneInput _:
                     return new UiSource { Title = "Microphone", Detail = "Reacts to the room", Kind = UiSourceKind.Microphone };
-                case ArcaneSynthInput synth:
-                    return new UiSource { Title = "Arcane Synth", Detail = "VR beat generator & sound pads (" + synth.GrooveName + ")", Kind = UiSourceKind.TestSignal };
+                case ArcaneSynthInput _:
+                    return new UiSource { Title = "Arcane Synth", Detail = "Generated beat and sound pads", Kind = UiSourceKind.Synth };
                 case LoopbackInput _:
                     return new UiSource { Title = "System audio", Detail = "Reacts to what this device plays", Kind = UiSourceKind.SystemAudio };
                 default:
-                    return new UiSource { Title = "Test signal", Detail = "A built-in beat", Kind = UiSourceKind.TestSignal };
+                    return new UiSource { Title = "Silent", Detail = "Animate without sound", Kind = UiSourceKind.Silent };
             }
         }
 
@@ -97,7 +101,8 @@ namespace XrMusicViz.App
             _state.BackgroundIndex = _backgroundModes.IndexOf(_background.Mode);
             _state.FeelIndex = _feelIndex;
             _state.AutoCycle = _autoCycle;
-            _state.Paused = _source is ClipInput clip && clip.Paused;
+            _state.Paused = _source is ClipInput clip && clip.Paused
+                || _source is ArcaneSynthInput synth && !synth.BeatEnabled;
             _state.Notice = CurrentNotice();
         }
 
@@ -105,7 +110,7 @@ namespace XrMusicViz.App
         {
             if (_ui == null) return;
 
-            int notice = _micPending ? 1 : _source is LoopbackInput ? 10 + (int)_loopback.State : 0;
+            int notice = _pendingAudio != null ? 1 : _source is LoopbackInput ? 10 + (int)_loopback.State : 0;
             if (notice != _noticeState)
             {
                 _noticeState = notice;
@@ -126,13 +131,16 @@ namespace XrMusicViz.App
                 RememberChoices();
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             _ui.Active = !_uiCaptureHideScreen;
+#endif
             _ui.Tick(dt);
         }
 
         string CurrentNotice()
         {
-            if (_micPending) return "Allow microphone access to use the microphone";
+            if (_pendingAudio is LoopbackInput) return "Allow audio capture to use system audio";
+            if (_pendingAudio is MicrophoneInput) return "Allow microphone access to use the microphone";
             if (_source is LoopbackInput && _loopback.State != LoopbackCaptureState.Capturing)
             {
                 return "System audio: " + LoopbackStatusPresenter.StateLabel(_loopback.State);
@@ -159,7 +167,9 @@ namespace XrMusicViz.App
                 case UiCommandType.SetVolume: SetVolume(command.Index / 100f); break;
                 case UiCommandType.NextSource: CycleSource(); break;
                 case UiCommandType.SelectSource: ChooseSource(command.Index); break;
-                case UiCommandType.OpenTrack: StartCoroutine(OpenUserTrack()); break;
+                case UiCommandType.OpenTrack:
+                    if (_state.CanOpenTrack) StartCoroutine(OpenUserTrack());
+                    break;
                 case UiCommandType.CyclePalette: CyclePalette(); break;
                 case UiCommandType.SelectPalette:
                     _paletteIndex = Mathf.Clamp(command.Index, 0, _palettes.Length - 1);
@@ -182,6 +192,25 @@ namespace XrMusicViz.App
             MarkDirty();
         }
 
+        void UiSetFeel(int index)
+        {
+            _feelIndex = MusicReadout.WrapFeel(index);
+            MarkDirty();
+        }
+
+        void UiSetBackground(BackgroundController.BackgroundMode mode)
+        {
+            _background.SetMode(mode);
+            SyncPassthroughWithBackground();
+            MarkDirty();
+        }
+
+        string PaletteName()
+        {
+            if (_palettes == null || _palettes.Length == 0) return "none";
+            return _palettes[_paletteIndex].Name;
+        }
+
         void ChooseVisual(int index)
         {
             ActivateVisual(index);
@@ -192,12 +221,16 @@ namespace XrMusicViz.App
         {
             if (index < 0 || index >= _sources.Count) return;
             IAudioInput source = _sources[index];
-            _micPending = false;
-            // Ask for the microphone only when the listener picks it.
-            if (source is MicrophoneInput && !MicrophoneInput.PermissionGranted)
+            _lastSourceChoice = index;
+            _pendingAudio = null;
+            // Android playback capture also needs RECORD_AUDIO before the MediaProjection prompt.
+            if ((source is MicrophoneInput || source is LoopbackInput) && !MicrophoneInput.PermissionGranted)
             {
-                _micPending = true;
-                MicrophoneInput.RequestPermission(() => _micPending = false);
+                _pendingAudio = source;
+                MicrophoneInput.RequestPermission(() =>
+                {
+                    if (_pendingAudio == source) _pendingAudio = null;
+                });
                 return;
             }
 
@@ -209,6 +242,7 @@ namespace XrMusicViz.App
                 return;
             }
 
+            if (source is ArcaneSynthInput synth) synth.SetBeatEnabled(true);
             SelectSource(source);
         }
 
@@ -218,6 +252,10 @@ namespace XrMusicViz.App
             {
                 if (clip.Paused) clip.Resume();
                 else clip.Pause();
+            }
+            else if (_source is ArcaneSynthInput synth)
+            {
+                synth.ToggleBeat();
             }
             else
             {
@@ -239,7 +277,6 @@ namespace XrMusicViz.App
             int at = tracks.IndexOf(_sourceIndex);
             int next = at >= 0 ? tracks[(at + direction + tracks.Count) % tracks.Count]
                 : tracks.Contains(_lastTrackIndex) ? _lastTrackIndex : tracks[0];
-            _micPending = false;
             SelectSource(_sources[next]);
         }
 
@@ -248,6 +285,7 @@ namespace XrMusicViz.App
             _volume = Mathf.Clamp01(volume);
             _state.Volume = _volume;
             if (_source is ClipInput clip) clip.Volume = _volume;
+            if (_source is ArcaneSynthInput synth) synth.SetVolume(_volume);
         }
 
         void TickAutoCycle(float dt)
@@ -271,18 +309,24 @@ namespace XrMusicViz.App
             UserSettings.SetInt("feel", _feelIndex);
             UserSettings.SetInt("volume", Mathf.RoundToInt(_volume * 100f));
             UserSettings.SetInt("auto", _autoCycle ? 1 : 0);
-            UserSettings.SetString("source", SourceKey(_source));
+            // Keep the last built-in choice across temporary file playback and permission-based inputs.
+            string key = BuiltInSourceKey();
+            if (key != null) UserSettings.SetString("source", key);
         }
 
-        static string SourceKey(IAudioInput source)
+        string BuiltInSourceKey() => _source switch
         {
-            switch (source)
-            {
-                case ClipInput clip: return "track:" + clip.ClipName;
-                case MicrophoneInput _: return "mic";
-                case SyntheticInput _: return "test";
-                default: return string.Empty;   // system audio asks for permission, so it is never restored
-            }
+            ArcaneSynthInput _ => "synth",
+            SyntheticInput _ => "silent",
+            _ => null
+        };
+
+        int StartupIndex(string choice)
+        {
+            // "test" was the silent signal before the two built-ins were explicitly named.
+            return choice == "silent" || choice == "test"
+                ? _sources.FindIndex(source => source is SyntheticInput)
+                : _sources.IndexOf(_arcaneSynth);
         }
 
         /// <summary>Applies the last session's choices on top of the defaults.</summary>
@@ -311,12 +355,7 @@ namespace XrMusicViz.App
                 if (_visuals[i].Name == visual) visualIndex = i;
             }
 
-            string source = UserSettings.GetString("source", string.Empty);
-            if (source.Length == 0) return;
-            for (int i = 0; i < _sources.Count; i++)
-            {
-                if (SourceKey(_sources[i]) == source && _sources[i].IsAvailable) _sourceIndex = i;
-            }
+            _sourceIndex = StartupIndex(UserSettings.GetString("source", "synth"));
         }
 
         void OnApplicationPause(bool paused)
@@ -328,6 +367,29 @@ namespace XrMusicViz.App
 
         void OnApplicationQuit() => UserSettings.Save();
 
+        static bool HasTrackPicker()
+        {
+#if UNITY_EDITOR
+            return true;
+#elif UNITY_ANDROID
+            try
+            {
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                using var picker = new AndroidJavaClass("com.xrmusicviz.loopback.UserTrackPicker");
+                return activity != null && picker.CallStatic<bool>("canOpen", activity);
+            }
+            catch (AndroidJavaException)
+            {
+                return false;   // No picker bridge in this player.
+            }
+#elif UNITY_STANDALONE_OSX
+            return System.IO.File.Exists("/usr/bin/osascript");
+#else
+            return false;
+#endif
+        }
+
         System.Collections.IEnumerator OpenUserTrack()
         {
             string path = null;
@@ -337,18 +399,11 @@ namespace XrMusicViz.App
             bool pickerStarted = false;
             try
             {
-                using (var picker = new AndroidJavaClass("com.xrmusicviz.loopback.UserTrackPicker"))
-                {
-                    picker.CallStatic("begin");
-                }
-                using (var activity = new AndroidJavaClass("com.unity3d.player.UnityPlayer")
-                           .GetStatic<AndroidJavaObject>("currentActivity"))
-                using (var intent = new AndroidJavaObject("android.content.Intent", activity,
-                           new AndroidJavaClass("com.xrmusicviz.loopback.UserTrackPicker")))
-                {
-                    activity.Call("startActivity", intent);
-                    pickerStarted = true;
-                }
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                using var picker = new AndroidJavaClass("com.xrmusicviz.loopback.UserTrackPicker");
+                picker.CallStatic("begin", activity);
+                pickerStarted = true;
             }
             catch (System.Exception ex)
             {
@@ -383,7 +438,7 @@ namespace XrMusicViz.App
             if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) yield break;
 
             AudioClip clip = null;
-            yield return StreamingAssetsClipLoader.LoadClip(path, loaded => clip = loaded);
+            yield return UserClipLoader.LoadClip(path, loaded => clip = loaded);
             if (clip == null) yield break;
 
             var input = new ClipInput(clip);
@@ -405,7 +460,7 @@ namespace XrMusicViz.App
                 var start = new System.Diagnostics.ProcessStartInfo
                 {
                     FileName = "/usr/bin/osascript",
-                    Arguments = "-e 'POSIX path of (choose file of type {\"public.mp3\",\"public.wav\",\"public.audio\"} with prompt \"Open a track\")'",
+                    Arguments = "-e \"POSIX path of (choose file of type {\\\"public.audio\\\"} with prompt \\\"Open a track\\\")\"",
                     RedirectStandardOutput = true,
                     UseShellExecute = false
                 };

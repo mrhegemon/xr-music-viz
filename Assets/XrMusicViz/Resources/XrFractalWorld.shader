@@ -26,9 +26,10 @@ Shader "XrMusicViz/FractalWorld"
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" "DisableBatching"="True" }
-        Blend SrcAlpha One, One OneMinusSrcAlpha
+        Blend One One, One OneMinusSrcAlpha
         ZWrite Off
-        Cull Off
+        // March the ray once, including when the viewer steps inside the proxy.
+        Cull Front
         Pass
         {
             CGPROGRAM
@@ -91,36 +92,24 @@ Shader "XrMusicViz/FractalWorld"
 
                 if (formula < 0.5)
                 {
-                    // Kaleidoscopic fold world: abs folds, a plane swap, a twist, then a scale.
-                    float scale = _Scale;
+                    // Fold into a single octant. Keep the largest offset on the sorted
+                    // axis, then twist the smaller copies around it.
                     float s = 1.0;
-                    float3 offset = float3(1.05, 0.82 + _Mid * 0.18, 1.18);
-                    [loop] for (int i = 0; i < 7; i++)
+                    float3 offset = float3(1.0, 0.91, 0.78) * (_Scale - 1.0);
+                    float twist = _Fold + sin(_Clock * 0.28) * 0.09;
+                    [loop] for (int i = 0; i < 4; i++)
                     {
                         p = abs(p);
                         if (p.x < p.y) p.xy = p.yx;
                         if (p.x < p.z) p.xz = p.zx;
                         if (p.y < p.z) p.yz = p.zy;
-                        p.xy = rot2(p.xy, _Fold + _Clock * 0.07);
-                        p.xz = rot2(p.xz, _Fold * 0.37);
-                        float r2 = dot(p, p);
-                        if (r2 < 0.25)
-                        {
-                            float k = 0.25 / max(r2, 1e-4);
-                            p *= k;
-                            s *= k;
-                        }
-                        else if (r2 < 1.0)
-                        {
-                            float k = 1.0 / r2;
-                            p *= k;
-                            s *= k;
-                        }
-                        p = p * scale - offset * (scale - 1.0);
-                        s *= scale;
-                        trap = min(trap, length(p.xy));
+                        p = p * _Scale - offset;
+                        s *= _Scale;
+                        p.xz = rot2(p.xz, twist);
+                        if (i < 3) trap = min(trap, length(p.yz));
+                        if (dot(p, p) > 6.25) break;
                     }
-                    return (length(p) - 1.35) / max(s, 1e-4);
+                    return (length(p) - 1.12) / s;
                 }
 
                 if (formula < 1.5)
@@ -129,7 +118,7 @@ Shader "XrMusicViz/FractalWorld"
                     float dr = 1.0;
                     float r = 0.0;
                     float power = _Power;
-                    [loop] for (int i = 0; i < 7; i++)
+                    [loop] for (int i = 0; i < 6; i++)
                     {
                         r = length(z);
                         if (r > 2.0) break;
@@ -141,7 +130,7 @@ Shader "XrMusicViz/FractalWorld"
                         phi *= power;
                         z = zr * float3(sin(theta) * cos(phi), sin(theta) * sin(phi), cos(theta));
                         z += p;
-                        trap = min(trap, length(z));
+                        if (i < 3) trap = min(trap, length(z));
                     }
                     r = max(r, 1e-5);
                     return 0.5 * log(r) * r / max(dr, 1e-5);
@@ -152,9 +141,9 @@ Shader "XrMusicViz/FractalWorld"
                     float3 z = p;
                     float dr = 1.0;
                     float scale = _Scale;
-                    float minR = 0.5;
+                    float minR = 0.31;
                     float fixedR = 1.0;
-                    [loop] for (int i = 0; i < 8; i++)
+                    [loop] for (int i = 0; i < 6; i++)
                     {
                         z = clamp(z, -1.0, 1.0) * 2.0 - z;
                         float r2 = dot(z, z);
@@ -172,9 +161,10 @@ Shader "XrMusicViz/FractalWorld"
                         }
                         z = z * scale + p;
                         dr = dr * abs(scale) + 1.0;
-                        trap = min(trap, length(z));
+                        if (i < 3) trap = min(trap, length(z));
+                        if (dot(z, z) > 100.0) break;
                     }
-                    return length(z) / max(abs(dr), 1e-5);
+                    return (length(z) - 1.5) / dr;
                 }
 
                 // Quaternion Julia: q <- q^2 + c, derivative tracked as |dq|.
@@ -182,7 +172,7 @@ Shader "XrMusicViz/FractalWorld"
                 float4 c = _Julia;
                 float dq = 1.0;
                 float r = 0.0;
-                [loop] for (int i = 0; i < 8; i++)
+                [loop] for (int i = 0; i < 9; i++)
                 {
                     r = length(q);
                     if (r > 4.0) break;
@@ -198,26 +188,23 @@ Shader "XrMusicViz/FractalWorld"
                 return 0.5 * r * log(r) / max(dq, 1e-5);
             }
 
-            float map(float3 p, out float trap)
+            float3 rotateRay(float3 p)
             {
-                float spin = _Spin;
-                p.xy = rot2(p.xy, spin);
-                p.xz = rot2(p.xz, spin * 0.61);
-                p += float3(sin(_Clock * 0.31), cos(_Clock * 0.23), sin(_Clock * 0.17)) * _Fly;
-                // Object-space sphere radius is 0.5; formulas live near radius 1–2.
-                float domain = 3.6;
-                float d = mapFractal(p * domain, trap);
-                return d / domain;
+                p.xy = rot2(p.xy, _Spin);
+                p.xz = rot2(p.xz, _Spin * 0.61 + 0.36);
+                return p;
             }
 
-            float3 normalAt(float3 p)
+            // Tetrahedral differences sample four corners instead of six faces.
+            float3 normalAt(float3 p, float epsilon)
             {
                 float trap;
-                float2 e = float2(0.0018, 0.0);
-                return normalize(float3(
-                    map(p + e.xyy, trap) - map(p - e.xyy, trap),
-                    map(p + e.yxy, trap) - map(p - e.yxy, trap),
-                    map(p + e.yyx, trap) - map(p - e.yyx, trap)));
+                float2 k = float2(1.0, -1.0);
+                float3 n = k.xyy * mapFractal(p + k.xyy * epsilon, trap)
+                         + k.yyx * mapFractal(p + k.yyx * epsilon, trap)
+                         + k.yxy * mapFractal(p + k.yxy * epsilon, trap)
+                         + k.xxx * mapFractal(p + k.xxx * epsilon, trap);
+                return n * rsqrt(max(dot(n,n), 1e-12));
             }
 
             bool hitSphere(float3 ro, float3 rd, float radius, out float t0, out float t1)
@@ -244,39 +231,58 @@ Shader "XrMusicViz/FractalWorld"
                 if (!hitSphere(ro, rd, 0.5, tEnter, tExit)) discard;
                 tEnter = max(tEnter, 0.0);
 
-                float t = tEnter;
+                // Transform the ray once. Each formula has its own natural radius.
+                float domain = _Formula < 0.5 ? 3.68 : _Formula < 1.5 ? 2.75 : _Formula < 2.5 ? 15.9 : 2.88;
+                float3 drift = float3(sin(_Clock * 0.31), cos(_Clock * 0.23), sin(_Clock * 0.17)) * _Fly;
+                float3 origin = rotateRay(ro + rd * tEnter) * domain + drift;
+                float3 ray = rotateRay(rd);
+                float limit = (tExit - tEnter) * domain;
+                float epsilon = 0.00135 * domain;
+                float t = 0.0;
                 float trap = 0.0;
-                float glow = 0.0;
-                float hit = 0.0;
-                float3 p = ro;
-                [loop] for (int step = 0; step < 36; step++)
+                float nearest = domain;
+                float3 p = origin;
+                float steps = 0.0;
+                bool hit = false;
+                [loop] for (int step = 0; step < 40; step++)
                 {
-                    p = ro + rd * t;
-                    float d = map(p, trap);
-                    glow += exp(-max(d, 0.0) * 28.0) * 0.018;
-                    if (d < 0.0016)
+                    p = origin + ray * t;
+                    float d = mapFractal(p, trap);
+                    if (d < epsilon)
                     {
-                        hit = 1.0;
+                        hit = true;
                         break;
                     }
-                    t += max(d, 0.004);
-                    if (t > tExit) break;
+                    nearest = min(nearest, d);
+                    t += d;
+                    steps += 1.0;
+                    if (t > limit) break;
                 }
 
-                if (hit < 0.5 && glow < 0.02) discard;
+                if (!hit)
+                {
+                    float halo = saturate(limit / domain * 5.0) * exp(-nearest * 130.0 / domain) * (0.085 + _Pulse * 0.065);
+                    if (halo < 0.001) discard;
+                    return half4(palette(0.85) * halo, halo);
+                }
 
-                float3 n = hit > 0.5 ? normalAt(p) : -rd;
-                float3 light = normalize(float3(0.35, 0.82, 0.44));
-                float diff = saturate(dot(n, light));
-                float rim = pow(1.0 - saturate(dot(n, -rd)), 2.2);
-                float shade = 0.18 + 0.62 * diff + 0.35 * rim;
-                float hue = saturate(trap * 0.35 + _Treble * 0.25 + p.y * 0.4 + 0.35);
-                float3 col = palette(hue) * shade;
-                col += palette(saturate(hue + 0.25)) * (_Pulse * 0.55 + _Bass * 0.25);
-                col *= 0.85 + _Treble * 0.4;
-                float alpha = hit > 0.5 ? 0.92 : saturate(glow * 1.8);
-                col += palette(0.7) * glow * (0.6 + _Pulse);
-                return half4(XrToneMap(col) * alpha, alpha);
+                float3 n = normalAt(p, epsilon * 1.9);
+                float3 light = rotateRay(normalize(float3(-0.48, 0.68, -0.54)));
+                float diffuse = saturate(dot(n, light));
+                float rim = 1.0 - saturate(dot(n, -ray));
+                float spec = pow(saturate(dot(reflect(ray, n), light)), 16.0);
+                float exposed = exp(-max(steps - 4.0, 0.0) * 0.062);
+                float3 local = ro + rd * (tEnter + t / domain);
+                float orbit = _Formula < 0.5 ? trap * 1.22 : _Formula < 1.5 ? trap
+                            : _Formula < 2.5 ? trap * 0.24 : trap * 1.4;
+                float hue = saturate(0.01 + orbit * 0.72 + local.y * 1.2 + _Treble * 0.18);
+                float3 body = palette(hue);
+                float3 edge = palette(saturate(1.0 - hue * 0.8));
+                float3 col = body * (0.12 + 1.0 * diffuse + _Bass * 0.09);
+                col += edge * (rim * rim) * (0.32 + _Pulse * 0.35);
+                col += spec * (0.36 + _Treble * 0.4);
+                col *= exposed * (0.93 + _Pulse * 0.36);
+                return half4(XrToneMap(col), 0.96);
             }
             ENDCG
         }

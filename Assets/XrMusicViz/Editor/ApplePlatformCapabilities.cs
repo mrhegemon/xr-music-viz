@@ -3,7 +3,6 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
-using UnityEditor.iOS.Xcode;
 using UnityEngine;
 
 namespace XrMusicViz.EditorTools
@@ -52,7 +51,8 @@ namespace XrMusicViz.EditorTools
         /// </summary>
         static void LinkIosFrameworksAfterIl2Cpp(string xcodeProjectPath)
         {
-            string projPath = PBXProject.GetPBXProjectPath(xcodeProjectPath);
+            // The iOS Xcode extension is optional on editors building other platforms.
+            string projPath = Path.Combine(xcodeProjectPath, "Unity-iPhone.xcodeproj", "project.pbxproj");
             if (!File.Exists(projPath)) return;
 
             // PBXProject collapses repeated "-framework" entries, which leaves the framework

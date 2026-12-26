@@ -52,12 +52,9 @@ namespace XrMusicViz.Tests
         }
 
         [Test]
-        public void SampleTracks_AreReferencedByTheSceneInOrder()
+        public void ReleaseAudio_RejectsUnexpectedRecordings()
         {
-            string root = Path.GetDirectoryName(Application.dataPath);
-            string scene = File.ReadAllText(Path.Combine(root, "Assets", "Scenes", "Main.unity"));
-            Assert.DoesNotThrow(() => DemoTracks.ValidateBundle(root, scene));
-            Assert.That(DemoTracks.All.Length, Is.EqualTo(7));
+            Assert.DoesNotThrow(StoreAudioPolicyChecks.Run);
         }
 
         [Test]

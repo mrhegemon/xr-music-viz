@@ -6,12 +6,13 @@ using UnityEngine.TestTools;
 using UnityEngine.XR.Management;
 using XrMusicViz.App;
 using XrMusicViz.Core;
+using XrMusicViz.Audio;
 using XrMusicViz.Visuals;
 
 namespace XrMusicViz.Tests
 {
     /// <summary>
-    /// Runs the real MusicVizApp for a few seconds on the demo signal and exercises every visual,
+    /// Runs the real MusicVizApp for a few seconds on the synth and exercises every visual,
     /// palette and background. Unity fails the test on any unexpected error or exception log.
     /// </summary>
     public sealed class AppSmokeTests
@@ -32,20 +33,39 @@ namespace XrMusicViz.Tests
         public void PutSavedChoicesBack() => UserSettings.Disabled = _savedDisabled;
 
         [UnityTest, Order(1)]
-        public IEnumerator App_RunsOnDemoSignal_AndCyclesVisualsPalettesAndBackgrounds()
+        public IEnumerator App_RunsOnSynth_AndCyclesVisualsPalettesAndBackgrounds()
         {
             var cameraObject = new GameObject("Smoke Camera") { tag = "MainCamera" };
             cameraObject.AddComponent<Camera>();
 
             var appObject = new GameObject("Smoke App");
             var app = appObject.AddComponent<MusicVizApp>();
-            SetField(app, "preferMicrophone", false);                              // no mic prompt in CI
 
             yield return null;   // Start runs before the first Update
             for (int i = 0; i < 120; i++) yield return null;
 
             Assert.That(GameObject.Find("Stage"), Is.Not.Null, "stage was not built");
             Assert.That(GameObject.Find("Phosphor Chandelier"), Is.Not.Null, "first visual was not built");
+
+            var synth = (ArcaneSynthInput)GetField(app, "_source");
+            Assert.That(synth.IsRunning && synth.BeatEnabled, Is.True);
+            Assert.That(Call(app, "BuiltInSourceKey"), Is.EqualTo("synth"));
+            Call(app, "PlayPause");
+            Assert.That(synth.BeatEnabled, Is.False);
+            Call(app, "PlayPause");
+            Assert.That(synth.BeatEnabled, Is.True);
+            object silent = Call(app, "StartupIndex", "silent");
+            Assert.That(Call(app, "StartupIndex", "test"), Is.EqualTo(silent), "legacy silent choice");
+            Call(app, "ChooseSource", silent);
+            Assert.That(synth.IsRunning, Is.False);
+            Assert.That(GetField(app, "_source"), Is.TypeOf<SyntheticInput>());
+            Assert.That(Call(app, "BuiltInSourceKey"), Is.EqualTo("silent"));
+            Assert.That(Call(app, "StartupIndex", Call(app, "BuiltInSourceKey")), Is.EqualTo(GetField(app, "_sourceIndex")));
+            object audible = Call(app, "StartupIndex", "synth");
+            Assert.That(Call(app, "StartupIndex", "track:missing"), Is.EqualTo(audible));
+            Call(app, "ChooseSource", audible);
+            Assert.That(GetField(app, "_source"), Is.SameAs(synth));
+            Assert.That(synth.IsRunning, Is.True);
 
             // The test host may or may not start an XR loader, so judge against the surface the app chose.
             var surface = (DevicePresentation.Surface)GetField(app, "_surface");
@@ -118,7 +138,6 @@ namespace XrMusicViz.Tests
             cameraObject.AddComponent<Camera>();
             var appObject = new GameObject("Flat App");
             var app = appObject.AddComponent<MusicVizApp>();
-            SetField(app, "preferMicrophone", false);
 
             yield return null;
             for (int i = 0; i < 120; i++) yield return null;
@@ -140,13 +159,6 @@ namespace XrMusicViz.Tests
             yield return null;
         }
 
-        static void SetField(object target, string name, object value)
-        {
-            FieldInfo field = target.GetType().GetField(name, Anything);
-            Assert.That(field, Is.Not.Null, $"field {name} not found");
-            field.SetValue(target, value);
-        }
-
         static object GetField(object target, string name)
         {
             FieldInfo field = target.GetType().GetField(name, Anything);
@@ -162,11 +174,11 @@ namespace XrMusicViz.Tests
             return mode.GetValue(background).ToString();
         }
 
-        static void Call(object target, string name, params object[] args)
+        static object Call(object target, string name, params object[] args)
         {
             MethodInfo method = target.GetType().GetMethod(name, Anything);
             Assert.That(method, Is.Not.Null, $"method {name} not found");
-            method.Invoke(target, args);
+            return method.Invoke(target, args);
         }
     }
 }

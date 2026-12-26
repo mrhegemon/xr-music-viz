@@ -18,10 +18,21 @@ public final class UserTrackPicker extends Activity {
     private static volatile String sError;
     private static volatile boolean sDone;
 
-    public static void begin() {
+    private static Intent documentIntent() {
+        return new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("audio/*");
+    }
+
+    public static boolean canOpen(Activity host) {
+        return documentIntent().resolveActivity(host.getPackageManager()) != null;
+    }
+
+    public static void begin(Activity host) {
         sPath = null;
         sError = null;
         sDone = false;
+        host.startActivity(new Intent(host, UserTrackPicker.class));
     }
 
     public static boolean isDone() {
@@ -39,10 +50,14 @@ public final class UserTrackPicker extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("audio/*");
-        startActivityForResult(intent, REQUEST);
+        if (savedInstanceState != null) return;
+        try {
+            startActivityForResult(documentIntent(), REQUEST);
+        } catch (android.content.ActivityNotFoundException | SecurityException ex) {
+            sError = ex.getMessage();
+            sDone = true;
+            finish();
+        }
     }
 
     @Override

@@ -171,6 +171,8 @@ namespace XrMusicViz.Visuals
             _mesh.SetVertexBufferData(_vertices, 0, 0, _vertices.Length, 0, Quiet);
         }
 
+        public void RecalculateBounds() => _mesh.RecalculateBounds();
+
         public void Release()
         {
             CreatureDraw.DestroyOwned(_mesh);

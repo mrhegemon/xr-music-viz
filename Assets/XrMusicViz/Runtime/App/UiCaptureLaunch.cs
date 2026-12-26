@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.IO;
 using UnityEngine;
@@ -158,3 +159,4 @@ namespace XrMusicViz.App
         }
     }
 }
+#endif

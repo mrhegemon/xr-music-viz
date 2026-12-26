@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 using XrMusicViz.Core;
 using XrMusicViz.Look;
 
@@ -8,52 +7,39 @@ namespace XrMusicViz.Visuals
     /// <summary>Line mesh shared by the SoundSpectrum-family scenes. Rebuilt each frame, one draw.</summary>
     sealed class FamilyLines
     {
-        readonly Vector3[] _verts;
-        readonly Color[] _colors;
-        readonly int[] _indices;
-        readonly Mesh _mesh;
+        readonly WaveNeonMesh _mesh;
+        readonly int _capacity;
+        readonly float _width;
         int _count;
 
-        public FamilyLines(string name, int maxSegments, Transform parent, Material material)
+        public FamilyLines(string name, int maxSegments, Transform parent, Material material, float width = 0.026f)
         {
-            _verts = new Vector3[maxSegments * 2];
-            _colors = new Color[maxSegments * 2];
-            _indices = new int[maxSegments * 2];
-            for (int i = 0; i < _indices.Length; i++) _indices[i] = i;
-            _mesh = new Mesh { name = name };
-            _mesh.MarkDynamic();
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.AddComponent<MeshFilter>().sharedMesh = _mesh;
-            var renderer = go.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
+            // WaveNeon needs strand directions and a nonzero half-width to expand each segment.
+            // Ordinary MeshTopology.Lines supply neither, so they were completely transparent.
+            _capacity = maxSegments;
+            _width = width;
+            var strands = new int[maxSegments];
+            System.Array.Fill(strands, 2);
+            _mesh = new WaveNeonMesh(name, parent, material, new Bounds(), strands, System.Array.Empty<int>(), 0);
         }
 
         public void Clear() => _count = 0;
 
         public void Segment(Vector3 a, Vector3 b, Color color)
         {
-            if (_count + 2 > _verts.Length) return;
-            _verts[_count] = a;
-            _verts[_count + 1] = b;
-            _colors[_count] = color;
-            _colors[_count + 1] = color;
-            _count += 2;
+            _mesh.Point(_count, 0, a, color, _width);
+            _mesh.Point(_count, 1, b, color, _width);
+            _count++;
         }
 
         public void Upload()
         {
-            _mesh.Clear();
-            if (_count == 0) return;
-            _mesh.SetVertices(_verts, 0, _count);
-            _mesh.SetColors(_colors, 0, _count);
-            _mesh.SetIndices(_indices, 0, _count, MeshTopology.Lines, 0, false);
+            for (int i = _count; i < _capacity; i++) _mesh.HideStrand(i);
+            _mesh.Upload();
             _mesh.RecalculateBounds();
         }
 
-        public void Release() => CreatureDraw.DestroyOwned(_mesh);
+        public void Release() => _mesh.Release();
     }
 
     static class FamilyDraw
@@ -139,7 +125,7 @@ namespace XrMusicViz.Visuals
         protected override void OnBuild()
         {
             _material = FamilyDraw.Material(Context);
-            _lines = new FamilyLines("Morph wire", Lat * Lon * 2, Root, _material);
+            _lines = new FamilyLines("Morph wire", (Lat * 2 + 1) * Lon, Root, _material, 0.015f);
         }
 
         protected override void OnTeardown()
@@ -199,7 +185,7 @@ namespace XrMusicViz.Visuals
         protected override void OnBuild()
         {
             _material = FamilyDraw.Material(Context);
-            _lines = new FamilyLines("Flow warp", Count, Root, _material);
+            _lines = new FamilyLines("Flow warp", Count * 2, Root, _material);
         }
 
         protected override void OnTeardown()
@@ -233,7 +219,9 @@ namespace XrMusicViz.Visuals
                     p.y * (1f - pull * dt) + p.x * swirl * dt,
                     p.z + wave * 0.05f);
                 if (next.sqrMagnitude > 4f) next *= 0.5f;
+                // Connect the rim as well as the motion trails so the shape survives a high refresh rate.
                 _lines.Segment(p, next, BarsKit.Lit(palette, i / (float)Count));
+                _lines.Segment(next, _points[(i + 1) % Count], BarsKit.Lit(palette, i / (float)Count));
                 _points[i] = next;
             }
 
@@ -276,7 +264,7 @@ namespace XrMusicViz.Visuals
                 float ang = k / (float)(Points * 2) * Mathf.PI * 2f + _spin;
                 var p = new Vector3(Mathf.Cos(ang) * radius, Mathf.Sin(ang) * radius, band * 0.2f);
                 if (i > 0) _lines.Segment(prev, p, BarsKit.Lit(palette, band));
-                if (k % 2 == 0) _lines.Segment(Vector3.zero, p, BarsKit.Lit(palette, 0.2f));
+                if (i < Points * 2 && k % 2 == 0) _lines.Segment(Vector3.zero, p, BarsKit.Lit(palette, 0.2f));
                 prev = p;
             }
 
@@ -342,6 +330,7 @@ namespace XrMusicViz.Visuals
     /// <summary>Aeon Tesla Magi: arcs jump between nodes when the highs hit.</summary>
     public sealed class TeslaMagiVisual : VisualBase
     {
+        readonly Vector3[] _nodes = new Vector3[Nodes];
         const int Nodes = 8;
         FamilyLines _lines;
         Material _material;
@@ -363,7 +352,7 @@ namespace XrMusicViz.Visuals
         public override void Tick(AudioFeatures features, Palette palette, float dt)
         {
             _lines.Clear();
-            var nodes = new Vector3[Nodes];
+            var nodes = _nodes;
             for (int i = 0; i < Nodes; i++)
             {
                 float ang = i / (float)Nodes * Mathf.PI * 2f + Time.time * 0.15f;
@@ -405,7 +394,7 @@ namespace XrMusicViz.Visuals
         protected override void OnBuild()
         {
             _material = FamilyDraw.Material(Context);
-            _lines = new FamilyLines("Light EQ", Bars, Root, _material);
+            _lines = new FamilyLines("Light EQ", Bars, Root, _material, 0.05f);
         }
 
         protected override void OnTeardown()
@@ -443,7 +432,7 @@ namespace XrMusicViz.Visuals
         protected override void OnBuild()
         {
             _material = FamilyDraw.Material(Context);
-            _lines = new FamilyLines("Flashlights", Beams * 3, Root, _material);
+            _lines = new FamilyLines("Flashlights", Beams * 3, Root, _material, 0.045f);
         }
 
         protected override void OnTeardown()

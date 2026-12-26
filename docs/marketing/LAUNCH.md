@@ -1,6 +1,6 @@
 # Marketing, documentation, video and tutorial prep
 
-Updated 26 Dec 2026. Public name for listings: **Vibe Vision**. Do not publish development builds. Sample tracks stay out of store players (the built-in procedural **Arcane Synth** ships cleanly in every build with zero external audio licenses).
+Updated 26 Dec 2026. Use **Vibe Vision** in listings. Unity builds generate sound with Arcane Synth. The [licensing inventory](../LICENSING.md) covers the recordings in older versions. Keep development builds private and check each release package before distribution.
 
 The promo site lives in [`docs/`](../index.html). GitHub Pages deploys directly from `main` (`/docs`).
 

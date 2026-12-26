@@ -14,8 +14,10 @@ namespace XrMusicViz.App
     public sealed class PassthroughBootstrap : MonoBehaviour
     {
         ARCameraManager _cameraManager;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         bool _loggedCameraFrame;
         int _cameraFrames;
+#endif
 
         public bool PassthroughActive => _cameraManager != null && _cameraManager.enabled;
 
@@ -81,13 +83,16 @@ namespace XrMusicViz.App
             cam.clearFlags = CameraClearFlags.Depth;
             QualitySettings.antiAliasing = 0;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_cameraManager != null)
             {
                 _cameraManager.frameReceived -= OnCameraFrame;
                 _cameraManager.frameReceived += OnCameraFrame;
             }
+#endif
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         void OnCameraFrame(ARCameraFrameEventArgs args)
         {
             if (_loggedCameraFrame) return;
@@ -136,6 +141,7 @@ namespace XrMusicViz.App
 
             if (_cameraManager != null) _cameraManager.frameReceived -= OnCameraFrame;
         }
+#endif
 
         static void EnsureArSession()
         {

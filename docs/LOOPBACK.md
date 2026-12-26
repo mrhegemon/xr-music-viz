@@ -1,19 +1,22 @@
 # Loopback / system audio input
 
-Checked **2026-12-02** (America/Los_Angeles). Stream ownership: Audio/ + platform loopback adapters. Illustrations (drawn mock-ups, not captures) in [`docs/loopback-audio/`](loopback-audio/) (mirrored to Project store `docs/loopback-audio.md` + `media/asap-audio/`).
+This guide covers the native Unity player. The [illustrations](loopback-audio/) show an earlier control layout.
 
 ## Goal
 
-Drive XR Music Viz from music playing in **YouTube / Spotify / browser** (or any other app) by capturing **system / loopback** audio into the existing `SpectrumAnalyzer` PCM path. Microphone, Demo signal, and clips stay first-class; **Loopback** is another `[S]` source.
+Choose **System audio** to drive Vibe Vision from another app that allows playback capture. The headset panel calls this source **Loopback**.
+
+The first launch starts **Arcane Synth**. Choose **Silent** in the source list to animate without playback. Vibe Vision remembers the last of these two choices. Microphone, system audio and local files require explicit selection each session. The Unity project bundles no sample recordings.
 
 ## Architecture
 
 ```
 [S] source list
+  Arcane Synth → ArcaneSynthInput
+  Silent → SyntheticInput
   Microphone → MicrophoneInput
-  Demo signal → SyntheticInput
-  Loopback → LoopbackInput → ILoopbackCapture (platform)
-  Clip (…) → ClipInput
+  System audio (where available) → LoopbackInput → ILoopbackCapture (platform)
+  Local file (after selection) → ClipInput
 
 ILoopbackCapture → PcmRingBuffer (mono float) → LoopbackInput.ReadLatest → SpectrumAnalyzer.Process
 ```
@@ -35,12 +38,13 @@ The Android and Quest rows describe what the code is written to do. No file in t
 | **Android 10+ (API 29+)** | `AndroidLoopbackCapture` | MediaProjection consent → `AudioPlaybackCapture` → PCM ring. Apps may **opt out** of capture. |
 | **Quest** | `QuestLoopbackCapture` | Same Android path with Quest-specific status strings. Best-effort; many titles opt out; headset OS may limit MediaProjection. Other Android devices, including Android XR, use `AndroidLoopbackCapture`. |
 | **macOS** | `MacLoopbackCapture` | Best-effort via virtual devices (**BlackHole**, Soundflower, Loopback, Multi-Output / Aggregate). ScreenCaptureKit guidance below. |
-| **iOS / visionOS** | `IosLoopbackCapture` | **Unsupported.** Apple does not allow third-party apps to read other apps’ audio. Source stays out of the `[S]` list. |
+| **iOS / visionOS** | `IosLoopbackCapture` | **Unsupported.** The adapter hides this source. |
+| **Windows / Linux players** | No native adapter | **Unsupported.** The source stays out of the list. |
 | **Editor** | `SimulatedLoopbackCapture` (or Mac if BlackHole is present) | Exercisable in Play Mode / tests; optional auto tone when nothing pushes PCM. |
 
 ## How to use
 
-1. Press **`[S]`** (or right primary / A on Quest) until **Source** reads **Loopback**.
+1. Choose **System audio** in the on-screen source list, or cycle sources with **S** on desktop or **A** on the right Quest controller until you reach **Loopback**.
 2. Grant the platform prompt (Android/Quest MediaProjection) or ensure a macOS virtual device is routed.
 3. Play music in another app that does **not** opt out of capture.
 4. While capture is not running, the on-screen controls show a notice such as `System audio: awaiting permission` (or a permission or device error). Once it is capturing the notice goes away. The headset panel shows only the state, for example `Loopback (capturing)`, in its Source value. The on-screen controls are not built in an Immersive session with an active XR device.
@@ -50,7 +54,7 @@ The Android and Quest rows describe what the code is written to do. No file in t
 1. Install [BlackHole](https://existential.audio/blackhole/) (2ch is enough).
 2. Open **Audio MIDI Setup** → create a **Multi-Output Device** that includes **BlackHole** + your speakers/headphones (so you can still hear music).
 3. Set that Multi-Output Device as the Mac system output.
-4. Launch XR Music Viz → `[S]` → **Loopback**. The adapter picks a Microphone device whose name contains `BlackHole` / `Soundflower` / `Loopback` / `Multi-Output` / `Aggregate`.
+4. Launch Vibe Vision and choose **System audio**. The adapter picks a Microphone device whose name contains `BlackHole` / `Soundflower` / `Loopback` / `Multi-Output` / `Aggregate`.
 
 ### ScreenCaptureKit (guidance)
 
@@ -65,13 +69,14 @@ This repo ships the **BlackHole virtual-device path** as the working best-effort
 ## Android / Quest notes
 
 - Consent uses a translucent `LoopbackPermissionActivity` declared in `Assets/Plugins/Android/AndroidManifest.xml`.
-- Permissions: `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION`, and `POST_NOTIFICATIONS`. After consent, `LoopbackCaptureService` starts in the foreground, then MediaProjection builds the capture. Device QA is still required. The Quest and Android XR manifests do not declare `CAMERA`. The phone AR manifest does. Android XR also declares `HAND_TRACKING` and asks for it at launch.
+- The manifest declares `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION` and `POST_NOTIFICATIONS`. After consent, `LoopbackCaptureService` starts in the foreground, then MediaProjection builds the capture. Device QA is still required.
+- The phone AR manifest declares `CAMERA`. The Android XR APK and Play AAB request missing `HAND_TRACKING` permission only in an immersive session. This request is independent of system audio consent.
 - Capture matches `USAGE_MEDIA` / `USAGE_GAME` / `USAGE_UNKNOWN`. DRM / opted-out players produce silence without failing the analyzer.
 - Quest: same plugin; expect more opt-outs and possible MediaProjection gaps — Loopback is optional, never required.
 
-## iOS limits
+## Other sources
 
-Documented in `IosLoopbackCapture.StatusMessage` and here: **no system-audio API for third-party App Store apps**. Use Microphone (room mic), Demo signal, or clips / future user-picked files.
+On iOS and visionOS, choose **Arcane Synth**, **Silent** or **Microphone**. The on-screen **Open a file** action appears only in the Editor, macOS players with `osascript` and Android players with an available document picker. Android copies the chosen file to the app cache.
 
 ## Privacy
 
@@ -82,7 +87,7 @@ Loopback PCM is analysed **on device** only (same as mic). It is not recorded, s
 | Suite | Coverage |
 |---|---|
 | EditMode `LoopbackAudioInputTests` | Ring buffer, synthetic PCM → analyzer, permission denial mock, iOS unsupported, source independence, HUD formatter |
-| PlayMode `LoopbackPlayModeTests` | `SelectLoopback`, `[S]` cycle includes Loopback + Demo + Mic, denial HUD string |
+| PlayMode `LoopbackPlayModeTests` | `SelectLoopback`, source cycle with Loopback, Silent and Microphone, denial HUD string |
 
 ## Illustrations
 

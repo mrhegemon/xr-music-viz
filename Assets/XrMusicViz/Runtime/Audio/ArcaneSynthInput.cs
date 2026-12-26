@@ -1,13 +1,20 @@
 using System;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.IO;
+#endif
+using XrMusicViz.Core;
+#if UNITY_5_3_OR_NEWER
 using UnityEngine;
+#else
+using Mathf = System.MathF;
+#endif
 
 namespace XrMusicViz.Audio
 {
     /// <summary>
     /// Real-time procedural VR synthesizer, 16-step beat generator, 8-pad drum/chord instrument,
     /// and scale-quantized mid-air arcane harp. Synthesizes stereo PCM with zero per-block allocations,
-    /// writes mono into a lock-free ring buffer for <see cref="SpectrumAnalyzer"/>, and can play out
+    /// writes mono into a ring buffer for <see cref="SpectrumAnalyzer"/>, and can play out
     /// through an attached <see cref="AudioSource"/> or render offline/deterministic audio for video capture.
     /// </summary>
     public sealed class ArcaneSynthInput : IAudioInput
@@ -65,7 +72,7 @@ namespace XrMusicViz.Audio
         readonly SynthVoice[] _voices = new SynthVoice[MaxVoices];
         readonly float[] _delayL = new float[DelaySamples];
         readonly float[] _delayR = new float[DelaySamples];
-        readonly float[] _stepScratch = new float[2048];
+        readonly float[] _monoScratch = new float[1024];
         int _delayPos;
         int _nextVoice;
 
@@ -93,18 +100,25 @@ namespace XrMusicViz.Audio
         int _currentStep;
         ulong _rng = 0x9E3779B97F4A7C15UL;
 
-        bool _running;
+        volatile bool _running;
+        volatile float _volume = 0.72f;
+        readonly bool _offline;
         double _lastClock;
+#if UNITY_5_3_OR_NEWER
         AudioSource _audioSource;
         ArcaneSynthDriver _driver;
-        bool _useHardwareAudio;
+#endif
 
-        // Optional WAV recording buffer for promo video export.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         float[] _recordInterleaved;
         int _recordWrite;
+#endif
 
-        public ArcaneSynthInput(int sampleRate = 48000)
+        public ArcaneSynthInput(int sampleRate = 48000) : this(sampleRate, false) { }
+
+        ArcaneSynthInput(int sampleRate, bool offline)
         {
+            _offline = offline;
             _sampleRate = Math.Max(22050, sampleRate);
             _ring = new PcmRingBuffer(Math.Max(16384, _sampleRate / 2));
         }
@@ -121,47 +135,51 @@ namespace XrMusicViz.Audio
         public float Bpm => _bpm;
         public int CurrentStep => _currentStep;
 
+#if UNITY_5_3_OR_NEWER
         /// <summary>Attaches a live Unity AudioSource driver so pads and beats are heard through speakers/headset.</summary>
         public void AttachAudioOutput(Transform host)
         {
-            if (host == null || _driver != null) return;
+            if (_offline || host == null || _driver != null) return;
             var go = new GameObject("ArcaneSynthOutput");
             go.transform.SetParent(host, false);
             _audioSource = go.AddComponent<AudioSource>();
             _audioSource.playOnAwake = false;
             _audioSource.loop = true;
             _audioSource.spatialBlend = 0f;
-            _audioSource.volume = 0.72f;
+            _audioSource.volume = 1f; // Apply gain once to generated samples in the audio callback.
             // Silent looping clip wakes OnAudioFilterRead reliably across Unity platforms.
             var silent = AudioClip.Create("ArcaneSynthCarrier", _sampleRate, 2, _sampleRate, false);
             _audioSource.clip = silent;
             _driver = go.AddComponent<ArcaneSynthDriver>();
             _driver.Bind(this);
-            _useHardwareAudio = true;
         }
+#endif
 
-        public void SetVolume(float volume)
-        {
-            if (_audioSource != null) _audioSource.volume = Mathf.Clamp01(volume) * 0.78f;
-        }
+        /// <summary>Speaker gain only. Muting the synth leaves analysis and offline export intact.</summary>
+        public void SetVolume(float volume) => _volume = CoreMath.Clamp01(volume);
 
         public void Start()
         {
             _running = true;
+            if (_offline) return;
             _lastClock = NowSeconds();
+#if UNITY_5_3_OR_NEWER
             if (_audioSource != null && !_audioSource.isPlaying)
             {
                 _audioSource.Play();
             }
+#endif
         }
 
         public void Stop()
         {
             _running = false;
-            if (_audioSource != null && _audioSource.isPlaying)
+#if UNITY_5_3_OR_NEWER
+            if (!_offline && _audioSource != null && _audioSource.isPlaying)
             {
                 _audioSource.Stop();
             }
+#endif
         }
 
         public void SetBeatEnabled(bool enabled)
@@ -207,7 +225,7 @@ namespace XrMusicViz.Audio
         /// </summary>
         public void TriggerPad(int padIndex, float velocity = 0.9f)
         {
-            float vel = Mathf.Clamp(velocity, 0.25f, 1.15f);
+            float vel = CoreMath.Clamp(velocity, 0.25f, 1.15f);
             lock (_dspLock)
             {
                 switch (padIndex)
@@ -230,17 +248,85 @@ namespace XrMusicViz.Audio
             lock (_dspLock)
             {
                 _harpActive = active;
-                _harpPitch01 = Mathf.Clamp01(pitch01);
-                _harpFilter01 = Mathf.Clamp01(filter01);
+                _harpPitch01 = CoreMath.Clamp01(pitch01);
+                _harpFilter01 = CoreMath.Clamp01(filter01);
+            }
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>
+        /// One session per take. A fresh DSP owns its seed, envelopes, voices, delay,
+        /// sequencer and input ring. Only the video frame loop can advance its clock.
+        /// </summary>
+        internal sealed class PromoTrack
+        {
+            public const int Fps = 30;
+            public const int Rate = 48000;
+            public const int FramesPerImage = Rate / Fps;
+            public const float DeltaTime = 1f / Fps;
+            const int Warmup = 12;
+
+            public ArcaneSynthInput Synth { get; } = new ArcaneSynthInput(Rate, offline: true);
+            readonly SpectrumAnalyzer _analyzer;
+            readonly float[] _window;
+            readonly int _totalImages;
+            int _nextImage;
+
+            public PromoTrack(int imageCount, GroovePreset groove, SpectrumAnalyzer analyzer, float[] window)
+            {
+                if (imageCount <= 0) throw new ArgumentOutOfRangeException(nameof(imageCount));
+                if (window.Length != analyzer.FftSize) throw new ArgumentException("FFT window size mismatch", nameof(window));
+                _totalImages = imageCount;
+                _analyzer = analyzer;
+                _window = window;
+                Synth.SetGroove(groove);
+            }
+
+            public void Begin()
+            {
+                if (!Synth.IsRunning || Synth._recordInterleaved != null || _nextImage != 0)
+                    throw new InvalidOperationException("Start a fresh offline synth for each promo take.");
+
+                _analyzer.SetSampleRate(Rate);
+                _analyzer.Reset();
+                for (int i = 0; i < Warmup; i++) RenderAndAnalyze();
+                // Keep the warmed-up oscillator and FFT history, but no pre-roll in the WAV.
+                Synth._recordInterleaved = new float[checked(_totalImages * FramesPerImage * 2)];
+            }
+
+            public void Step(int imageIndex)
+            {
+                if (!Synth.IsRunning || Synth._recordInterleaved == null ||
+                    imageIndex != _nextImage || imageIndex >= _totalImages)
+                    throw new InvalidOperationException($"Expected promo frame {_nextImage} of {_totalImages}, got {imageIndex}.");
+
+                RenderAndAnalyze();
+                _nextImage++;
+            }
+
+            void RenderAndAnalyze()
+            {
+                Synth.RenderSamples(FramesPerImage);
+                // Only the first warm-up frame has fewer samples than the 2,048-point FFT.
+                if (!Synth.ReadLatest(_window)) Array.Clear(_window, 0, _window.Length);
+                _analyzer.Process(_window, DeltaTime);
+            }
+
+            public void Save(string path)
+            {
+                if (_nextImage != _totalImages || Synth._recordWrite != _totalImages * FramesPerImage * 2)
+                    throw new InvalidOperationException("Refusing to write an incomplete promo soundtrack.");
+                Synth.EndRecordingToWav(path);
             }
         }
 
         /// <summary>Begins capturing rendered stereo audio in memory for synchronized video export.</summary>
         public void BeginRecording(float maxSeconds)
         {
+            if (_offline) throw new InvalidOperationException("The promo clock owns this recording.");
             lock (_dspLock)
             {
-                int frames = Math.Max(48000, Mathf.CeilToInt(maxSeconds * _sampleRate));
+                int frames = Math.Max(48000, (int)Math.Ceiling(maxSeconds * _sampleRate));
                 _recordInterleaved = new float[frames * 2];
                 _recordWrite = 0;
             }
@@ -263,49 +349,45 @@ namespace XrMusicViz.Audio
             Directory.CreateDirectory(Path.GetDirectoryName(wavPath) ?? ".");
             WritePcm16Wav(wavPath, data, samples, 2, _sampleRate);
         }
+#endif
 
-        /// <summary>
-        /// Advances DSP deterministically by <paramref name="seconds"/> — used by scripted promo
-        /// reel capture so every rendered video frame has exact beat-synced audio.
-        /// </summary>
+        /// <summary>Explicitly advance a standalone test synth without a hardware callback.</summary>
         public void StepDeterministic(float seconds)
         {
-            int frames = Math.Max(1, Mathf.RoundToInt(seconds * _sampleRate));
-            int remaining = frames;
-            while (remaining > 0)
-            {
-                int chunk = Math.Min(remaining, _stepScratch.Length / 2);
-                Array.Clear(_stepScratch, 0, chunk * 2);
-                RenderStereo(_stepScratch, chunk * 2, 2);
-                remaining -= chunk;
-            }
+            if (_offline) throw new InvalidOperationException("Advance the promo clock by video frame.");
+            RenderSamples(Math.Max(1, (int)Math.Round(seconds * _sampleRate)));
         }
 
         public bool ReadLatest(float[] destination)
         {
             if (!_running) return false;
+            if (_offline) return _ring.TryReadLatest(destination);
 
-            // If Unity's audio thread isn't pumping (e.g. headless/batch tests or muted output),
-            // render elapsed samples on demand so the analyzer always receives live PCM.
-            bool hardwarePumping = _useHardwareAudio && _audioSource != null && _audioSource.isPlaying && _driver != null && _driver.RecentlyPumped;
-            if (!hardwarePumping)
+            // Only live instances may fill a missing hardware callback from wall time.
+#if UNITY_5_3_OR_NEWER
+            if (_audioSource != null && _audioSource.isPlaying && _driver != null && _driver.RecentlyPumped)
             {
-                double now = NowSeconds();
-                double elapsed = Math.Max(0.0, Math.Min(0.1, now - _lastClock));
-                _lastClock = now;
-                if (elapsed > 0.0005)
-                {
-                    StepDeterministic((float)elapsed);
-                }
+                _lastClock = NowSeconds();
+                return _ring.TryReadLatest(destination);
             }
-
+#endif
+            double now = NowSeconds();
+            double elapsed = Math.Max(0.0, Math.Min(0.1, now - _lastClock));
+            _lastClock = now;
+            if (elapsed > 0.0005) StepDeterministic((float)elapsed);
             return _ring.TryReadLatest(destination);
         }
 
         internal void RenderStereo(float[] data, int length, int channels)
         {
-            if (channels < 1 || length <= 0) return;
-            int frames = length / channels;
+            if (_offline || !_running || channels < 1 || length <= 0) return;
+            RenderSamples(length / channels, data, channels);
+        }
+
+        void RenderSamples(int frames, float[] data = null, int channels = 2)
+        {
+            float gain = _volume;
+            int buffered = 0;
             float invSr = 1f / _sampleRate;
             float twoPi = Mathf.PI * 2f;
 
@@ -316,7 +398,7 @@ namespace XrMusicViz.Audio
 
                 // Target pitch for continuous Air Harp (quantized softly to scale notes).
                 float scalePos = _harpPitch01 * (scale.Length - 1);
-                int idxLow = Mathf.Clamp(Mathf.FloorToInt(scalePos), 0, scale.Length - 1);
+                int idxLow = CoreMath.Clamp((int)Math.Floor(scalePos), 0, scale.Length - 1);
                 float targetHarpFreq = MidiToHz(scale[idxLow]);
 
                 for (int f = 0; f < frames; f++)
@@ -462,20 +544,33 @@ namespace XrMusicViz.Audio
                     float outL = SoftClip(drum + bass + synthL + dL * 0.35f);
                     float outR = SoftClip(drum + bass + synthR + dR * 0.35f);
 
-                    int idx = f * channels;
-                    data[idx] += outL;
-                    if (channels > 1) data[idx + 1] += outR;
-                    for (int c = 2; c < channels; c++) data[idx + c] += (outL + outR) * 0.5f;
+                    float mono = (outL + outR) * 0.5f;
+                    if (data != null)
+                    {
+                        int idx = f * channels;
+                        data[idx] += (channels == 1 ? mono : outL) * gain;
+                        if (channels > 1) data[idx + 1] += outR * gain;
+                        for (int c = 2; c < channels; c++) data[idx + c] += mono * gain;
+                    }
 
+                    // Write exactly the samples rendered, including a short final block.
+                    _monoScratch[buffered++] = mono;
+                    if (buffered == _monoScratch.Length)
+                    {
+                        _ring.Write(_monoScratch);
+                        buffered = 0;
+                    }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
                     if (_recordInterleaved != null && _recordWrite + 2 <= _recordInterleaved.Length)
                     {
                         _recordInterleaved[_recordWrite++] = outL;
                         _recordInterleaved[_recordWrite++] = outR;
                     }
+#endif
                 }
+                if (buffered > 0) _ring.Write(_monoScratch, 0, buffered);
             }
-
-            _ring.WriteInterleaved(data, channels);
         }
 
         void TriggerKick(float velocity)
@@ -552,6 +647,7 @@ namespace XrMusicViz.Audio
 
         static double NowSeconds() => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         static void WritePcm16Wav(string path, float[] interleaved, int sampleCount, int channels, int sampleRate)
         {
             using var fs = new FileStream(path, FileMode.Create, FileAccess.Write);
@@ -572,12 +668,14 @@ namespace XrMusicViz.Audio
             bw.Write(dataBytes);
             for (int i = 0; i < sampleCount; i++)
             {
-                float s = Mathf.Clamp(interleaved[i], -1f, 1f);
-                bw.Write((short)Mathf.RoundToInt(s * 32767f));
+                float s = CoreMath.Clamp(interleaved[i], -1f, 1f);
+                bw.Write((short)Math.Round(s * 32767f));
             }
         }
+#endif
     }
 
+#if UNITY_5_3_OR_NEWER
     /// <summary>Audio-thread bridge for <see cref="ArcaneSynthInput"/>.</summary>
     sealed class ArcaneSynthDriver : MonoBehaviour
     {
@@ -611,4 +709,5 @@ namespace XrMusicViz.Audio
             _pumps++;
         }
     }
+#endif
 }

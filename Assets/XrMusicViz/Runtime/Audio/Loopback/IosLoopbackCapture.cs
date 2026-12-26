@@ -12,7 +12,7 @@ namespace XrMusicViz.Audio
         public bool IsSupported => false;
         public LoopbackCaptureState State => LoopbackCaptureState.Unsupported;
         public string StatusMessage =>
-            "iOS / visionOS: system audio capture is unavailable for third-party apps. Use Microphone, Demo signal, or clips.";
+            "iOS / visionOS: system audio capture is unavailable for third-party apps. Use Arcane Synth, Silent or Microphone.";
         public int SampleRate => 48000;
         public PcmRingBuffer Ring => _ring;
 

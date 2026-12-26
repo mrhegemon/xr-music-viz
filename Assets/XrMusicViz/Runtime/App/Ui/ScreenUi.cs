@@ -336,6 +336,7 @@ namespace XrMusicViz.App.Ui
         {
             _previousTrack = IconButton(UiIcon.Kind.Previous, () => Send(UiCommandType.PreviousTrack));
             _playButton = IconButton(UiIcon.Kind.Pause, () => Send(UiCommandType.PlayPause), "xr-primary");
+            _playButton.name = "play";
             _playIcon = _playButton.Q<UiIcon>();
             _nextTrack = IconButton(UiIcon.Kind.Next, () => Send(UiCommandType.NextTrack));
             group.Add(_previousTrack);
@@ -525,17 +526,20 @@ namespace XrMusicViz.App.Ui
         {
             var scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             sheet.Add(scroll);
-            Button open = Plain(() =>
+            if (_state.CanOpenTrack)
             {
-                Send(UiCommandType.OpenTrack);
-                CloseSheets();
-            }, "xr-listrow");
-            open.Add(new UiIcon(UiIcon.Kind.Note));
-            VisualElement openText = Box("xr-listrow-text", false);
-            Text(openText, "xr-title").text = "Open a file";
-            Text(openText, "xr-sub").text = "Play your own mp3, wav or ogg";
-            open.Add(openText);
-            scroll.Add(open);
+                Button open = Plain(() =>
+                {
+                    Send(UiCommandType.OpenTrack);
+                    CloseSheets();
+                }, "xr-listrow");
+                open.Add(new UiIcon(UiIcon.Kind.Note));
+                VisualElement openText = Box("xr-listrow-text", false);
+                Text(openText, "xr-title").text = "Open a file";
+                Text(openText, "xr-sub").text = "Play your own mp3, wav or ogg";
+                open.Add(openText);
+                scroll.Add(open);
+            }
             UiSourceKind? group = null;
             for (int i = 0; i < _state.Sources.Count; i++)
             {
@@ -544,7 +548,7 @@ namespace XrMusicViz.App.Ui
                 bool live = source.Kind != UiSourceKind.Track;
                 if (group == null || (group == UiSourceKind.Track) != !live)
                 {
-                    Text(scroll.contentContainer, "xr-heading").text = live ? "LIVE AND TEST" : "TRACKS";
+                    Text(scroll.contentContainer, "xr-heading").text = live ? "SOURCES" : "TRACKS";
                     group = source.Kind;
                 }
 
@@ -558,6 +562,7 @@ namespace XrMusicViz.App.Ui
                 Text(text, "xr-title").text = source.Title;
                 if (!string.IsNullOrEmpty(source.Detail)) Text(text, "xr-sub").text = source.Detail;
                 row.Add(text);
+                row.name = "input-" + source.Kind;
                 row.userData = "source:" + index;
                 Select(row, i == _state.SourceIndex);
                 scroll.Add(row);
@@ -668,14 +673,14 @@ namespace XrMusicViz.App.Ui
 
             Select(_autoButton, _state.AutoCycle);
             _playIcon.Icon = _state.Paused ? UiIcon.Kind.Play : UiIcon.Kind.Pause;
-            Enable(_playButton, _state.OnTrack);
+            Enable(_playButton, _state.CanPlay);
             bool anyTrack = _state.Sources.Exists(s => s.Kind == UiSourceKind.Track);
             Enable(_previousTrack, anyTrack);
             Enable(_nextTrack, anyTrack);
             if (_volume != null)
             {
                 _volume.SetValueWithoutNotify(_state.Volume);
-                _volume.style.display = _state.OnTrack ? DisplayStyle.Flex : DisplayStyle.None;
+                _volume.style.display = _state.CanPlay ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
             UiSource source = _state.Source;
@@ -686,7 +691,8 @@ namespace XrMusicViz.App.Ui
                 {
                     UiSourceKind.Microphone => "Mic",
                     UiSourceKind.SystemAudio => "System",
-                    UiSourceKind.TestSignal => "Test",
+                    UiSourceKind.Synth => "Synth",
+                    UiSourceKind.Silent => "Silent",
                     _ => "Music"
                 };
             }
@@ -775,7 +781,7 @@ namespace XrMusicViz.App.Ui
         {
             UiSourceKind.Microphone => UiIcon.Kind.Mic,
             UiSourceKind.SystemAudio => UiIcon.Kind.System,
-            UiSourceKind.TestSignal => UiIcon.Kind.Wave,
+            UiSourceKind.Synth or UiSourceKind.Silent => UiIcon.Kind.Wave,
             _ => UiIcon.Kind.Note
         };
 

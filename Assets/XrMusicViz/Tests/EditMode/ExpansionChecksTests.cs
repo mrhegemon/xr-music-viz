@@ -15,6 +15,18 @@ namespace XrMusicViz.Tests
         }
 
         [Test]
+        public void SceneBrowser_EveryRegisteredThumbnailLoads()
+        {
+            foreach (var scene in VisualCatalogContract.Entries)
+            {
+                var preview = Resources.Load<Texture2D>("Thumbs/" + HudCopy.ThumbnailKey(scene.DisplayName));
+                Assert.That(preview, Is.Not.Null, scene.DisplayName);
+                Assert.That(preview.width, Is.EqualTo(320), scene.DisplayName);
+                Assert.That(preview.height, Is.EqualTo(200), scene.DisplayName);
+            }
+        }
+
+        [Test]
         public void VisualCatalog_MatchesContractNames()
         {
             VisualBase[] visuals = VisualCatalog.CreateAll();

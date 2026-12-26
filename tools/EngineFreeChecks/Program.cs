@@ -6,7 +6,7 @@ namespace XrMusicViz.EngineFreeChecks
 {
     static class Program
     {
-        static int Main()
+        static int Main(string[] args)
         {
             string root = FindRepoRoot();
             string appPath = Path.Combine(root, "Assets", "XrMusicViz", "Runtime", "App", "MusicVizApp.cs");
@@ -14,12 +14,21 @@ namespace XrMusicViz.EngineFreeChecks
             VisualCatalogChecks.Run(source);
             CoreChecks.Run();
             MusicReadoutChecks.Run();
-            string scene = File.ReadAllText(Path.Combine(root, "Assets", "Scenes", "Main.unity"));
-            DemoTracks.ValidateBundle(root, scene);
+            StoreAudioPolicyChecks.Run();
             StoreSubmissionChecks.Run(root);
             Console.WriteLine("visual catalog checks passed: " + VisualCatalogContract.Count + " visuals");
             Console.WriteLine("music readout checks passed");
-            Console.WriteLine("sample tracks kept for local/dev: " + DemoTracks.All.Length);
+            Console.WriteLine("release audio checks passed");
+            if (args.Length != 0)
+            {
+                if (args.Length != 2 || args[0] != "--inspect")
+                {
+                    Console.Error.WriteLine("Usage: EngineFreeChecks [--inspect <player or package>]");
+                    return 2;
+                }
+                StoreAudioPolicy.ValidateArtifact(args[1]);
+                Console.WriteLine("artifact audio scan passed: " + args[1]);
+            }
             Console.WriteLine("store submission checks passed");
             return 0;
         }

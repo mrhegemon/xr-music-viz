@@ -58,3 +58,9 @@ crashlytics-build.properties
 /tests.log
 /play.log
 /tools/web/node_modules/
+
+# Listener files belong outside Unity, including the retired sample directories.
+/Assets/XrMusicViz/Audio/
+/Assets/XrMusicViz/Audio.meta
+/Assets/StreamingAssets/Audio/*
+!/Assets/StreamingAssets/Audio/.gitkeep

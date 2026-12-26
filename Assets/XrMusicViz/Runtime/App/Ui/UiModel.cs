@@ -45,7 +45,7 @@ namespace XrMusicViz.App.Ui
         public bool IsNone => Type == UiCommandType.None;
     }
 
-    public enum UiSourceKind { Track, Microphone, SystemAudio, TestSignal }
+    public enum UiSourceKind { Track, Microphone, SystemAudio, Synth, Silent }
 
     public sealed class UiSource
     {
@@ -79,6 +79,7 @@ namespace XrMusicViz.App.Ui
         public int FeelIndex = 1;
 
         public bool Paused;
+        public bool CanOpenTrack;
 
         /// <summary>Track playback volume, 0..1.</summary>
         public float Volume = 0.8f;
@@ -104,7 +105,7 @@ namespace XrMusicViz.App.Ui
 
         public UiSource Source => SourceIndex >= 0 && SourceIndex < Sources.Count ? Sources[SourceIndex] : null;
 
-        public bool OnTrack => Source != null && Source.Kind == UiSourceKind.Track;
+        public bool CanPlay => Source != null && (Source.Kind == UiSourceKind.Track || Source.Kind == UiSourceKind.Synth);
 
         public Palette Palette => Palettes.Length > 0 ? Palettes[Mathf.Clamp(PaletteIndex, 0, Palettes.Length - 1)] : null;
 

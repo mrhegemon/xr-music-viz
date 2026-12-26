@@ -25,7 +25,7 @@ namespace XrMusicViz.Audio
             _clock = clock ?? (() => StopwatchSeconds());
         }
 
-        public string DisplayName => "Demo signal";
+        public string DisplayName => "Silent";
         public bool IsAvailable => true;
         public bool IsRunning => _running;
         public int SampleRate => _sampleRate;

@@ -27,7 +27,7 @@ namespace XrMusicViz.EditorTools
         public static void BuildFromBatch()
         {
             string output = GetArg("-buildOutput") ?? DefaultOutput;
-            bool development = GetArg("-development") != "0";
+            bool development = StoreTrackExclusion.DevelopmentBuildRequested();
             // Default to simulator on this Mac unless -simulator 0.
             bool simulator = GetArg("-simulator") != "0";
             Build(output, development, simulator);

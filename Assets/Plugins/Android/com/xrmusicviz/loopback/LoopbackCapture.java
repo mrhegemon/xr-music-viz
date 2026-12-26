@@ -106,7 +106,7 @@ public final class LoopbackCapture {
     public void onPermissionResult(int resultCode, Intent data) {
         if (resultCode != Activity.RESULT_OK || data == null) {
             state = STATE_PERMISSION_DENIED;
-            statusMessage = "MediaProjection permission denied. Mic and demo clips still work.";
+            statusMessage = "MediaProjection permission denied. You can choose Arcane Synth or Silent.";
             return;
         }
         state = STATE_STARTING;

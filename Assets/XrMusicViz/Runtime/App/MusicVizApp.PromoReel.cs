@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections;
 using System.IO;
@@ -6,11 +7,42 @@ using XrMusicViz.App.Hands;
 using XrMusicViz.Audio;
 using XrMusicViz.Core;
 using XrMusicViz.Look;
+using PromoTrack = XrMusicViz.Audio.ArcaneSynthInput.PromoTrack;
 
 namespace XrMusicViz.App
 {
     public sealed partial class MusicVizApp
     {
+        PromoTrack _promoTrack;
+        GameObject _promoCamera;
+        RenderTexture _promoTarget;
+
+#if UNITY_EDITOR
+        public const string PromoDirectoryKey = "XrMusicViz.PromoDirectory";
+        public const string PromoResultKey = "XrMusicViz.PromoResult";
+#endif
+
+        public static string PromoOutputDirectory()
+        {
+#if UNITY_EDITOR
+            string pending = UnityEditor.SessionState.GetString(PromoDirectoryKey, "");
+            if (!string.IsNullOrEmpty(pending)) return pending;
+#endif
+            return GetArg("-promoReel");
+        }
+
+        // Render a short prefix for smoke tests without retiming the choreography.
+        static int PromoFrameCount(string outputDir, int seconds)
+        {
+            int length = seconds * PromoTrack.Fps;
+            int count = Mathf.Clamp(ParseArgInt("-promoFrames", length), 1, length);
+            // Image-sequence encoders read until the first missing frame. Never silently
+            // append the tail of an earlier, longer take to a shorter soundtrack.
+            if (File.Exists(Path.Combine(outputDir, $"frame_{count:D4}.png")))
+                throw new IOException($"A longer sequence already exists in {outputDir}. Choose a new promo directory.");
+            return count;
+        }
+
         /// <summary>
         /// Choreographed dynamic simulator promo capture (-promoReel &lt;dir&gt; [-promoClip &lt;mode&gt;] [-promoQuit]):
         /// Supports multiple focused feature reels:
@@ -24,81 +56,79 @@ namespace XrMusicViz.App
         IEnumerator CaptureDynamicPromoReel(string outputDir)
         {
             string clip = (GetArg("-promoClip") ?? "reel").Trim().ToLowerInvariant();
-            if (clip == "arcane-hands")
-            {
-                yield return CaptureArcaneHandsClip(outputDir);
-                yield break;
-            }
-            if (clip == "vr-synth")
-            {
-                yield return CaptureVrSynthClip(outputDir);
-                yield break;
-            }
-            if (clip == "pulsr-scenes")
-            {
-                yield return CapturePulsrScenesClip(outputDir);
-                yield break;
-            }
-            if (clip == "portrait-store")
-            {
-                yield return CapturePortraitStoreClip(outputDir);
-                yield break;
-            }
-
+            var liveSynth = _arcaneSynth;
+            int slot = _sources.IndexOf(liveSynth);
+            float previousDelta = Time.captureDeltaTime;
+            var previousRandom = UnityEngine.Random.state;
+            bool quit = HasArg("-promoQuit");
+#if UNITY_EDITOR
+            bool editorCapture = !string.IsNullOrEmpty(UnityEditor.SessionState.GetString(PromoDirectoryKey, ""));
+            quit |= editorCapture;
+#endif
+            bool complete = false;
             _promoReelActive = true;
-            Directory.CreateDirectory(outputDir);
-
-            const float fps = 30f;
-            const float dt = 1f / fps;
-            const float totalDuration = 22.0f;
-            int totalFrames = Mathf.RoundToInt(totalDuration * fps);
-
-            Camera cam = Camera.main;
-            if (cam == null)
+            try
             {
-                Debug.LogError("XR Music Viz: no Camera.main for promo reel.");
-                yield break;
+                if (Camera.main == null) throw new InvalidOperationException("No Camera.main for promo reel.");
+                Directory.CreateDirectory(outputDir);
+                Time.captureFramerate = PromoTrack.Fps;
+                UnityEngine.Random.InitState(0x56494245);
+                IEnumerator take = clip switch
+                {
+                    "arcane-hands" => CaptureArcaneHandsClip(outputDir),
+                    "vr-synth" => CaptureVrSynthClip(outputDir),
+                    "pulsr-scenes" => CapturePulsrScenesClip(outputDir),
+                    "portrait-store" => CapturePortraitStoreClip(outputDir),
+                    _ => CaptureOverviewClip(outputDir)
+                };
+                // Keep cleanup in the same iterator even if PNG or WAV export fails.
+                while (take.MoveNext()) yield return take.Current;
+                complete = true;
             }
+            finally
+            {
+                Time.captureDeltaTime = previousDelta;
+                UnityEngine.Random.state = previousRandom;
+                _handsPointer.ClearVirtualOverride();
+                _promoForceTether = false;
+                _promoReelActive = false;
+                _uiCaptureHideScreen = false;
+                if (_promoCamera != null) Destroy(_promoCamera);
+                if (_promoTarget != null)
+                {
+                    _promoTarget.Release();
+                    Destroy(_promoTarget);
+                }
 
-            DisableHeadTracking(cam);
-            _uiCaptureHideScreen = true;
-            if (_ui != null) _ui.Active = false;
+                _promoTrack?.Synth.Stop();
+                _promoTrack = null;
+                _sources[slot] = _arcaneSynth = liveSynth;
+                if (!quit && this != null && isActiveAndEnabled)
+                {
+                    liveSynth.AttachAudioOutput(transform);
+                    SelectSource(liveSynth);
+                }
+#if UNITY_EDITOR
+                if (editorCapture) UnityEditor.SessionState.SetInt(PromoResultKey, complete ? 0 : 1);
+#else
+                if (quit) Application.Quit(complete ? 0 : 1);
+#endif
+            }
+        }
 
-            // Use Stars / Gradient deep dark backdrop so Eldritch gold & neon visuals pop cleanly.
-            _background.SetMode(BackgroundController.BackgroundMode.Stars);
-            _passthrough?.SetPassthroughEnabled(false);
+        IEnumerator CaptureOverviewClip(string outputDir)
+        {
+            const float dt = PromoTrack.DeltaTime;
+            const int totalDuration = 22;
+            int totalFrames = PromoFrameCount(outputDir, totalDuration);
+            SetupPromoSession(1280, 720, 58f, totalFrames,
+                ArcaneSynthInput.GroovePreset.Synthwave, showHud: true, showPads: true,
+                out Camera cam, out Camera promo, out Vector3 stageCenter);
 
-            // Switch live audio source to Arcane Synth with Synthwave Beat Generator running & recording to WAV.
-            EnsureArcaneSynthSource();
-            _arcaneSynth.SetGroove(ArcaneSynthInput.GroovePreset.Synthwave);
-            _arcaneSynth.SetBeatEnabled(true);
-            _arcaneSynth.BeginRecording(totalDuration + 1.5f);
-
-            // Place the stage cleanly in world space at (0, 1.85, 0) so we can orbit naturally around it.
-            Vector3 stageCenter = new Vector3(0f, 1.85f, 0f);
-            _stage.SetPositionAndRotation(stageCenter, Quaternion.identity);
-            _stage.localScale = Vector3.one;
-
-            // Start on Phosphor Chandelier (Synthwave palette) with World HUD & Arcane Pads visible!
             _paletteIndex = 0;
             ApplyLook();
             ActivateVisual(VisualCatalogContract.PhosphorChandelier);
             ApplyFraming();
-            _worldHud.SetUserHidden(false);
-            _worldHud.SetVisible(true);
-            _worldHud.TriggerSummonBloom();
-            _padRig.SetVisible(true);
-            RefreshWorldHudStatus();
-
-            // Dedicated mono render camera (works cleanly even when OpenXR mirror is black on macOS).
-            var camGo = new GameObject("PromoReelCamera");
-            Camera promo = camGo.AddComponent<Camera>();
-            promo.CopyFrom(cam);
-            promo.stereoTargetEye = StereoTargetEyeMask.None;
-            promo.fieldOfView = 58f;
-            promo.enabled = false;
-            var target = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
-            promo.targetTexture = target;
 
             // Track choreography cues fired once per timestamp.
             bool switchedPulsar = false;
@@ -124,14 +154,6 @@ namespace XrMusicViz.App
                 (17.55f, 7), // Octave bell
                 (18.10f, 1), // Snare accent
             };
-
-            // Warm up 12 frames of audio so spectrum analyzer has lively bars from frame 0.
-            for (int w = 0; w < 12; w++)
-            {
-                _arcaneSynth.StepDeterministic(dt);
-                _arcaneSynth.ReadLatest(_window);
-                _analyzer.Process(_window, dt);
-            }
 
             for (int f = 0; f < totalFrames; f++)
             {
@@ -185,7 +207,7 @@ namespace XrMusicViz.App
 
                 // 2. Scene & palette choreography (timed with visible virtual-hand UI pokes & casts!)
                 // Right before the virtual hand clicks Next at t~3.9s, keep visual on PulsarRidge as soon as click fires!
-                if (!switchedPulsar && (t >= 4.02f || _visualIndex == VisualCatalogContract.RoomSurfaces))
+                if (!switchedPulsar && t >= 4.02f)
                 {
                     switchedPulsar = true;
                     ActivateVisual(VisualCatalogContract.PulsarRidge);
@@ -259,60 +281,12 @@ namespace XrMusicViz.App
                     }
                 }
 
-                // 4. Deterministic DSP + Analyzer + Visual + Hands UX step
-                _arcaneSynth.SetAirHarp(harpOn, harpPitch, harpFilter);
-                _arcaneSynth.StepDeterministic(dt);
-                bool ready = _arcaneSynth.ReadLatest(_window);
-                if (!ready) Array.Clear(_window, 0, _window.Length);
-
-                _analyzer.Process(_window, dt);
-                _tempo.Tick(_analyzer.Features.Beat, dt);
-                MusicReadout.Apply(_analyzer.Features, MusicReadout.FeelGain[MusicReadout.WrapFeel(_feelIndex)]);
-                _background.Tick(_analyzer.Features.Loudness, _analyzer.Features.Pulse, dt);
-                _vrRoom.Tick(_analyzer.Features.BassHit, dt);
-
-                TickHandsUx(cam, dt);
-                PushCreatureHands();
-                if (_visual != null) _visual.Tick(_analyzer.Features, _palettes[_paletteIndex], dt);
-                if (_analyzer.Features.Beat) PulseBeat(_analyzer.Features.BeatStrength);
-                RefreshWorldHudStatus();
-
-                // 5. Render crisp 1280x720 frame to PNG (no WaitForEndOfFrame so batchmode & XR Simulator both fly!)
+                StepPromoAudioAndVisuals(cam, f, harpOn, harpPitch, harpFilter);
                 yield return null;
-                promo.transform.SetPositionAndRotation(cam.transform.position, cam.transform.rotation);
-                promo.backgroundColor = cam.backgroundColor;
-                promo.clearFlags = cam.clearFlags;
-                promo.cullingMask = cam.cullingMask;
-                promo.Render();
-
-                RenderTexture prev = RenderTexture.active;
-                RenderTexture.active = target;
-                var tex = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
-                tex.Apply();
-                RenderTexture.active = prev;
-
-                File.WriteAllBytes(Path.Combine(outputDir, $"frame_{f:D4}.png"), tex.EncodeToPNG());
-                Destroy(tex);
+                RenderAndSavePromoFrame(cam, promo, outputDir, f);
             }
 
-            // Export synchronized stereo WAV soundtrack right next to the PNG frames!
-            string wavPath = Path.Combine(outputDir, "soundtrack.wav");
-            _arcaneSynth.EndRecordingToWav(wavPath);
-
-            _handsPointer.ClearVirtualOverride();
-            _promoForceTether = false;
-            _promoReelActive = false;
-
-            Destroy(camGo);
-            target.Release();
-            Destroy(target);
-
-            Debug.Log($"XR Music Viz: dynamic promo reel complete ({totalFrames} frames + soundtrack.wav) → {outputDir}");
-            if (HasArg("-promoQuit"))
-            {
-                Application.Quit();
-            }
+            FinishPromoSession(outputDir, "reel", totalFrames);
         }
 
         void BuildPromoHands(
@@ -467,7 +441,7 @@ namespace XrMusicViz.App
             return d * d * (3f - 2f * d);
         }
 
-        void RenderAndSavePromoFrame(Camera cam, Camera promo, RenderTexture target, string outputDir, int frameIndex)
+        void RenderAndSavePromoFrame(Camera cam, Camera promo, string outputDir, int frameIndex)
         {
             promo.transform.SetPositionAndRotation(cam.transform.position, cam.transform.rotation);
             promo.backgroundColor = cam.backgroundColor;
@@ -476,23 +450,29 @@ namespace XrMusicViz.App
             promo.Render();
 
             RenderTexture prev = RenderTexture.active;
-            RenderTexture.active = target;
-            var tex = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
-            tex.Apply();
-            RenderTexture.active = prev;
-
-            File.WriteAllBytes(Path.Combine(outputDir, $"frame_{frameIndex:D4}.png"), tex.EncodeToPNG());
-            Destroy(tex);
+            var tex = new Texture2D(_promoTarget.width, _promoTarget.height, TextureFormat.RGB24, false);
+            try
+            {
+                RenderTexture.active = _promoTarget;
+                tex.ReadPixels(new Rect(0, 0, tex.width, tex.height), 0, 0);
+                tex.Apply();
+                File.WriteAllBytes(Path.Combine(outputDir, $"frame_{frameIndex:D4}.png"), tex.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = prev;
+                Destroy(tex);
+            }
         }
 
-        void StepPromoAudioAndVisuals(Camera cam, float dt)
+        void StepPromoAudioAndVisuals(Camera cam, int imageIndex, bool harpOn = false,
+                                      float harpPitch = 0.5f, float harpFilter = 0.5f)
         {
-            _arcaneSynth.StepDeterministic(dt);
-            bool ready = _arcaneSynth.ReadLatest(_window);
-            if (!ready) Array.Clear(_window, 0, _window.Length);
-
-            _analyzer.Process(_window, dt);
+            // Scripted cues are authoritative. Reset the harp even on silent frames
+            // so a virtual hand's UI pinch can't leak into the next audio block.
+            const float dt = PromoTrack.DeltaTime;
+            _arcaneSynth.SetAirHarp(harpOn, harpPitch, harpFilter);
+            _promoTrack.Step(imageIndex);
             _tempo.Tick(_analyzer.Features.Beat, dt);
             MusicReadout.Apply(_analyzer.Features, MusicReadout.FeelGain[MusicReadout.WrapFeel(_feelIndex)]);
             _background.Tick(_analyzer.Features.Loudness, _analyzer.Features.Pulse, dt);
@@ -501,18 +481,14 @@ namespace XrMusicViz.App
             TickHandsUx(cam, dt);
             PushCreatureHands();
             if (_visual != null) _visual.Tick(_analyzer.Features, _palettes[_paletteIndex], dt);
-            if (_analyzer.Features.Beat) PulseBeat(_analyzer.Features.BeatStrength);
             RefreshWorldHudStatus();
         }
 
         void SetupPromoSession(
-            string outputDir, int width, int height, float fov, float totalDuration,
+            int width, int height, float fov, int totalFrames,
             ArcaneSynthInput.GroovePreset groove, bool showHud, bool showPads,
-            out Camera cam, out GameObject camGo, out Camera promo, out RenderTexture target, out Vector3 stageCenter)
+            out Camera cam, out Camera promo, out Vector3 stageCenter)
         {
-            _promoReelActive = true;
-            Directory.CreateDirectory(outputDir);
-
             cam = Camera.main;
             DisableHeadTracking(cam);
             _uiCaptureHideScreen = true;
@@ -521,11 +497,11 @@ namespace XrMusicViz.App
             _background.SetMode(BackgroundController.BackgroundMode.Stars);
             _passthrough?.SetPassthroughEnabled(false);
 
-            EnsureArcaneSynthSource();
-            _arcaneSynth.SetGroove(groove);
-            _arcaneSynth.SetBeatEnabled(true);
-            _arcaneSynth.SetAirHarp(false, 0.5f, 0.5f);
-            _arcaneSynth.BeginRecording(totalDuration + 1.5f);
+            _promoTrack = new PromoTrack(totalFrames, groove, _analyzer, _window);
+            int slot = _sources.IndexOf(_arcaneSynth);
+            _sources[slot] = _arcaneSynth = _promoTrack.Synth;
+            SelectSource(_arcaneSynth);
+            _promoTrack.Begin();
 
             stageCenter = new Vector3(0f, 1.85f, 0f);
             _stage.SetPositionAndRotation(stageCenter, Quaternion.identity);
@@ -536,41 +512,20 @@ namespace XrMusicViz.App
             if (showHud) _worldHud.TriggerSummonBloom();
             _padRig.SetVisible(showPads);
 
-            camGo = new GameObject("PromoFeatureCamera");
-            promo = camGo.AddComponent<Camera>();
+            _promoCamera = new GameObject("PromoFeatureCamera");
+            promo = _promoCamera.AddComponent<Camera>();
             promo.CopyFrom(cam);
             promo.stereoTargetEye = StereoTargetEyeMask.None;
             promo.fieldOfView = fov;
             promo.enabled = false;
-            target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
-            promo.targetTexture = target;
-
-            for (int w = 0; w < 12; w++)
-            {
-                _arcaneSynth.StepDeterministic(1f / 30f);
-                _arcaneSynth.ReadLatest(_window);
-                _analyzer.Process(_window, 1f / 30f);
-            }
+            _promoTarget = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
+            promo.targetTexture = _promoTarget;
         }
 
-        void FinishPromoSession(string outputDir, string label, int totalFrames, GameObject camGo, RenderTexture target)
+        void FinishPromoSession(string outputDir, string label, int totalFrames)
         {
-            string wavPath = Path.Combine(outputDir, "soundtrack.wav");
-            _arcaneSynth.EndRecordingToWav(wavPath);
-            _arcaneSynth.SetAirHarp(false, 0.5f, 0.5f);
-            _handsPointer.ClearVirtualOverride();
-            _promoForceTether = false;
-            _promoReelActive = false;
-
-            Destroy(camGo);
-            target.Release();
-            Destroy(target);
-
+            _promoTrack.Save(Path.Combine(outputDir, "soundtrack.wav"));
             Debug.Log($"XR Music Viz: promo clip '{label}' complete ({totalFrames} frames + soundtrack.wav) → {outputDir}");
-            if (HasArg("-promoQuit"))
-            {
-                Application.Quit();
-            }
         }
 
         /// <summary>
@@ -579,14 +534,13 @@ namespace XrMusicViz.App
         /// </summary>
         IEnumerator CaptureArcaneHandsClip(string outputDir)
         {
-            const float fps = 30f;
-            const float dt = 1f / fps;
-            const float duration = 12.0f;
-            int totalFrames = Mathf.RoundToInt(duration * fps);
+            const float dt = PromoTrack.DeltaTime;
+            const int duration = 12;
+            int totalFrames = PromoFrameCount(outputDir, duration);
 
-            SetupPromoSession(outputDir, 1280, 720, 58f, duration,
+            SetupPromoSession(1280, 720, 58f, totalFrames,
                 ArcaneSynthInput.GroovePreset.Synthwave, showHud: false, showPads: false,
-                out Camera cam, out GameObject camGo, out Camera promo, out RenderTexture target, out Vector3 stageCenter);
+                out Camera cam, out Camera promo, out Vector3 stageCenter);
 
             _paletteIndex = 0;
             ApplyLook();
@@ -627,7 +581,7 @@ namespace XrMusicViz.App
                     _arcaneMagic.EmitBurst(hudPos, 18, 0.82f);
                     _arcaneSynth.TriggerPad(7, 0.85f);
                 }
-                if (!castPulsar && (t >= 4.25f || (hudSummoned && _visualIndex != VisualCatalogContract.PhosphorChandelier)))
+                if (!castPulsar && t >= 4.25f)
                 {
                     castPulsar = true;
                     ActivateVisual(VisualCatalogContract.PulsarRidge);
@@ -722,12 +676,12 @@ namespace XrMusicViz.App
                 var vRight = new HandsPointer.TipState { Tracked = true, IsHand = true, Position = rPos, PalmPosition = rPos - flatFwd * 0.04f, PalmNormal = rNorm, Pinching = rPinch, PinchStrength = rPinch ? 1f : 0.25f, AimValid = rightAimValid, AimOrigin = rPos - flatFwd * 0.04f, AimDirection = rAim.sqrMagnitude > 1e-4f ? rAim.normalized : flatFwd };
                 _handsPointer.SetVirtualOverride(true, vLeft, vRight);
 
-                StepPromoAudioAndVisuals(cam, dt);
+                StepPromoAudioAndVisuals(cam, f);
                 yield return null;
-                RenderAndSavePromoFrame(cam, promo, target, outputDir, f);
+                RenderAndSavePromoFrame(cam, promo, outputDir, f);
             }
 
-            FinishPromoSession(outputDir, "arcane-hands", totalFrames, camGo, target);
+            FinishPromoSession(outputDir, "arcane-hands", totalFrames);
         }
 
         /// <summary>
@@ -736,14 +690,13 @@ namespace XrMusicViz.App
         /// </summary>
         IEnumerator CaptureVrSynthClip(string outputDir)
         {
-            const float fps = 30f;
-            const float dt = 1f / fps;
-            const float duration = 14.0f;
-            int totalFrames = Mathf.RoundToInt(duration * fps);
+            const float dt = PromoTrack.DeltaTime;
+            const int duration = 14;
+            int totalFrames = PromoFrameCount(outputDir, duration);
 
-            SetupPromoSession(outputDir, 1280, 720, 58f, duration,
+            SetupPromoSession(1280, 720, 58f, totalFrames,
                 ArcaneSynthInput.GroovePreset.Synthwave, showHud: true, showPads: true,
-                out Camera cam, out GameObject camGo, out Camera promo, out RenderTexture target, out Vector3 stageCenter);
+                out Camera cam, out Camera promo, out Vector3 stageCenter);
 
             _paletteIndex = 0; // Synthwave
             ApplyLook();
@@ -853,17 +806,16 @@ namespace XrMusicViz.App
                 _worldHud.SetUserHidden(false);
                 _worldHud.SetVisible(true);
                 _padRig.SetVisible(true);
-                _arcaneSynth.SetAirHarp(harpOn, harpPitch, harpFilter);
                 var vLeft = new HandsPointer.TipState { Tracked = true, IsHand = true, Position = lPos, PalmPosition = lPos - flatFwd * 0.04f, PalmNormal = lNorm, Pinching = lPinch, PinchStrength = lPinch ? 1f : 0.2f, AimValid = false, AimOrigin = lPos - flatFwd * 0.04f, AimDirection = flatFwd };
                 var vRight = new HandsPointer.TipState { Tracked = true, IsHand = true, Position = rPos, PalmPosition = rPos - flatFwd * 0.04f, PalmNormal = rNorm, Pinching = rPinch, PinchStrength = rPinch ? 1f : 0.25f, AimValid = false, AimOrigin = rPos - flatFwd * 0.04f, AimDirection = flatFwd };
                 _handsPointer.SetVirtualOverride(true, vLeft, vRight);
 
-                StepPromoAudioAndVisuals(cam, dt);
+                StepPromoAudioAndVisuals(cam, f, harpOn, harpPitch, harpFilter);
                 yield return null;
-                RenderAndSavePromoFrame(cam, promo, target, outputDir, f);
+                RenderAndSavePromoFrame(cam, promo, outputDir, f);
             }
 
-            FinishPromoSession(outputDir, "vr-synth", totalFrames, camGo, target);
+            FinishPromoSession(outputDir, "vr-synth", totalFrames);
         }
 
         /// <summary>
@@ -872,14 +824,13 @@ namespace XrMusicViz.App
         /// </summary>
         IEnumerator CapturePulsrScenesClip(string outputDir)
         {
-            const float fps = 30f;
-            const float dt = 1f / fps;
-            const float duration = 15.0f;
-            int totalFrames = Mathf.RoundToInt(duration * fps);
+            const float dt = PromoTrack.DeltaTime;
+            const int duration = 15;
+            int totalFrames = PromoFrameCount(outputDir, duration);
 
-            SetupPromoSession(outputDir, 1280, 720, 56f, duration,
-                ArcaneSynthInput.GroovePreset.House, showHud: false, showPads: false,
-                out Camera cam, out GameObject camGo, out Camera promo, out RenderTexture target, out Vector3 stageCenter);
+            SetupPromoSession(1280, 720, 56f, totalFrames,
+                ArcaneSynthInput.GroovePreset.Synthwave, showHud: false, showPads: false,
+                out Camera cam, out Camera promo, out Vector3 stageCenter);
 
             (int visual, int palette, ArcaneSynthInput.GroovePreset groove, float radius, float height)[] acts =
             {
@@ -934,12 +885,12 @@ namespace XrMusicViz.App
                     _handsPointer.SetVirtualOverride(true, default, default);
                 }
 
-                StepPromoAudioAndVisuals(cam, dt);
+                StepPromoAudioAndVisuals(cam, f);
                 yield return null;
-                RenderAndSavePromoFrame(cam, promo, target, outputDir, f);
+                RenderAndSavePromoFrame(cam, promo, outputDir, f);
             }
 
-            FinishPromoSession(outputDir, "pulsr-scenes", totalFrames, camGo, target);
+            FinishPromoSession(outputDir, "pulsr-scenes", totalFrames);
         }
 
         /// <summary>
@@ -948,14 +899,13 @@ namespace XrMusicViz.App
         /// </summary>
         IEnumerator CapturePortraitStoreClip(string outputDir)
         {
-            const float fps = 30f;
-            const float dt = 1f / fps;
-            const float duration = 12.0f;
-            int totalFrames = Mathf.RoundToInt(duration * fps);
+            const float dt = PromoTrack.DeltaTime;
+            const int duration = 12;
+            int totalFrames = PromoFrameCount(outputDir, duration);
 
-            SetupPromoSession(outputDir, 720, 1280, 68f, duration,
+            SetupPromoSession(720, 1280, 68f, totalFrames,
                 ArcaneSynthInput.GroovePreset.Synthwave, showHud: true, showPads: true,
-                out Camera cam, out GameObject camGo, out Camera promo, out RenderTexture target, out Vector3 stageCenter);
+                out Camera cam, out Camera promo, out Vector3 stageCenter);
 
             (int visual, int palette)[] acts =
             {
@@ -1006,12 +956,13 @@ namespace XrMusicViz.App
                 var vRight = new HandsPointer.TipState { Tracked = true, IsHand = true, Position = rPos, PalmPosition = rPos - flatFwd * 0.04f, PalmNormal = (-flatFwd + Vector3.up * 0.35f).normalized, Pinching = actIdx >= 2, PinchStrength = 0.8f, AimValid = false, AimOrigin = rPos, AimDirection = flatFwd };
                 _handsPointer.SetVirtualOverride(true, vLeft, vRight);
 
-                StepPromoAudioAndVisuals(cam, dt);
+                StepPromoAudioAndVisuals(cam, f);
                 yield return null;
-                RenderAndSavePromoFrame(cam, promo, target, outputDir, f);
+                RenderAndSavePromoFrame(cam, promo, outputDir, f);
             }
 
-            FinishPromoSession(outputDir, "portrait-store", totalFrames, camGo, target);
+            FinishPromoSession(outputDir, "portrait-store", totalFrames);
         }
     }
 }
+#endif

@@ -1,14 +1,14 @@
 # Building
 
-Every menu item is under **XR Music Viz**. The batch methods are in `Assets/XrMusicViz/Editor`, in the `XrMusicViz.EditorTools` namespace, and share two options: `-buildOutput <path>` and `-development 0`. Menu items always make development builds. A batch build is a development build too unless you pass `-development 0`.
+The **XR Music Viz** build menus make development players. Batch methods in `Assets/XrMusicViz/Editor` use the `XrMusicViz.EditorTools` namespace and accept `-buildOutput <path>`. They default to development builds. Either `-development 0` or `-storeBuild 1` forces a release build. The store flag takes precedence even with `-development 1`.
 
-Run one from the repository root, with Unity closed (a project can only be open in one Editor at a time):
+Run a batch build from the repository root with Unity closed. This example builds a Quest development APK.
 
 ```bash
 /Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -projectPath . -executeMethod XrMusicViz.EditorTools.QuestBuild.BuildFromBatch -quit -logFile Logs/build.log
 ```
 
-Builds need `-quit`. Test runs must not have it; see the README. `-nographics` is optional for builds.
+Builds need `-quit`. Omit it for test runs as described in the README. `-nographics` is optional for builds.
 
 | Target | Menu item | Batch method | Default output | Project setup |
 |---|---|---|---|---|
@@ -25,11 +25,19 @@ The editor you build from decides the desktop target. `-simulator 1` on `IosBuil
 
 ## What each setup menu does
 
-- **Apply Project Setup** sets player settings, the XR loaders and OpenXR features (Quest on Android, ARKit on iOS, OpenXR for standalone players), imports the seven bundled tracks, applies the app icons and updates `Assets/Scenes/Main.unity`. It creates the scene and the `Bar` and `TexturedUnlit` materials if they are missing and does not change materials that already exist. It is safe to run again. Each run overwrites hand-edited values for the settings it sets and puts Android back on the Quest profile. `XrMusicViz.EditorTools.ProjectSetup.ApplyFromBatch` runs it from the command line and takes neither option.
+- **Apply Project Setup** sets player settings, the XR loaders and OpenXR features (Quest on Android, ARKit on iOS, OpenXR for standalone players), applies the app icons and updates `Assets/Scenes/Main.unity`. It creates the scene and the `Bar` and `TexturedUnlit` materials if they are missing and does not change materials that already exist. It is safe to run again. Each run overwrites hand-edited values for the settings it sets and puts Android back on the Quest profile. Run `XrMusicViz.EditorTools.ProjectSetup.ApplyFromBatch` without player build options to apply setup from the command line.
 - **Apply App Icons** reassigns the icons from `Assets/XrMusicViz/Icon`. visionOS keeps Unity's placeholder icon.
 - **Apply Apple Platform Capabilities** writes the microphone and camera usage strings into the iOS player settings and the matching project fields. Every iOS, visionOS and macOS build also merges the same strings into `Info.plist` after the build, with or without this menu item.
 
-Android AR, Android XR, and Pico switch profile for that build, then restore the Quest OpenXR loader, the Quest application id, and the Quest launcher manifest (`Assets/Plugins/Android/AndroidManifest.xml`). Pass `-development 0` or `-storeBuild 1` to leave the seven sample tracks out of a player build. The store flag wins if both are set. Editor menu builds stay development builds and still include the tracks.
+Android AR, Android XR, and Pico switch profile for that build, then restore the Quest OpenXR loader, the Quest application id, and the Quest launcher manifest (`Assets/Plugins/Android/AndroidManifest.xml`). For Google Play, give the Android AR and Android XR batch methods an `.aab` output path. Both bundles use `com.mrhegemon.xrmusicviz.phone`. The Android XR APK and AAB both set `VIBEVIZ_ANDROID_XR` for that build. Only that profile requests `android.permission.HAND_TRACKING` when an immersive session starts and permission is missing.
+
+## Audio and development tools
+
+The Unity project bundles no sample recordings in either build mode. On first launch **Arcane Synth** generates the beat. Select **Silent** in the source list for animated visuals without playback. The last of these two choices persists. Microphone, system audio and local files require explicit selection each session.
+
+The on-screen **Open a file** action supports MP3, WAV and OGG in the Unity Editor, macOS players with `osascript`, and Android players with an available document picker. Android copies selected files into the app cache. The immersive headset panel has no file picker.
+
+Screenshot and promo automation (`-uiCapture`, `-captureDir`, `-promoReel`), Android capture triggers, UI self-tests and detailed hand and head pose logs are available only in the Editor and development builds.
 
 ## Signing
 
@@ -56,4 +64,12 @@ With more than one device connected, name the one you want with `-d <serial>`; s
 
 ## Release builds
 
-None has been made. Pass `-development 0` to a batch method for a build without the development flags; the menu items cannot. Read the licence notes in the README first: each build contains the seven bundled tracks. The MP3 files are 19.7 MB in the repository. Unity re-encodes them, and they come to about 57 MB in the desktop player.
+For store submissions, use the [platform-specific build and signing instructions](store/release.md). Release builds check the Unity source assets and scene, require a populated packed-assets report with no bundled `AudioClip` entries and scan the build output for audio files. Check the Unity log for `Vibe Vision release audio checks passed`.
+
+After signing or exporting, scan the exact artifact you intend to distribute from the repository root with .NET 8. Replace the example path with the final APK, AAB, IPA or standalone player.
+
+```bash
+dotnet run --project tools/EngineFreeChecks -- --inspect Builds/Store/VibeVision-AndroidXR.aab
+```
+
+The package scan checks filenames and common audio headers. Only Unity's packed-assets report checks for clips serialized into player data. Keep both results with the release. An Xcode project check covers the export only, so scan the final IPA separately.

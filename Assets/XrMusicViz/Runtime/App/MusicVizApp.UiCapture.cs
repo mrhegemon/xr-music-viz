@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -358,25 +359,6 @@ namespace XrMusicViz.App
             }
         }
 
-        void UiSetFeel(int index)
-        {
-            _feelIndex = MusicReadout.WrapFeel(index);
-            MarkDirty();
-        }
-
-        void UiSetBackground(BackgroundController.BackgroundMode mode)
-        {
-            _background.SetMode(mode);
-            SyncPassthroughWithBackground();
-            MarkDirty();
-        }
-
-        string PaletteName()
-        {
-            if (_palettes == null || _palettes.Length == 0) return "none";
-            return _palettes[_paletteIndex].Name;
-        }
-
         static bool UseWindowedResolution()
         {
             if (Application.isEditor) return true;
@@ -410,3 +392,4 @@ namespace XrMusicViz.App
         }
     }
 }
+#endif

@@ -25,17 +25,13 @@ namespace XrMusicViz.Core
             return value.Substring(0, max - 3) + "...";
         }
 
-        /// <summary>Title of a bundled track by clip name, or a tidied clip name for anything else.</summary>
+        /// <summary>A readable title for a listener-selected file.</summary>
         public static string TrackTitle(string clipName)
         {
-            if (TryTrack(clipName, out DemoTracks.Entry entry)) return entry.Title;
             if (string.IsNullOrEmpty(clipName)) return "Untitled";
             string tidy = clipName.Replace('-', ' ').Replace('_', ' ').Trim();
             return tidy.Length == 0 ? "Untitled" : char.ToUpperInvariant(tidy[0]) + tidy.Substring(1);
         }
-
-        /// <summary>Artist of a bundled track, or empty.</summary>
-        public static string TrackArtist(string clipName) => TryTrack(clipName, out DemoTracks.Entry entry) ? entry.Artist : string.Empty;
 
         /// <summary>File-name-safe key for a visual's thumbnail: "Tónandi Grove" becomes "tonandi-grove".</summary>
         public static string ThumbnailKey(string visualName)
@@ -54,22 +50,6 @@ namespace XrMusicViz.Core
             return key.ToString().TrimEnd('-');
         }
 
-        static bool TryTrack(string clipName, out DemoTracks.Entry found)
-        {
-            found = default;
-            if (string.IsNullOrEmpty(clipName)) return false;
-            foreach (DemoTracks.Entry entry in DemoTracks.All)
-            {
-                int dot = entry.FileName.LastIndexOf('.');
-                if (string.Equals(entry.FileName.Substring(0, dot), clipName, StringComparison.OrdinalIgnoreCase))
-                {
-                    found = entry;
-                    return true;
-                }
-            }
-
-            return false;
-        }
     }
 
     /// <summary>Points-to-pixels factor for the on-screen controls.</summary>

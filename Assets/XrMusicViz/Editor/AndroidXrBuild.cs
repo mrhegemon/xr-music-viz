@@ -29,7 +29,7 @@ namespace XrMusicViz.EditorTools
         public static void BuildFromBatch()
         {
             string output = GetArg("-buildOutput") ?? DefaultApkPath;
-            bool development = GetArg("-development") != "0";
+            bool development = StoreTrackExclusion.DevelopmentBuildRequested();
             bool appBundle = string.Equals(Path.GetExtension(output), ".aab", StringComparison.OrdinalIgnoreCase);
             Build(output, development, appBundle);
         }
@@ -82,6 +82,8 @@ namespace XrMusicViz.EditorTools
                 locationPathName = outputPath,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
+                // Scope this to the XR build, including the Play bundle that shares the phone ID.
+                extraScriptingDefines = new[] { "VIBEVIZ_ANDROID_XR" },
                 options = development
                     ? BuildOptions.Development | BuildOptions.AllowDebugging
                     : BuildOptions.None

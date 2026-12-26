@@ -44,7 +44,7 @@ namespace XrMusicViz.Visuals
             _fly = fly;
         }
 
-        public override VisualFraming Framing => new VisualFraming(1.35f, 0f, 14f, StagePlacement.Floating);
+        public override VisualFraming Framing => new VisualFraming(Radius, 0f, 14f, StagePlacement.Floating);
 
         protected override void OnBuild()
         {
@@ -95,6 +95,11 @@ namespace XrMusicViz.Visuals
 
         protected abstract void DriveShape(AudioFeatures features);
 
+        protected float Bass => _bass;
+        protected float Mid => _mid;
+        protected float Treble => _treble;
+        protected float Pulse => _pulse;
+
         protected void SetPower(float power) => _material.SetFloat(PowerId, power);
         protected void SetFold(float fold) => _material.SetFloat(FoldId, fold);
         protected void SetScale(float scale) => _material.SetFloat(ScaleId, scale);
@@ -113,8 +118,8 @@ namespace XrMusicViz.Visuals
 
         protected override void DriveShape(AudioFeatures features)
         {
-            SetFold(0.85f + features.Mid * 0.7f + features.Centroid * 0.25f);
-            SetScale(1.85f + features.Bass * 0.55f + features.Pulse * 0.12f);
+            SetFold(0.22f + Mid * 0.20f + features.Centroid * 0.10f);
+            SetScale(2.22f + Bass * 0.18f + Pulse * 0.04f);
         }
     }
 
@@ -127,7 +132,7 @@ namespace XrMusicViz.Visuals
 
         protected override void DriveShape(AudioFeatures features)
         {
-            SetPower(6.2f + features.Mid * 3.4f + features.Treble * 1.1f);
+            SetPower(7.6f + Mid * 1.15f + Treble * 0.35f);
         }
     }
 
@@ -140,7 +145,7 @@ namespace XrMusicViz.Visuals
 
         protected override void DriveShape(AudioFeatures features)
         {
-            SetScale(2.05f + features.Bass * 0.7f - features.Treble * 0.15f);
+            SetScale(2.67f + Bass * 0.21f);
         }
     }
 
@@ -155,10 +160,10 @@ namespace XrMusicViz.Visuals
         {
             float t = features.Time * 0.15f + features.Centroid;
             SetJulia(new Vector4(
-                -0.22f + features.Mid * 0.18f,
-                0.52f + Mathf.Sin(t) * 0.16f,
-                0.12f + features.Treble * 0.2f,
-                0.08f + features.Bass * 0.1f));
+                -0.20f + Mid * 0.13f,
+                0.675f + Mathf.Sin(t) * 0.06f,
+                0.09f + Treble * 0.19f,
+                0.16f + Bass * 0.09f));
         }
     }
 }

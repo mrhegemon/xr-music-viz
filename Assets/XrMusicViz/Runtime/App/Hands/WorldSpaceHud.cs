@@ -315,7 +315,9 @@ namespace XrMusicViz.App.Hands
             _rightPinchWas = right.Pinching;
 
             Action fired = Action.None;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             float nearest = float.NegativeInfinity;
+#endif
             for (int i = 0; i < _buttons.Length; i++)
             {
                 Button b = _buttons[i];
@@ -323,7 +325,9 @@ namespace XrMusicViz.App.Hands
                 if (b.CoolDown > 0f) b.CoolDown -= dt;
 
                 float depth = Mathf.Max(Depth(b, left), Depth(b, right)); // <0 in front, >=0 touching or pushed in
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
                 nearest = Mathf.Max(nearest, depth);
+#endif
                 bool rayHover = rayL == i || rayR == i;
                 bool hover = rayHover || (depth > -HoverDepth && depth < 0.05f);
                 bool touching = depth >= -PressDepth && depth < 0.05f;
@@ -351,13 +355,17 @@ namespace XrMusicViz.App.Hands
                 _buttons[i] = b;
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             NearestDepth = nearest;
             if (fired != Action.None) Debug.Log("XR Music Viz HUD pressed " + fired);
+#endif
             return fired;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>Closest fingertip depth to any button this frame (debug log).</summary>
         public float NearestDepth { get; private set; }
+#endif
 
         bool _leftPinchWas;
         bool _rightPinchWas;

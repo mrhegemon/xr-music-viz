@@ -26,7 +26,7 @@ namespace XrMusicViz.EditorTools
         /// </summary>
         public static void BuildFromBatch()
         {
-            bool development = GetArg("-development") != "0";
+            bool development = StoreTrackExclusion.DevelopmentBuildRequested();
             Build(GetArg("-buildOutput"), development);
         }
 

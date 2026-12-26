@@ -38,8 +38,6 @@ namespace XrMusicViz.Tests
 
             var appObject = new GameObject("Loopback App");
             var app = appObject.AddComponent<MusicVizApp>();
-            SetField(app, "preferMicrophone", false);
-            SetField(app, "loadStreamingAssetsClips", false);
 
             // Wait for Boot coroutine to finish.
             for (int i = 0; i < 180; i++) yield return null;
@@ -71,8 +69,6 @@ namespace XrMusicViz.Tests
 
             var appObject = new GameObject("Cycle App");
             var app = appObject.AddComponent<MusicVizApp>();
-            SetField(app, "preferMicrophone", false);
-            SetField(app, "loadStreamingAssetsClips", false);
 
             for (int i = 0; i < 180; i++) yield return null;
 
@@ -115,13 +111,6 @@ namespace XrMusicViz.Tests
             Assert.That(hud, Does.Contain("permission denied").IgnoreCase);
 
             yield return null;
-        }
-
-        static void SetField(object target, string name, object value)
-        {
-            FieldInfo field = target.GetType().GetField(name, Anything);
-            Assert.That(field, Is.Not.Null, $"field {name} not found");
-            field.SetValue(target, value);
         }
 
         static T GetField<T>(object target, string name)

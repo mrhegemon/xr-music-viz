@@ -26,7 +26,7 @@ namespace XrMusicViz.EditorTools
         public static void BuildFromBatch()
         {
             string output = GetArg("-buildOutput") ?? DefaultApkPath;
-            bool development = GetArg("-development") != "0";
+            bool development = StoreTrackExclusion.DevelopmentBuildRequested();
             BuildApk(output, development);
         }
 

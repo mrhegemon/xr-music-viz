@@ -18,7 +18,8 @@ namespace XrMusicViz.EditorTools
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.alphaIsTransparency = icon;
-            if (icon) importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.textureShape = TextureImporterShape.Texture2D;
+            importer.textureCompression = icon ? TextureImporterCompression.Uncompressed : TextureImporterCompression.Compressed;
         }
     }
 }

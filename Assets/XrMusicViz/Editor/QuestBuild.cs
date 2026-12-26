@@ -34,7 +34,7 @@ namespace XrMusicViz.EditorTools
 
             ProjectSetup.Apply();
             string output = GetArg("-buildOutput") ?? DefaultApkPath;
-            bool development = GetArg("-development") != "0";
+            bool development = StoreTrackExclusion.DevelopmentBuildRequested();
             try
             {
                 PlayerSettings.Android.bundleVersionCode = versionCode;

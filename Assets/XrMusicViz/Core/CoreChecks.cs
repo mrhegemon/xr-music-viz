@@ -34,8 +34,7 @@ namespace XrMusicViz.Core
             Expect(HudCopy.Fit("abcdefghijklmnopqrstuvwxyz", 8) == "abcde...", "fit");
             Expect(HudCopy.Fit(null, 8) == "none", "fit nothing");
             Expect(HudCopy.DesktopHint.Contains("space play/pause") && HudCopy.DesktopHint.Contains("H hide"), "key hint");
-            Expect(HudCopy.TrackTitle("dopamine-by-kv") == "Dopamine" && HudCopy.TrackArtist("dopamine-by-kv") == "KV", "bundled track");
-            Expect(HudCopy.TrackTitle("my_own-loop") == "My own loop" && HudCopy.TrackArtist("my_own-loop") == "", "other clip");
+            Expect(HudCopy.TrackTitle("my_own-loop") == "My own loop", "other clip");
             Expect(HudCopy.ThumbnailKey("Tónandi Grove") == "tonandi-grove", "thumbnail key accents");
             Expect(HudCopy.ThumbnailKey("Dual-Hub Wave Bridge") == "dual-hub-wave-bridge", "thumbnail key dashes");
             for (int i = 0; i < VisualCatalogContract.Count; i++)
@@ -125,6 +124,9 @@ namespace XrMusicViz.Core
             Expect(phone.Contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"), "phone declares projection service");
             Expect(xr.Contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"), "android xr declares projection service");
             Expect(quest.Contains("LoopbackCaptureService"), "quest keeps the capture service");
+            Expect(phone.Contains("android.intent.action.OPEN_DOCUMENT") && phone.Contains("android:mimeType=\"audio/*\""),
+                "phone checks for an audio file picker");
+            Expect(!phone.Contains("android.permission.HAND_TRACKING"), "phone does not request XR hands");
             Expect(xr.Contains("android.permission.HAND_TRACKING"), "android xr asks for hand tracking");
             Expect(!quest.Contains("android.permission.HAND_TRACKING"), "quest leaves hand tracking to the OpenXR package");
             Expect(!quest.Contains("required=\"true\""), "quest requires nothing");
@@ -144,6 +146,7 @@ namespace XrMusicViz.Core
             Expect(!pico.Contains("com.oculus.intent.category.VR"), "pico omits quest category");
             Expect(pico.Contains("android.software.xr.api.openxr"), "pico openxr feature");
             Expect(!pico.Contains("android.permission.CAMERA"), "pico drops camera");
+            Expect(!pico.Contains("android.permission.HAND_TRACKING"), "pico does not request Android XR hands");
             Expect(!pico.Contains("singleTask"), "pico is not the home-space window profile");
             Expect(pico.Contains("android.hardware.vr.headtracking"), "pico requests head tracking");
             Expect(pico.Contains("android:version=\"1\""), "pico head tracking is the 6DoF feature version");

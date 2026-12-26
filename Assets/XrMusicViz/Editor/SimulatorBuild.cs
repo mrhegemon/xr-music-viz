@@ -29,7 +29,7 @@ namespace XrMusicViz.EditorTools
         {
             ProjectSetup.Apply();
             string output = GetArg("-buildOutput") ?? DefaultAppPath;
-            bool development = GetArg("-development") != "0";
+            bool development = StoreTrackExclusion.DevelopmentBuildRequested();
             BuildMac(output, development);
         }
 

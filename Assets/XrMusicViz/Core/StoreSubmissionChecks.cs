@@ -16,66 +16,12 @@ namespace XrMusicViz.Core
                 throw new InvalidOperationException("missing repo root");
             }
 
-            CheckTrackPolicy(repoRoot);
+            StoreAudioPolicy.ValidateSources(repoRoot);
+            VisualCatalogChecks.ValidateThumbnails(repoRoot);
             CheckManifest(repoRoot);
             CheckIdentifiers(repoRoot);
             CheckLoaders(repoRoot);
             CheckPrivacyPage(repoRoot);
-        }
-
-        static void CheckTrackPolicy(string repoRoot)
-        {
-            if (StoreAudioPolicy.IncludeSampleTracks(developmentBuild: true, storeBuildRequested: false) != true)
-            {
-                throw new InvalidOperationException("development builds keep sample tracks");
-            }
-
-            if (StoreAudioPolicy.IncludeSampleTracks(developmentBuild: false, storeBuildRequested: false))
-            {
-                throw new InvalidOperationException("release builds must omit sample tracks");
-            }
-
-            if (StoreAudioPolicy.IncludeSampleTracks(developmentBuild: true, storeBuildRequested: true))
-            {
-                throw new InvalidOperationException("store flag must omit sample tracks");
-            }
-
-            if (StoreAudioPolicy.IncludeSampleTracks(developmentBuild: false, storeBuildRequested: true))
-            {
-                throw new InvalidOperationException("store release builds must omit sample tracks");
-            }
-
-            string scenePath = Path.Combine(repoRoot, "Assets", "Scenes", "Main.unity");
-            string scene = File.ReadAllText(scenePath);
-            DemoTracks.ValidateBundle(repoRoot, scene);
-
-            string stripped = StoreAudioPolicy.SceneWithoutSampleTracks(scene);
-            if (stripped.IndexOf("demoClips: []", StringComparison.Ordinal) < 0)
-            {
-                throw new InvalidOperationException("store scene must clear demoClips");
-            }
-
-            if (stripped.IndexOf("loadStreamingAssetsClips: 1", StringComparison.Ordinal) >= 0)
-            {
-                throw new InvalidOperationException("store scene must not load StreamingAssets clips");
-            }
-
-            if (stripped.IndexOf("loadStreamingAssetsClips: 0", StringComparison.Ordinal) < 0)
-            {
-                throw new InvalidOperationException("store scene must turn StreamingAssets clips off");
-            }
-
-            for (int i = 0; i < DemoTracks.All.Length; i++)
-            {
-                string audioPath = Path.Combine(repoRoot, DemoTracks.AssetFolder, DemoTracks.All[i].FileName);
-                string guid = ReadGuid(File.ReadAllText(audioPath + ".meta"));
-                if (stripped.IndexOf(guid, StringComparison.Ordinal) >= 0)
-                {
-                    throw new InvalidOperationException("store scene still references " + DemoTracks.All[i].FileName);
-                }
-            }
-
-            StoreAudioPolicy.AssertStreamingAssetsHaveNoSampleAudio(repoRoot);
         }
 
         static void CheckManifest(string repoRoot)
@@ -176,16 +122,5 @@ namespace XrMusicViz.Core
             }
         }
 
-        static string ReadGuid(string meta)
-        {
-            const string key = "guid:";
-            int at = meta.IndexOf(key, StringComparison.Ordinal);
-            if (at < 0) throw new InvalidOperationException("meta has no guid");
-            int start = at + key.Length;
-            while (start < meta.Length && char.IsWhiteSpace(meta[start])) start++;
-            int end = start;
-            while (end < meta.Length && !char.IsWhiteSpace(meta[end])) end++;
-            return meta.Substring(start, end - start);
-        }
     }
 }

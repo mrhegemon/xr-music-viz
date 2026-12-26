@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace XrMusicViz.Core
 {
@@ -17,6 +18,33 @@ namespace XrMusicViz.Core
             FlockChecks.Run();
         }
 
+        /// <summary>Resources.Load uses extensionless keys, so even a PNG/JPEG pair would collide.</summary>
+        public static void ValidateThumbnails(string repoRoot)
+        {
+            string folder = Path.Combine(repoRoot, "Assets", "XrMusicViz", "Resources", "Thumbs");
+            var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string file in Directory.EnumerateFiles(folder))
+            {
+                if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!keys.Add(Path.GetFileNameWithoutExtension(file)))
+                    throw new InvalidOperationException("Duplicate thumbnail resource: " + file);
+            }
+
+            foreach (var scene in VisualCatalogContract.Entries)
+            {
+                string key = HudCopy.ThumbnailKey(scene.DisplayName);
+                string file = Path.Combine(folder, key + ".jpg");
+                if (!keys.Remove(key) || !File.Exists(file) || !File.Exists(file + ".meta"))
+                    throw new InvalidOperationException("Missing thumbnail or metadata for " + scene.DisplayName);
+                using var stream = File.OpenRead(file);
+                if (stream.Length < 4 || stream.ReadByte() != 0xFF || stream.ReadByte() != 0xD8)
+                    throw new InvalidOperationException("Invalid JPEG thumbnail: " + file);
+            }
+
+            if (keys.Count > 0)
+                throw new InvalidOperationException("Unregistered thumbnails: " + string.Join(", ", keys));
+        }
+
         public static void ValidateAppSource(string source)
         {
             if (string.IsNullOrEmpty(source))
@@ -31,7 +59,7 @@ namespace XrMusicViz.Core
                 throw new InvalidOperationException("BuildVisualCatalog missing");
             }
 
-            int end = source.IndexOf("int FindFirstClipSourceIndex()", start, StringComparison.Ordinal);
+            int end = source.IndexOf("};", start, StringComparison.Ordinal);
             if (end < 0)
             {
                 throw new InvalidOperationException("catalog method end missing");

@@ -43,12 +43,12 @@ The [landscape trailer](docs/media/vision-reel.mp4) (21.43 s) and [vertical cut]
 ## Unity quick start
 
 1. Open the project in Unity **6000.3.14f1** (Unity 6.3). Packages import on first open, which needs network access.
-2. Open `Assets/Scenes/Main.unity` and press **Play**. On the first run the app loops the bundled track Dopamine and shows Phosphor Chandelier. Later runs start with the scene, palette, backdrop, feel, volume, auto-advance setting and audio source you used last. System audio is not restored. The choices live in Unity PlayerPrefs, so **Edit > Clear All PlayerPrefs** gives you the first run again.
+2. Open `Assets/Scenes/Main.unity` and press **Play**. A fresh launch shows Phosphor Chandelier and plays Arcane Synth. Open the source list and select **Silent** for animated visuals without sound. The next run restores your last built-in choice from Unity PlayerPrefs. Neither choice needs a microphone.
 3. Press **Tab** to browse scenes, **→** and **←** to step through them. If keys do nothing in the editor, click the Game view first.
 
-If an OpenXR runtime is active on your machine (the Meta XR Simulator, for example), Play starts the headset mode instead. There are no on-screen controls in that mode, so Tab, H and Esc do nothing, the mouse does not orbit and your saved choices are not restored. The world panel and the other keys below still work. To get the desktop view, switch that runtime off, turn off **Initialize XR on Startup** for Standalone in XR Plug-in Management (Apply Project Setup turns it back on), or use the desktop window player.
+If an OpenXR runtime is active on your machine (the Meta XR Simulator, for example), Play starts the headset mode instead. There are no on-screen controls in that mode, so Tab, H and Esc do nothing, the mouse does not orbit. The world panel and the other keys below still work. To get the desktop view, switch that runtime off, turn off **Initialize XR on Startup** for Standalone in XR Plug-in Management (Apply Project Setup turns it back on), or use the desktop window player.
 
-To build a standalone desktop app, use **XR Music Viz > Build Desktop Windowed Player**. On macOS the result is `Builds/Desktop/XRMusicViz.app` (on Windows `Builds/Desktop/XRMusicViz.exe`). A menu build is a development build and contains all seven bundled tracks. A store or release build (`-development 0` or `-storeBuild 1`) leaves those tracks out. Read [Music and licence](#music-and-licence) before you share one.
+To build a standalone desktop app, use **XR Music Viz > Build Desktop Windowed Player**. On macOS the result is `Builds/Desktop/XRMusicViz.app` (on Windows `Builds/Desktop/XRMusicViz.exe`). Menu builds enable development tools. Pass `-development 0` or `-storeBuild 1` to a batch build for a release player. All builds use generated sound. Read [Music and licence](#music-and-licence) before you share one.
 
 ## Controls
 
@@ -56,9 +56,9 @@ These controls apply to native builds. The [browser guide](docs/guide.html#short
 
 ### Desktop
 
-The dock at the bottom holds the scene name and group (click it to browse), previous and next scene, auto-advance, previous track, play/pause and next track, the current source (a track's title and artist, or Microphone, Test signal or System audio, with the tempo in bpm once one is found), a three-bar level meter (bass, mid, treble) and a volume slider (shown when the source is a track). A second row has **Music** (pick the audio source), **Look** and a hide button. **Look** has palette, backdrop and feel, plus **Recentre view** and **Surprise me** (a random scene).
+Click the scene name in the dock to browse, step through scenes or enable auto-advance. The dock shows the current audio source, estimated tempo and bass, mid and treble meters. Click the source name to change inputs. Open **Look** to change palette, backdrop and feel, recenter the view or pick a random scene.
 
-Play/pause is greyed out unless the source is a track. With the microphone, test signal or system audio, the previous and next track buttons start the last track.
+Play/pause toggles the synth beat or pauses an imported track. Volume controls their speaker output. Previous and next track become available once you open a local file.
 
 The dock fades away after 6 seconds without mouse movement and returns when you move the mouse. The hide button, or **H**, puts it away until you press **H** or click the **Controls** button that appears at the bottom right when you move the mouse. The dock stays up while a panel is open.
 
@@ -73,7 +73,7 @@ The dock fades away after 6 seconds without mouse movement and returns when you 
 | `→` `V` / `←` `,` | Next / previous scene |
 | `Tab` | Scene browser |
 | `A` | Auto-advance on or off. The next scene starts on the first beat after 28 s, or at 34 s if no beat comes. With the Calm feel there are no beats, so it is always 34 s |
-| `Space` | Pause or resume the track. With the microphone, test signal or system audio it starts the last track |
+| `Space` | Pause or resume the generated beat or current track. From another source, return to the last imported track if available |
 | `S` | Next audio source |
 | `P` | Next palette |
 | `B` | Next backdrop |
@@ -115,7 +115,7 @@ The panel stays where it is in the room. It moves back in front of you when you 
 
 The panel reads hands while the hand-tracking subsystem is running and controllers while it is not. The word in its top-right corner says which. With controllers, aim at a button and pull the grip or trigger, or touch it with the controller tip. A, B, X, Y and Menu work either way. How the switch behaves on a real headset is not recorded.
 
-The headset has no scene browser yet, so **Back**, **Next** and **B** step through the scenes. It has no volume control, and nothing in the app asks for the microphone there: allow it for the app in the headset's settings first.
+On a headset, **Back**, **Next** and **B** step through scenes. **Source** cycles inputs, including Arcane Synth and Silent. Selecting the microphone can trigger an Android permission prompt. Use the headset’s own volume control.
 
 ## Scenes
 
@@ -136,19 +136,19 @@ The creature scenes react to a mouse, a finger, hands or controllers. In a heads
 
 Six palettes (Synthwave, Ocean, Ember, Aurora, Okabe-Ito, Mono) and up to five backdrops apply to every scene. Okabe-Ito is built from the Okabe-Ito colour-blind-friendly set. A desktop window or a phone without AR offers four backdrops (Solid, Gradient, Synthwave, Stars). Headsets and phone AR add Passthrough.
 
-Desktop, phone and windowed visionOS remember your last scene, palette, backdrop, feel, volume, auto-advance setting and audio source. System audio is not restored. A headset starts the same way every time: Phosphor Chandelier, Synthwave, passthrough, Normal feel and the first bundled track.
+The app remembers scene, palette, backdrop, feel, volume, auto-advance and your last built-in audio choice. Switching to a microphone, system audio or a file leaves the saved synth or silent choice in place. Live capture and imported files require a new selection each session.
 
 ## Audio
 
 | Source | Where it works |
 |---|---|
 | **Arcane Synth** (built-in procedural VR instrument) | Everywhere (including store builds — zero external audio files). Real-time stereo 48 kHz 16-step Beat Generator (`House`, `Synthwave`, `Breakbeat`, `Ambient`), 8 playable Sound Pads (`KICK`, `SNARE`, `HAT`, `CLAP` + scale-locked chords `ROOT`, `3RD`, `5TH`, `OCT` across 4 scales), and mid-air Arcane Harp. Feeds the 48-band analyzer directly |
-| Bundled tracks (seven) | Development builds everywhere. They loop, and volume only affects tracks. Excluded from store builds |
-| Test signal | Everywhere. A built-in 120 bpm beat that makes no sound |
-| Microphone | Wherever there is an input device and access is allowed. No run with a real microphone is recorded. Android phones ask when you pick it in the source list. macOS and iOS ask on first use (the usage text is set, but nobody has recorded the prompt). The headset panel never asks, and its Source button skips the microphone until access has been granted |
+| Local file | Choose **Open a file** in the editor, on macOS with the picker available, or on compatible Android devices. MP3, WAV and Ogg files play on a loop for the current session |
+| **Silent** | A generated 120 bpm signal drives the visuals without playing sound |
+| Microphone | Choose the microphone to listen to the room when the OS allows it. A denial leaves your existing source active |
 | System audio (loopback) | macOS through a virtual device such as BlackHole. It is read through the microphone API, so macOS microphone access applies. In the macOS editor it feeds the analyzer a simulated 220 Hz tone, with no sound, unless such a device is present. Other editors always use the tone. Unproven on Android and Quest (a Quest 3 reached the permission prompt and nothing after it is recorded), although the source is still offered there. Not offered on iOS, visionOS, Windows or Linux |
 
-The headset panel calls these sources Demo signal, Loopback and Clip (file name).
+For isolated editor and development runs, pass `-audioSource synth` or `-audioSource silent`. These switches bypass saved preferences for that run. Release players omit the switches and capture tools.
 
 The analyzer runs a 2048-sample FFT on the newest audio each frame and groups it into 48 log-spaced bands from 40 Hz to 16 kHz. It applies automatic gain, detects beats separately in the bass, mid and treble ranges, tracks a loudness envelope and estimates tempo from the gaps between bass beats. The tempo is folded into 80 to 160 bpm, so a slow track reads as its double.
 
@@ -160,11 +160,11 @@ Setup and platform limits are in [docs/LOOPBACK.md](docs/LOOPBACK.md). That page
 
 | Target | Build menu | Output | State |
 |---|---|---|---|
-| Desktop window | Build Desktop Windowed Player | `Builds/Desktop/XRMusicViz.app` (macOS) | Built and run on macOS. The UI self-test passes in the built app |
+| Desktop window | Build Desktop Windowed Player | `Builds/Desktop/XRMusicViz.app` (macOS) or `Builds/Desktop/XRMusicViz` (Linux) | Both UI layouts passed in a Linux player. An earlier version ran on macOS |
 | Quest 3 | Build Quest APK | `Builds/Quest/XRMusicViz.apk` | An earlier version ran its test tour on a Quest 3 (5 Dec 2026). A headset capture from that day shows the panel working in passthrough ([image](docs/ui/images/quest-world-hud.jpg)). The rule that moves the panel back to you came after that capture. The scenes, analyzer and look have changed too, and none of that has been run on a headset |
 | Pico | Build Pico APK | `Builds/Pico/XRMusicViz.apk` | Khronos OpenXR, application id `com.mrhegemon.xrmusicviz.pico`, target SDK 34. No Pico SDK is vendored. No run on a Pico headset is recorded |
 | Android AR | Build Android AR APK | `Builds/AndroidAR/XRMusicViz.apk` | Application id `com.mrhegemon.xrmusicviz.phone`, target SDK 36, then the build restores Quest. An earlier version started in the Android XR emulator. No run on a phone is recorded |
-| Android XR | Build Android XR APK | `Builds/AndroidXR/XRMusicViz.apk` | Application id `com.mrhegemon.xrmusicviz.xr`, target SDK 34. Installs and starts on an XREAL Android XR puck. The window closes within a second, before the UI draws. The Android XR emulator cannot run Unity OpenXR sessions |
+| Android XR | Build Android XR APK | `Builds/AndroidXR/XRMusicViz.apk` | The APK uses `com.mrhegemon.xrmusicviz.xr`. The Play bundle uses the phone ID. Both built locally with target SDK 34. An earlier build closed before drawing the UI on an XREAL Android XR puck. Retest on hardware |
 | iOS device | Build iOS Xcode Project | `Builds/iOS` | No run on an iPhone is recorded |
 | iOS Simulator | Build iOS Simulator Xcode Project | `Builds/iOSSimulator` | An earlier version ran in the iPhone 17 Pro simulator, without the ARKit camera |
 | visionOS | Build visionOS Xcode Project | `Builds/visionOS` | Windowed only, and the menu item builds for the simulator. An earlier version ran in the Apple Vision Pro simulator |
@@ -174,10 +174,10 @@ All menus are under **XR Music Viz**. Commands for batch builds, the flags they 
 
 For store artifacts and submission steps for Quest, PICO, Google Play and iOS, see the [store release guide](docs/store/release.md).
 
-- Menu builds are development builds. Batch builds are development builds unless you pass `-development 0` or `-storeBuild 1`. A store or release player build leaves the seven sample tracks out. Phone AR, Android XR, and Pico switch application id for that build only, then restore Quest (`com.mrhegemon.xrmusicviz`, target SDK 34). The Android XR Google Play bundle uses the phone app ID on a dedicated track, while the local Android XR APK keeps its own ID. Nothing here is store-ready: Android APKs are signed with Unity's default debug keystore, and the iOS and visionOS projects use automatic signing with the team set in `ProjectSetup.cs`. The macOS player's ad hoc signature does not survive the build; see BUILDING.md.
+- Menu builds are development builds. Batch builds are development builds unless you pass `-development 0` or `-storeBuild 1`. Release builds verify source audio, packed assets and the output package. Phone AR, Android XR, and Pico switch application id for that build only, then restore Quest (`com.mrhegemon.xrmusicviz`, target SDK 34). The Android XR Google Play bundle uses the phone app ID on a dedicated track, while the local Android XR APK keeps its own ID. Nothing here is store-ready: Android APKs are signed with Unity's default debug keystore, and the iOS and visionOS projects use automatic signing with the team set in `ProjectSetup.cs`. The macOS player's ad hoc signature does not survive the build; see BUILDING.md.
 - Android AR, Android XR, and Pico restore the Quest OpenXR profile and the Quest launcher manifest when the build finishes. The Quest batch method also runs Apply Project Setup first.
 - Install on a Quest in developer mode with `metavr app install Builds/Quest/XRMusicViz.apk`.
-- **XR Music Viz > Apply Project Setup** sets player settings, the XR loaders and OpenXR features, imports the seven bundled tracks, applies the app icons (visionOS keeps Unity's placeholder) and updates `Assets/Scenes/Main.unity`. It creates the `Bar` and `TexturedUnlit` materials if they are missing and leaves existing ones alone. It is safe to run again, and each run overwrites hand-edited values for the settings it sets. **Apply App Icons** reassigns the icons. **Apply Apple Platform Capabilities** writes the microphone and camera usage strings into the iOS player settings and the matching project fields. iOS, visionOS and macOS builds also merge them into `Info.plist` after the build.
+- **XR Music Viz > Apply Project Setup** sets player settings, the XR loaders and OpenXR features, applies the app icons (visionOS keeps Unity's placeholder) and updates `Assets/Scenes/Main.unity`. It creates the `Bar` and `TexturedUnlit` materials if they are missing and leaves existing ones alone. It is safe to run again, and each run overwrites hand-edited values for the settings it sets. **Apply App Icons** reassigns the icons. **Apply Apple Platform Capabilities** writes the microphone and camera usage strings into the iOS player settings and the matching project fields. iOS, visionOS and macOS builds also merge them into `Info.plist` after the build.
 
 ## Tests
 
@@ -185,24 +185,26 @@ Engine-free checks need the .NET 8 SDK:
 
 ```bash
 dotnet run --project tools/EngineFreeChecks
+dotnet run --project tools/PlayerChecks
+dotnet run --project tools/PromoAudioChecks -c Release
 ```
 
-They check the 80-scene catalog against `MusicVizApp.cs`, HUD wording, screen layout and stage placement rules, device classification, Android launch manifests, the creature and flock simulations, the music readout and the seven bundled tracks.
+These checks cover the catalog and thumbnails, HUD, placement, manifests, audio policy, simulation and analysis. PlayerChecks parses platform-specific C# branches. PromoAudioChecks compares two generated WAVs, including a run with extra callbacks and reads. Run the final package scan described in [Licensing](docs/LICENSING.md) after signing.
 
-The Unity tests cover the FFT, the spectrum analyzer, the beat detector, the audio inputs, loopback, shader compilation and the creature simulations. The PlayMode tests run the real app on the test signal, as a headset and as a flat screen, and tick every scene. Do not add `-quit`, or the runner never starts. Unity cannot open a project that another Editor has open:
+Unity EditMode tests cover the audio inputs, FFT, beat detector, shader compilation and simulations. PlayMode runs the real app, exercises synth and silent selection and visits every visual. Run both with graphics enabled for the rendering tests.
 
 ```bash
-/Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile tests.log
+/Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile tests.log
 ```
 
 ```bash
-/Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults play.xml -logFile play.log
+/Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml -logFile play.log
 ```
 
 A development desktop player can drive its own on-screen controls with a virtual mouse and keyboard. It sets its own window size, logs `UI-SELFTEST PASS` with the number of checks and exits with 0 when every check passed. On a failed check it logs `UI-SELFTEST FAIL` and exits with 1. It exists only in development players and the editor, it fails on a headset surface because no on-screen controls are built there, and it does not cover touch:
 
 ```bash
-"Builds/Desktop/XRMusicViz.app/Contents/MacOS/XR Music Viz" -uiSelfTest -logFile selftest.log
+"Builds/Desktop/XRMusicViz.app/Contents/MacOS/Vibe Vision" -uiSelfTest -logFile selftest.log
 ```
 
 Add `-uiHandheld` to run it with the phone layout. To save screenshots of the controls, run the player with `-uiCapture <folder> -uiCaptureQuit`, and optionally `-uiCaptureSize 390x844 -uiHandheld` for a phone.
@@ -213,7 +215,19 @@ To render every scene to images (needs a GPU, so no `-nographics`, and no `-quit
 /Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity -batchmode -projectPath . -executeMethod XrMusicViz.EditorTools.GalleryCapture.CaptureFromBatch -galleryDir Builds/Gallery
 ```
 
-For each scene it writes five images: three stills framed on the scene (`-galleryFrames` sets how many), the app's own flat-screen view and the view of a headset user looking up at it. It also writes one `report.json` with renderer, triangle and particle counts, tick time and allocations. Add `-galleryThumbs Assets/XrMusicViz/Resources/Thumbs` to write the scene browser thumbnails, and `-galleryOnly 0,5,12` to render only some scenes.
+Gallery capture feeds the same generated signal to each scene. By default it writes five images per scene, three stills framed on the scene (`-galleryFrames` sets how many), the app's own flat-screen view and the view of a headset user looking up at it. It also writes one `report.json` with renderer, triangle and particle counts, tick time and allocations. Add `-galleryThumbs Assets/XrMusicViz/Resources/Thumbs` to write the scene browser thumbnails, and `-galleryOnly 0,5,12` to render only some scenes.
+
+Native promo capture runs 12 warm-up frames before recording. Each image then advances one offline synth by exactly 1,600 stereo sample frames at 48 kHz. Render into fresh folders. To check sync on the pinned editor, set `UNITY` to its executable and run the following from the repository root.
+
+```bash
+for take in 1 2; do
+  "$UNITY" -batchmode -projectPath "$PWD" -executeMethod XrMusicViz.EditorTools.PromoReelCapture.CaptureFromBatch \
+    -promoReel "$PWD/Builds/Take$take" -promoClip vr-synth -promoFrames 48 -logFile "$PWD/take$take.log"
+done
+python3 tools/media/check_sync.py Builds/Take1 Builds/Take2
+```
+
+Omit `-promoFrames` to render the entire clip. Keep graphics enabled and let capture exit Unity. The existing website films predate the new capture clock.
 
 To render dynamic 30 fps simulator promo &amp; feature videos with 48 kHz stereo audio (`soundtrack.wav` + `frame_*.png`) from the standalone macOS Simulator player (`XR Music Viz > Build macOS Simulator Player`):
 
@@ -231,16 +245,14 @@ To redraw the app icon: `python3 tools/icon/make_icon.py Assets/XrMusicViz/Icon`
 Assets/
   Scenes/Main.unity    the only scene
   Plugins/             Android loopback class and manifest, Apple privacy files
-  StreamingAssets/Audio  empty; a loader for your own tracks exists and is switched off in Main.unity
   XR/                  loader and settings assets
   XrMusicViz/
     Core/        engine-free code: analysis, the catalog, layout rules, creature and flock simulations
     Runtime/
       App/       app flow, on-screen controls (Ui/), headset panel and hands (Hands/)
-      Audio/     microphone, bundled tracks, test signal, loopback
+      Audio/     synth, silent signal, microphone, local files, loopback
       Look/      palettes, backdrops, floor
       Visuals/   one file per scene (the four flocks share FlockVisuals.cs), plus shared drawing helpers
-    Audio/       the seven bundled tracks
     Icon/        app icons
     Materials/
     Resources/   shaders, materials, UI styles and scene thumbnails
@@ -260,21 +272,9 @@ On Android and Quest, system audio goes through Android's own capture prompt. On
 
 ## Music and licence
 
-The bundled tracks are other people's recordings. This project does not relicense them.
+The Unity project uses generated audio. Seven third-party development recordings were removed from the current source tree because the repository lacked complete permissions. Historical versions still contain them. See the [recording inventory and release checks](docs/LICENSING.md).
 
-| Track | Artist | Copyright tag in the file |
-|---|---|---|
-| Dopamine | KV | all rights reserved |
-| Elevation | Damtaro | CC BY-SA |
-| Fading Horizon | Mehul Choudhary | CC BY-NC-SA |
-| Lose You | Hotham | CC BY |
-| Sunfade | Roa | CC BY |
-| Te Quiero | Peyruis | all rights reserved |
-| Teddy Bear | Sakura Girl | CC BY |
-
-**Do not share a development build yet.** Editor and development builds include all seven tracks. A store or release player build (`-development 0` or `-storeBuild 1`) leaves them out. The owner described the set as CC0 on 3 Dec 2026, and none of the tags above says CC0. Two tracks are all rights reserved, five need the artist credited, and one of those also bars commercial use. Dopamine, one of the all-rights-reserved tracks, is the first track, so it plays on a first run and on every headset run of a development build. The on-screen controls list each track's title and artist and the headset panel shows only the file name. There is no credits screen. The tracks are already tracked in the public repository. Details: [docs/LICENSING.md](docs/LICENSING.md).
-
-The app code uses the [PolyForm Noncommercial License 1.0.0](LICENSE). The sample tracks in the public repository carry their own terms.
+The app code uses the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 ## More
 

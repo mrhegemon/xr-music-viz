@@ -34,7 +34,7 @@ namespace XrMusicViz.EditorTools
         public static void BuildFromBatch()
         {
             string output = GetArg("-buildOutput") ?? DefaultOutput;
-            bool development = GetArg("-development") != "0";
+            bool development = StoreTrackExclusion.DevelopmentBuildRequested();
             bool simulator = GetArg("-simulator") == "1";
             Build(output, development, simulator);
         }

@@ -117,7 +117,6 @@ namespace XrMusicViz.EditorTools
             EnsureFolder("Assets/XR", "Loaders");
             EnsureFolder("Assets/XR", "Settings");
             EnsureFolder("Assets", "StreamingAssets");
-            EnsureFolder("Assets/StreamingAssets", "Audio");
             EnsureFolder("Assets/XrMusicViz", "Materials");
         }
 
@@ -125,55 +124,8 @@ namespace XrMusicViz.EditorTools
         {
             Material bar = EnsureMaterial("Bar", "Unlit/Color");
             Material textured = EnsureMaterial("TexturedUnlit", "Unlit/Texture");
-            AudioClip[] demoClips = EnsureDemoAudioClips();
-            EnsureScene(bar, textured, demoClips);
+            EnsureScene(bar, textured);
             AssetDatabase.SaveAssets();
-        }
-
-        static AudioClip[] EnsureDemoAudioClips()
-        {
-            EnsureFolder("Assets/XrMusicViz", "Audio");
-            string audioFolder = "Assets/XrMusicViz/Audio";
-            var clips = new List<AudioClip>();
-
-            // Local and development builds reference these clips from the scene.
-            // StoreTrackExclusion clears that list for a store/release player build.
-            foreach (DemoTracks.Entry entry in DemoTracks.All)
-            {
-                string fileName = entry.FileName;
-                string assetPath = $"{audioFolder}/{fileName}";
-                if (!File.Exists(assetPath))
-                {
-                    string streaming = Path.Combine("Assets/StreamingAssets/Audio", fileName);
-                    if (File.Exists(streaming))
-                    {
-                        File.Copy(streaming, assetPath, overwrite: true);
-                    }
-                }
-
-                if (!File.Exists(assetPath)) continue;
-
-                AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
-                if (AssetImporter.GetAtPath(assetPath) is AudioImporter importer)
-                {
-                    AudioImporterSampleSettings sample = importer.defaultSampleSettings;
-                    // GetData (ClipWindowReader) fails every frame on compressed-in-memory clips
-                    // on Quest. Decompress on load; ADPCM keeps the decoded tracks ~3.5x smaller
-                    // than PCM, and preload off means only the playing track is resident.
-                    sample.loadType = AudioClipLoadType.DecompressOnLoad;
-                    sample.compressionFormat = AudioCompressionFormat.ADPCM;
-                    sample.preloadAudioData = false;
-                    importer.defaultSampleSettings = sample;
-                    importer.forceToMono = false;
-                    importer.SaveAndReimport();
-                }
-
-                AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(assetPath);
-                if (clip != null) clips.Add(clip);
-            }
-
-            Debug.Log($"XR Music Viz: demo audio clips ready ({clips.Count}).");
-            return clips.ToArray();
         }
 
         static void ConfigurePlayerSettings()
@@ -744,7 +696,7 @@ namespace XrMusicViz.EditorTools
             return material;
         }
 
-        static void EnsureScene(Material bar, Material textured, AudioClip[] demoClips)
+        static void EnsureScene(Material bar, Material textured)
         {
             Scene scene = File.Exists(ScenePath)
                 ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single)
@@ -777,19 +729,7 @@ namespace XrMusicViz.EditorTools
             var so = new SerializedObject(app);
             so.FindProperty("barMaterial").objectReferenceValue = bar;
             so.FindProperty("texturedMaterial").objectReferenceValue = textured;
-            so.FindProperty("preferMicrophone").boolValue = false;
-            // Inspector clips are authoritative when Project Setup imported them.
-            so.FindProperty("loadStreamingAssetsClips").boolValue = demoClips == null || demoClips.Length == 0;
             so.FindProperty("defaultPassthroughInImmersive").boolValue = true;
-            SerializedProperty clipsProp = so.FindProperty("demoClips");
-            if (clipsProp != null && demoClips != null)
-            {
-                clipsProp.arraySize = demoClips.Length;
-                for (int i = 0; i < demoClips.Length; i++)
-                {
-                    clipsProp.GetArrayElementAtIndex(i).objectReferenceValue = demoClips[i];
-                }
-            }
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);

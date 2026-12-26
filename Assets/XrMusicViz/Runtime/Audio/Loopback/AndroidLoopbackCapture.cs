@@ -88,7 +88,7 @@ namespace XrMusicViz.Audio
 #else
             _state = LoopbackCaptureState.DeviceMissing;
             _status =
-                "Android AudioPlaybackCapture runs on device builds. In the Editor use Demo/Mic/clips, " +
+                "Android AudioPlaybackCapture runs on device builds. In the Editor use Arcane Synth, Silent or Microphone, " +
                 "or inject SimulatedLoopbackCapture in tests.";
             _startRequested = false;
 #endif

@@ -29,11 +29,6 @@ namespace XrMusicViz.App
         [SerializeField] private Material barMaterial;
         [SerializeField] private Material texturedMaterial;
 
-        [Header("Audio sources")]
-        [SerializeField] private AudioClip[] demoClips = Array.Empty<AudioClip>();
-        [SerializeField] private bool preferMicrophone = false;
-        [SerializeField] private bool loadStreamingAssetsClips = true;
-
         [Header("Look and placement")]
         [SerializeField] private Palette[] palettes = Array.Empty<Palette>();
         [SerializeField, Min(0.5f)] private float visualDistance = 2.5f;
@@ -63,7 +58,8 @@ namespace XrMusicViz.App
         int _visualIndex;
         int _paletteIndex;
         float _placementTimer;
-        bool _micPending;
+        IAudioInput _pendingAudio;
+        int _lastSourceChoice = -1;
         bool _ready;
         XrMode _xrMode;
         DevicePresentation.Surface _surface;
@@ -89,8 +85,13 @@ namespace XrMusicViz.App
         bool _rightFlickWasPinching;
         float _flickCooldown;
         bool _airHarpActive;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         bool _promoReelActive;
         bool _promoForceTether;
+#else
+        const bool _promoReelActive = false;
+        const bool _promoForceTether = false;
+#endif
         #endregion
 
         void Start()
@@ -117,13 +118,18 @@ namespace XrMusicViz.App
             if (view != null) view.allowHDR = false;   // no float target: cheaper, and MSAA applies
             if (_surface == DevicePresentation.Surface.Flat) DisableHeadTracking(view);
             else BindHeadTracking(view);
+            bool promoRequested = false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (GetComponent<TrackingReport>() == null) gameObject.AddComponent<TrackingReport>();
             Debug.Log("XR Music Viz: session up, mode=" + _xrMode);
             // Scripted runs, including a capture started by an intent or a request file, start from the
             // defaults whatever was used last, and leave what the listener saved alone.
             bool uiCaptureLaunched = UiCaptureLaunch.TryConsume(out string uiDir, out bool uiQuit, out float uiHold, out string uiNote);
-            if (uiCaptureLaunched || HasArg("-demoVisual") || HasArg("-demoClip") || HasArg("-demoBackground") || HasArg("-captureDir") || HasArg("-promoReel") || HasArg("-uiCapture") || HasArg("-uiSelfTest"))
+            string promoReelDir = PromoOutputDirectory();
+            promoRequested = !uiCaptureLaunched && !string.IsNullOrWhiteSpace(promoReelDir);
+            if (uiCaptureLaunched || promoRequested || HasArg("-demoVisual") || HasArg("-audioSource") || HasArg("-demoBackground") || HasArg("-captureDir") || HasArg("-uiSelfTest"))
                 UserSettings.Disabled = true;
+#endif
             _palettes = palettes != null && palettes.Length > 0 ? palettes : Palette.Presets();
 
             _analyzer = new SpectrumAnalyzer(MicrophoneInput.PreferredSampleRate);
@@ -154,52 +160,16 @@ namespace XrMusicViz.App
             _frame.SetParent(_stage, false);
             _vrRoom.Attach(transform);
             BuildBackgroundList();
-            _sources.Add(new MicrophoneInput());
-            _sources.Add(new SyntheticInput(MicrophoneInput.PreferredSampleRate));
-            _arcaneSynth = new ArcaneSynthInput(MicrophoneInput.PreferredSampleRate);
-            _arcaneSynth.AttachAudioOutput(transform);
+            // OnAudioFilterRead runs at the mixer's rate, which may be 44.1 kHz.
+            int outputRate = AudioSettings.outputSampleRate;
+            _arcaneSynth = new ArcaneSynthInput(outputRate > 0 ? outputRate : MicrophoneInput.PreferredSampleRate);
+            if (!promoRequested) _arcaneSynth.AttachAudioOutput(transform);
             _sources.Add(_arcaneSynth);
+            _sources.Add(new SyntheticInput(MicrophoneInput.PreferredSampleRate));
+            _sources.Add(new MicrophoneInput());
             // Loopback is first-class in the [S] cycle when the platform can attempt it (iOS stays hidden).
             _loopback = new LoopbackInput();
             if (_loopback.IsAvailable) _sources.Add(_loopback);
-            foreach (AudioClip clip in demoClips)
-            {
-                if (clip != null) _sources.Add(new ClipInput(clip));
-            }
-
-            if (loadStreamingAssetsClips)
-            {
-                AudioClip[] streamed = null;
-                yield return StreamingAssetsClipLoader.LoadDemoClips(loaded => streamed = loaded);
-                if (streamed != null)
-                {
-                    foreach (AudioClip clip in streamed)
-                    {
-                        if (clip != null) _sources.Add(new ClipInput(clip));
-                    }
-                }
-            }
-
-            _sourceIndex = 1;   // demo signal unless a clip or mic is preferred
-            int firstClipIndex = FindFirstClipSourceIndex();
-            if (firstClipIndex >= 0)
-            {
-                _sourceIndex = firstClipIndex;
-            }
-
-            if (preferMicrophone)
-            {
-                if (MicrophoneInput.PermissionGranted)
-                {
-                    if (_sources[0].IsAvailable) _sourceIndex = 0;
-                }
-                else
-                {
-                    _micPending = true;
-                    MicrophoneInput.RequestPermission(() => _micPending = false);
-                }
-            }
-
             if (_xrMode == XrMode.Augmented || (_xrMode == XrMode.Immersive && defaultPassthroughInImmersive))
             {
                 _background.SetMode(BackgroundController.BackgroundMode.Passthrough);
@@ -218,6 +188,9 @@ namespace XrMusicViz.App
             int startVisual = VisualCatalogContract.PhosphorChandelier;
             RestoreChoices(ref startVisual);
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (HasArg("-audioSource")) _sourceIndex = StartupIndex(GetArg("-audioSource"));
+            startVisual = ParseArgInt("-demoVisual", startVisual);
             string bgArg = GetArg("-demoBackground");
             if (!string.IsNullOrEmpty(bgArg))
             {
@@ -233,18 +206,10 @@ namespace XrMusicViz.App
                     _background.SetMode(BackgroundController.BackgroundMode.Passthrough);
             }
 
+#endif
             ApplyLook();
-            ActivateVisual(ParseArgInt("-demoVisual", startVisual));
-            SelectSource(_sources[_sourceIndex]);
-
-            string demoClip = GetArg("-demoClip");
-            if (!string.IsNullOrEmpty(demoClip))
-            {
-                if (!SelectClipByName(demoClip))
-                {
-                    Debug.LogWarning($"XR Music Viz: -demoClip '{demoClip}' not found among loaded clips.");
-                }
-            }
+            ActivateVisual(startVisual);
+            if (!promoRequested) SelectSource(_sources[_sourceIndex]);
 
             _placementTimer = 1.5f;
             PlaceStage();
@@ -263,8 +228,10 @@ namespace XrMusicViz.App
             CreateScreenUi();
             _ready = true;
             RememberChoices();
-#if UNITY_ANDROID && !UNITY_EDITOR
-            if (Application.identifier == StoreIdentifiers.AndroidXrApplicationId
+#if UNITY_ANDROID && !UNITY_EDITOR && VIBEVIZ_ANDROID_XR
+            // Android XR Play bundles share the phone ID. Only this profile
+            // declares the hand permission, and only an active XR session needs it.
+            if (_surface == DevicePresentation.Surface.Immersive
                 && !UnityEngine.Android.Permission.HasUserAuthorizedPermission("android.permission.HAND_TRACKING"))
             {
                 UnityEngine.Android.Permission.RequestUserPermission("android.permission.HAND_TRACKING");
@@ -276,6 +243,7 @@ namespace XrMusicViz.App
                 UserSettings.SetInt("flashNotice", 1);
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log($"XR Music Viz: mode={_xrMode}, source={_source?.DisplayName ?? "none"}, sources={_sources.Count}, visual={_visual?.Name}");
             StartSelfTest();
 
@@ -285,8 +253,7 @@ namespace XrMusicViz.App
                 yield break;
             }
 
-            string promoReelDir = GetArg("-promoReel");
-            if (!string.IsNullOrEmpty(promoReelDir))
+            if (promoRequested)
             {
                 yield return CaptureDynamicPromoReel(promoReelDir);
                 yield break;
@@ -305,6 +272,8 @@ namespace XrMusicViz.App
                     Application.Quit();
                 }
             }
+#endif
+            yield break;
         }
 
         void Update()
@@ -314,10 +283,10 @@ namespace XrMusicViz.App
             float dt = Mathf.Clamp(Time.unscaledDeltaTime, 1f / 240f, 0.1f);
             HandleInput(dt);
 
-            if (_micPending && MicrophoneInput.PermissionGranted)
+            if (_pendingAudio != null && MicrophoneInput.PermissionGranted)
             {
-                _micPending = false;
-                SelectSource(_sources[0]);
+                // A later source choice cancels the pending switch, even if consent arrives late.
+                SelectSource(_pendingAudio);
             }
 
             if (_placementTimer > 0f)
@@ -402,9 +371,12 @@ namespace XrMusicViz.App
                 if (keyboard.kKey.wasPressedThisFrame) ToggleArcanePadsOverlay();
                 if (keyboard.jKey.wasPressedThisFrame)
                 {
-                    EnsureArcaneSynthSource();
-                    if (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed) _arcaneSynth.CycleGroove();
-                    else _arcaneSynth.ToggleBeat();
+                    if (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed)
+                    {
+                        EnsureArcaneSynthSource();
+                        _arcaneSynth.CycleGroove();
+                    }
+                    else ToggleSynthBeat();
                     MarkDirty();
                 }
                 if (keyboard.digit1Key.wasPressedThisFrame) TriggerDesktopPad(0);
@@ -446,7 +418,9 @@ namespace XrMusicViz.App
         }
 
         #region Hands UX
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         float _handsLogTimer;
+#endif
 
         /// <summary>
         /// The scene's TrackedPoseDriver ships with empty actions, so the camera never moved:
@@ -492,6 +466,16 @@ namespace XrMusicViz.App
             if (idx >= 0) ChooseSource(idx);
         }
 
+        void ToggleSynthBeat()
+        {
+            if (_source == _arcaneSynth) _arcaneSynth.ToggleBeat();
+            else
+            {
+                _arcaneSynth.SetBeatEnabled(true);
+                EnsureArcaneSynthSource();
+            }
+        }
+
         void ToggleArcanePadsOverlay()
         {
             bool next = !_padRig.Visible;
@@ -520,6 +504,7 @@ namespace XrMusicViz.App
         void TickHandsUx(Camera head, float dt)
         {
             _handsPointer.Tick(dt);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             _handsLogTimer -= dt;
             if (_handsLogTimer <= 0f)
             {
@@ -527,6 +512,7 @@ namespace XrMusicViz.App
                 Debug.Log($"XR Music Viz hands: subsystem={_handsPointer.HandsSubsystemActive} L={_handsPointer.Left.Tracked}/{_handsPointer.Left.IsHand} {_handsPointer.Left.Position} R={_handsPointer.Right.Tracked}/{_handsPointer.Right.IsHand} {_handsPointer.Right.Position} head={(head != null ? head.transform.position.ToString() : "-")} pinch={_handsPointer.Left.Pinching}/{_handsPointer.Right.Pinching} aim={_handsPointer.Left.AimValid}/{_handsPointer.Right.AimValid} depth={_worldHud.NearestDepth:F3} hud={( _worldHud.Root != null ? _worldHud.Root.position.ToString() : "-")}");
             }
 
+#endif
             // Dr. Strange Palm-Up Summon: hold left palm facing eyes to conjure/recenter the World HUD.
             if (_handsPointer.Left.Tracked && _handsPointer.Left.PalmUpToHead && !_chandelier.IsManipulating)
             {
@@ -571,6 +557,10 @@ namespace XrMusicViz.App
             _chandelier.Tick(_handsPointer.Left, _handsPointer.Right, dt);
 
             WorldSpaceHud.Action action = _worldHud.TickPoke(_handsPointer.Left, _handsPointer.Right, dt);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            // The capture script drives the sequence. Virtual touches only animate the HUD.
+            if (_promoReelActive) action = WorldSpaceHud.Action.None;
+#endif
             if (action != WorldSpaceHud.Action.None)
             {
                 _arcaneMagic.EmitBurst(_worldHud.LastFiredWorldPos, 10, 0.52f);
@@ -595,8 +585,7 @@ namespace XrMusicViz.App
                     ToggleArcanePadsOverlay();
                     break;
                 case WorldSpaceHud.Action.ToggleBeat:
-                    EnsureArcaneSynthSource();
-                    _arcaneSynth.ToggleBeat();
+                    ToggleSynthBeat();
                     MarkDirty();
                     break;
                 case WorldSpaceHud.Action.CycleFeel:
@@ -630,12 +619,13 @@ namespace XrMusicViz.App
 
             _padRig.FollowHud(_worldHud.Root);
             Palette activePalette = _palettes != null && _palettes.Length > 0 ? _palettes[_paletteIndex] : null;
-            _padRig.Tick(_handsPointer.Left, _handsPointer.Right, _arcaneSynth, _arcaneMagic, activePalette, dt);
+            _padRig.Tick(_handsPointer.Left, _handsPointer.Right, _arcaneSynth, _arcaneMagic, activePalette, dt,
+                allowInput: !_promoReelActive);
 
             // Pinch-flick scene cast: brisk horizontal release in open air (away from HUD/pads/stage) conjures next/prev scene.
             if (_flickCooldown > 0f) _flickCooldown -= dt;
             bool rightOverUi = _worldHud.RightRayOnPanel || _padRig.RightRayOnPads || _chandelier.IsManipulating;
-            if (_rightFlickWasPinching && !_handsPointer.Right.Pinching && !rightOverUi && _flickCooldown <= 0f && head != null)
+            if (!_promoReelActive && _rightFlickWasPinching && !_handsPointer.Right.Pinching && !rightOverUi && _flickCooldown <= 0f && head != null)
             {
                 float lateralSpeed = Vector3.Dot(_handsPointer.Right.Velocity, head.transform.right);
                 if (Mathf.Abs(lateralSpeed) > 0.95f)
@@ -736,7 +726,7 @@ namespace XrMusicViz.App
                 _handsPointer.HandsSubsystemActive,
                 CurrentMusicLine(),
                 MusicReadout.FeelNames[MusicReadout.WrapFeel(_feelIndex)]);
-            _worldHud.SetPadAndBeatState(_padRig.Visible, _arcaneSynth != null && _arcaneSynth.BeatEnabled);
+            _worldHud.SetPadAndBeatState(_padRig.Visible, _source is ArcaneSynthInput synth && synth.BeatEnabled);
         }
         #endregion
 
@@ -766,6 +756,7 @@ namespace XrMusicViz.App
 
         void SelectSource(IAudioInput next)
         {
+            _pendingAudio = null;
             if (next == null || next == _source) return;
             if (!next.IsAvailable)
             {
@@ -776,12 +767,15 @@ namespace XrMusicViz.App
             _source?.Stop();
             _source = next;
             _sourceIndex = _sources.IndexOf(next);
+            _lastSourceChoice = _sourceIndex;
             if (_source is ClipInput clip)
             {
                 clip.Volume = _volume;
                 _lastTrackIndex = _sourceIndex;
             }
 
+            if (_source is ArcaneSynthInput synth) synth.SetVolume(_volume);
+            else _padRig.SetVisible(false);
             _source.Start();
             _analyzer.SetSampleRate(_source.SampleRate);
             _analyzer.Reset();
@@ -801,10 +795,12 @@ namespace XrMusicViz.App
         {
             for (int step = 1; step <= _sources.Count; step++)
             {
-                IAudioInput candidate = _sources[(_sourceIndex + step) % _sources.Count];
-                if (candidate.IsAvailable)
+                // Keep moving after a denied permission instead of repeatedly asking for the same input.
+                int index = (_lastSourceChoice + step) % _sources.Count;
+                IAudioInput candidate = _sources[index];
+                if ((candidate is MicrophoneInput && !MicrophoneInput.PermissionGranted) || candidate.IsAvailable)
                 {
-                    SelectSource(candidate);
+                    ChooseSource(index);
                     return;
                 }
             }
@@ -824,23 +820,8 @@ namespace XrMusicViz.App
         public bool SelectLoopback()
         {
             if (_loopback == null || !_loopback.IsAvailable) return false;
-            SelectSource(_loopback);
+            ChooseSource(_sources.IndexOf(_loopback));
             return true;
-        }
-
-        /// <summary>Used by automation / recording scripts. Matches clip name substring (case-insensitive).</summary>
-        public bool SelectClipByName(string nameSubstring)
-        {
-            if (string.IsNullOrEmpty(nameSubstring)) return false;
-            for (int i = 0; i < _sources.Count; i++)
-            {
-                if (_sources[i] is not ClipInput clip || !clip.IsAvailable) continue;
-                if (clip.DisplayName.IndexOf(nameSubstring, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                SelectSource(clip);
-                return true;
-            }
-
-            return false;
         }
 
         void ActivateVisual(int index)
@@ -991,16 +972,6 @@ namespace XrMusicViz.App
             }
         }
 
-        int FindFirstClipSourceIndex()
-        {
-            for (int i = 0; i < _sources.Count; i++)
-            {
-                if (_sources[i] is ClipInput clip && clip.IsAvailable) return i;
-            }
-
-            return -1;
-        }
-
         static Material FallbackMaterial(string shaderName)
         {
             Shader shader = Shader.Find(shaderName);
@@ -1012,6 +983,7 @@ namespace XrMusicViz.App
             return new Material(shader);
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         static string GetArg(string name)
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -1037,6 +1009,7 @@ namespace XrMusicViz.App
             string value = GetArg(name);
             return float.TryParse(value, out float parsed) ? parsed : fallback;
         }
+#endif
 
         static void PulseBeat(float strength)
         {
@@ -1054,6 +1027,7 @@ namespace XrMusicViz.App
             device.SendHapticImpulse(0u, amplitude, 0.045f);
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         static bool HasArg(string name)
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -1064,5 +1038,6 @@ namespace XrMusicViz.App
 
             return false;
         }
+#endif
     }
 }

@@ -17,14 +17,14 @@ using XrMusicViz.Look;
 namespace XrMusicViz.EditorTools
 {
     /// <summary>
-    /// Renders every visual in Play mode with a bundled sample track at a fixed playhead, so two runs
+    /// Renders every visual in Play mode with a procedural signal at a fixed playhead, so two runs
     /// of the same code show the same music. Each visual gets stills framed on its bounds, the app's own
     /// flat-screen view, the view of a headset user looking up at it, and a cost line (renderers,
     /// triangles, particles, Tick CPU and managed allocations) in report.json. With -galleryThumbs the
     /// flat-screen view is also written as the scene browser's thumbnail.
     /// Batch (graphics on, no -nographics, no -quit; the capture exits the editor):
     /// Unity -batchmode -projectPath . -executeMethod XrMusicViz.EditorTools.GalleryCapture.CaptureFromBatch
-    ///   -galleryDir &lt;dir&gt; [-galleryOnly 0,5,12] [-galleryWarmup 4] [-galleryStart 45] [-galleryTrack dopamine]
+    ///   -galleryDir &lt;dir&gt; [-galleryOnly 0,5,12] [-galleryWarmup 4] [-galleryStart 45]
     ///   [-galleryPalette 0] [-galleryBackground solid] [-galleryWidth 960] [-galleryHeight 600] [-galleryFrames 3]
     ///   [-galleryThumbs Assets/XrMusicViz/Resources/Thumbs]
     /// </summary>
@@ -73,7 +73,6 @@ namespace XrMusicViz.EditorTools
         {
             var s = new Settings { QuitEditor = true, Dir = Arg("-galleryDir") ?? "Builds/Gallery" };
             s.Only = Arg("-galleryOnly") ?? "";
-            s.Track = Arg("-galleryTrack") ?? "dopamine";
             s.Background = Arg("-galleryBackground") ?? "solid";
             s.Warmup = ArgFloat("-galleryWarmup", s.Warmup);
             s.Start = ArgFloat("-galleryStart", s.Start);
@@ -91,7 +90,6 @@ namespace XrMusicViz.EditorTools
             public string Dir = "Builds/Gallery";
             public bool QuitEditor;
             public string Only = "";
-            public string Track = "dopamine";
             public string Background = "solid";
             public float Warmup = 4f;
             public float Start = 45f;
@@ -192,32 +190,27 @@ namespace XrMusicViz.EditorTools
             return float.TryParse(Arg(name), NumberStyles.Float, CultureInfo.InvariantCulture, out float v) ? v : fallback;
         }
 
-        /// <summary>A sample track read at a playhead that restarts for every visual.</summary>
-        sealed class TrackInput : IAudioInput
+        // Read the same signal at the same playhead for every scene, independent of audio hardware.
+        sealed class GalleryInput : IAudioInput
         {
-            readonly AudioClip _clip;
-            readonly float _start;
-            readonly ClipWindowReader _reader = new ClipWindowReader();
+            readonly SyntheticInput _signal = new SyntheticInput();
+            readonly float _offset;
             float _origin;
 
-            public TrackInput(AudioClip clip, float start)
-            {
-                _clip = clip;
-                _start = start;
-            }
-
-            public string DisplayName => "Capture (" + _clip.name + ")";
+            public GalleryInput(float offset) => _offset = Mathf.Max(0.5f, offset);
+            public string DisplayName => "Gallery signal";
             public bool IsAvailable => true;
-            public bool IsRunning => true;
-            public int SampleRate => _clip.frequency;
-            public void Start() => Restart();
-            public void Stop() { }
+            public bool IsRunning { get; private set; }
+            public int SampleRate => _signal.SampleRate;
             public void Restart() => _origin = Time.time;
+            public void Start() { IsRunning = true; Restart(); }
+            public void Stop() => IsRunning = false;
 
             public bool ReadLatest(float[] destination)
             {
-                float seconds = _start + (Time.time - _origin);
-                return _reader.ReadWindow(_clip, (int)(seconds * _clip.frequency), destination);
+                if (!IsRunning) return false;
+                _signal.Render(destination, _offset + (Time.time - _origin));
+                return true;
             }
         }
 
@@ -292,19 +285,7 @@ namespace XrMusicViz.EditorTools
                 Application.targetFrameRate = 60;
                 QualitySettings.vSyncCount = 0;
 
-                AudioClip clip = LoadTrack(Settings.Track);
-                clip.LoadAudioData();
-                deadline = Time.realtimeSinceStartup + 60f;
-                while (clip.loadState == AudioDataLoadState.Loading)
-                {
-                    if (Time.realtimeSinceStartup > deadline) throw new TimeoutException("sample track did not load");
-                    yield return null;
-                }
-
-                if (clip.loadState != AudioDataLoadState.Loaded) throw new InvalidOperationException("sample track failed to load");
-                Progress();
-                Debug.Log("XR Music Viz: gallery track loaded " + clip.name);
-                var input = new TrackInput(clip, Settings.Start);
+                var input = new GalleryInput(Settings.Start);
                 app.UseCaptureSource(input);
                 app.SetCaptureLook(Settings.Palette, ParseBackground(Settings.Background));
 
@@ -380,20 +361,6 @@ namespace XrMusicViz.EditorTools
                 target.Release();
                 if (main != null) main.targetTexture = null;
                 appTarget.Release();
-            }
-
-            static AudioClip LoadTrack(string contains)
-            {
-                foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/XrMusicViz/Audio" }))
-                {
-                    string path = AssetDatabase.GUIDToAssetPath(guid);
-                    if (Path.GetFileName(path).IndexOf(contains, StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
-                    }
-                }
-
-                throw new InvalidOperationException("no sample track matches " + contains);
             }
 
             static BackgroundController.BackgroundMode ParseBackground(string name)
@@ -475,8 +442,24 @@ namespace XrMusicViz.EditorTools
                 RenderTexture.active = previous;
                 RenderTexture.ReleaseTemporary(half);
                 RenderTexture.ReleaseTemporary(small);
-                File.WriteAllBytes(path, image.EncodeToJPG(84));
-                Destroy(image);
+                try
+                {
+                    // Exclude the floor cue at the bottom of the view. A background-only
+                    // shot can otherwise look like a successful render in a file count.
+                    var pixels = image.GetPixels32();
+                    int visible = 0;
+                    for (int i = 24 * image.width; i < pixels.Length - 24 * image.width; i++)
+                    {
+                        Color32 c = pixels[i];
+                        if (c.r > 80 || c.g > 80 || c.b > 80) visible++;
+                    }
+                    if (visible < 100) throw new InvalidOperationException("Empty preview: " + path);
+                    File.WriteAllBytes(path, image.EncodeToJPG(84));
+                }
+                finally
+                {
+                    Destroy(image);
+                }
             }
 
             static void Prepare(Camera camera)

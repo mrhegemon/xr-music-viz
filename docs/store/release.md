@@ -37,13 +37,30 @@ Use Unity 6000.3.14f1 with Android and iOS build support. Run one Unity build at
 | Android | `AndroidArBuild` | `VibeVision-AndroidPhone.aab` |
 | iOS | `IosBuild` | `VibeVision-iOS-Xcode` |
 
-The store flags exclude the seven sample recordings. Before any upload, check the Unity build log for the exclusion and inspect the package contents. Unity's Android default signing key is a debug key. Configure the matching release or Play upload key outside version control and verify the certificate on the completed artifact. For iOS, archive the generated `Unity-iPhone` scheme for a generic iOS device, then export or upload using App Store Connect distribution signing. Increment the build number or version code above any build on the destination record.
+Either `-development 0` or `-storeBuild 1` forces a release build. The store flag overrides `-development 1`. The Unity project includes no sample recordings in development or release builds. Screenshot and promo commands, Android UI capture triggers and detailed hand and head pose logging are confined to the Editor and development players.
+
+Unity's Android default signing key is a debug key. Configure the matching release or Play upload key outside version control and verify the certificate on the completed artifact. For iOS, archive the generated `Unity-iPhone` scheme for a generic iOS device, then export an IPA using App Store Connect distribution signing. Increment the build number or version code above any build on the destination record.
 
 For each fresh Quest upload, choose a version code higher than every build already uploaded to that Meta app. Run Quest’s batch build with `-questVersionCode 2` for the second upload. In the submission, choose a draft build from the Production channel.
 
-For a matched Google Play release, use an Android version code greater than the highest previously uploaded code for either track. The phone build uses that code and the Android XR bundle adds one. Local Android XR APKs keep `com.mrhegemon.xrmusicviz.xr` for sideloading alongside the Play app.
+For a matched Google Play release, use an Android version code greater than the highest previously uploaded code for either track. The phone build uses that code and the Android XR bundle adds one. Local Android XR APKs keep `com.mrhegemon.xrmusicviz.xr` for sideloading alongside the Play app. Test both Android XR formats in an immersive session. Both use the `VIBEVIZ_ANDROID_XR` build profile to request missing `android.permission.HAND_TRACKING` permission. Verify that the phone, Quest, PICO and flat fallback paths skip that request.
 
-## Listing copy
+### Audit before upload
+
+The phase 2 Android XR test bundle declared `INTERNET`, `BLUETOOTH` and `SCENE_UNDERSTANDING_COARSE` in the merged manifest. It also required `android.hardware.xr.input.hand_tracking`. Verify the intended permissions and device eligibility in the final bundle before signing for distribution.
+
+1. Keep the Unity build log and populated packed-assets report. The release checks inspect the source tree, reject packed `AudioClip` entries and scan the Unity output. Look for `Vibe Vision release audio checks passed` in the log.
+2. Scan each signed APK, AAB or IPA from the repository root with .NET 8. Replace the example path with the exact file you plan to upload. The Unity check on an iOS export covers only the Xcode project.
+
+   ```sh
+   dotnet run --project tools/EngineFreeChecks -- --inspect Builds/Store/VibeVision-Quest.apk
+   ```
+
+3. Save the scan result alongside the Unity report. The final scan checks filenames and common audio headers. Clips serialized into Unity data require the packed-assets report. Stop the upload if either check fails or lacks evidence.
+
+## Draft listing copy
+
+Check each feature on the target device before using the copy for that edition. The iOS touch controls have no pad deck or air harp.
 
 ### Name
 
@@ -57,11 +74,11 @@ Vibe Vision
 
 - **App Name (<=30):** `Vibe Vision: Music Visualizer`
 - **Subtitle (<=30):** `80 XR Scenes, Synth & Beats`
-- **Promotional Text (<=170):** `Now with 80 music-reactive 3D scenes, 6 Pulsr-inspired terrain & vinyl sculptures, and the built-in Arcane Synth with 16-step beats and playable 8-pad sound deck.`
-- **Keywords (<=100):** `music visualizer,audio reactive,ar,synth,beat maker,drum pads,3d visuals,fractal,edm,ambient`
+- **Promotional Text (<=170):** `Explore 80 music-reactive 3D scenes. Start with Arcane Synth, choose Silent for motion without sound or use your microphone to react to the room.`
+- **Keywords (<=100):** `music visualizer,audio reactive,ar,synth,3d visuals,fractal,edm,ambient`
 - **What's New:**
   - Added 6 new Pulsr-inspired 3D scenes (80 total): Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Radar Sweep, Spectral Totem, and Wave Ducks.
-  - Added the built-in Arcane Synth: 16-step Beat Generator (House, Synthwave, Breakbeat, Ambient), 8 playable Sound Pads (4 drums + 4 scale-locked synth chords), and mid-air Arcane Harp.
+  - Arcane Synth starts on first launch. The app remembers your choice between Arcane Synth and Silent.
   - Updated Calm / Normal / Live reactivity controls and refreshed visuals across all 6 palettes.
 
 ### Headset description (Meta Quest / PICO / Android XR)
@@ -70,25 +87,27 @@ Walk around a crystal chandelier as it spins live sound into fading loops of lig
 
 Summon the world-anchored VIBE VISION control panel with a Doctor Strange–inspired left palm-up gesture, project counter-rotating Eldritch rune mandalas and curved golden casting rays from your hands or controllers, flick-cast between scenes, and stretch a two-hand energy tether to scale 3D sculptures in passthrough or virtual backdrops.
 
-Tap **Pads** or **Beat** to conjure the built-in **Arcane Synth** — a real-time procedural VR instrument with a 16-step Beat Generator (House, Synthwave, Breakbeat, Ambient), a curved 8-pad hexagonal 3D Sound Pad deck (4 velocity-sensitive drums + 4 scale-locked harmonic synth chords), and a mid-air Arcane Harp. Play immediately with zero external tracks or microphone required, or switch to your live microphone or the silent built-in demo signal.
+**Arcane Synth** starts on first launch. Tap **Pads** to play a curved deck of four drums and four scale-locked chords, or use **Beat** to toggle the 16-step generator. Try House, Synthwave, Breakbeat and Ambient grooves or play the mid-air Arcane Harp. Choose **Silent** for motion without sound or select **Microphone** for live room sound.
 
-Six palettes (including color-blind-friendly Okabe-Ito) and Calm / Normal / Live comfort modes apply to every scene. Audio is analyzed strictly in memory on the device — never recorded, stored, or uploaded, with no accounts or servers. Some scenes contain rhythmic flashes and bright pulses; select Calm to disable beat-triggered bursts and lower intensity.
+Six palettes (including color-blind-friendly Okabe-Ito) and Calm / Normal / Live comfort modes apply to every scene. Microphone and system audio are analyzed in memory on the device. Some scenes contain rhythmic flashes and bright pulses. Select Calm to disable beat-triggered bursts and lower intensity.
 
 ### Phone description (iOS / Android AR)
 
-Turn live sound — or your own beats — into 80 music-reactive 3D scenes, from Phosphor Chandelier and Laser Hall to Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Mandelbulb, and interactive Creatures you can touch. Pick from six palettes (including Okabe-Ito), choose Calm, Normal, or Live reactivity, and tap to hide the controls for a clean full-screen show.
+Turn live sound or generated beats into 80 music-reactive 3D scenes, from Phosphor Chandelier and Laser Hall to Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Mandelbulb, and interactive Creatures you can touch. Pick from six palettes (including Okabe-Ito), choose Calm, Normal, or Live reactivity, and tap to hide the controls for a clean full-screen show.
 
-On compatible devices, use the camera in AR to place 3D music sculptures directly in your room and walk around them. Start right away with the built-in Arcane Synth (16-step Beat Generator + 8 playable Sound Pads) or the silent demo beat with no microphone access required, open your own local audio files, or switch to the microphone for live room sound. Audio is analyzed on-device in memory only — no accounts, no cloud uploads. Some scenes contain rhythmic flashes and bright pulses; choose Calm to tone down flashes.
+On compatible devices, use the camera in AR to place 3D music sculptures directly in your room and walk around them. Start with the built-in **Arcane Synth** or choose **Silent** for motion without sound. Select **Microphone** to react to live room sound. On Android phones with a document picker, **Open a file** copies your selected song to the app cache for playback. Audio analysis stays on the device. Some scenes contain rhythmic flashes and bright pulses. Choose Calm to reduce their intensity.
 
 ### Reviewer notes
 
-Launch the app with the built-in **Arcane Synth** (tap **Pads** or **Beat** on the headset panel, or press `K` / `J` / `1–8` on desktop) or the silent **Test signal / Demo signal** to verify all 80 visuals and interactive audio reactivity without granting microphone access. Choose **Microphone** in the source controls to test the microphone permission and live response. On the phone, try the camera-based AR experience on a supported device. Open **Look → Privacy Policy** on a phone/desktop or the **Privacy** button on the headset panel. The app has no user accounts, no ads, and no reviewer login.
+On a fresh install, check that **Arcane Synth** starts without microphone access. Choose **Silent** from the source list and confirm that the visuals continue without playback. Relaunch to check that the last choice of **Arcane Synth** or **Silent** persists. Microphone, system audio and local files require a new selection each session. Choose **Microphone** to test permission and live response. **Open a file** appears in the on-screen controls only with a supported picker (Android, macOS or the Unity Editor). On a supported phone, try the camera-based AR experience. Open **Look → Privacy Policy** on a phone or desktop or the **Privacy** button on the headset panel. The app has no user accounts, ads or reviewer login.
 
 ## Store media & trailers
 
-Fresh 30 fps simulator renders with synchronized stereo procedural audio (rendered 26 Dec 2026 — zero uncleared sample tracks):
+The [landscape trailer](../media/vision-reel.mp4) and [portrait edit](../media/vision-portrait.mp4) use existing simulator footage and a continuous synth soundtrack. The table lists the earlier simulator clips and stills for reference. Use current device captures for store review and identify simulator footage clearly.
 
-| Asset | Aspect / Resolution | Length | Web copy (repo) | High-bitrate store master (local) | Use |
+The revised `-promoReel` capture path generates a synth soundtrack alongside the image sequence. Verify audio timing against a new Unity render before claiming frame synchronization. The existing videos predate that change.
+
+| Asset | Aspect / Resolution | Length | Web copy (repo) | Original local master path | Original intended use |
 | --- | --- | --- | --- | --- | --- |
 | Main dynamic trailer | 16:9 (`1280×720`) | 22 s | [`docs/media/quest-sim-reel.mp4`](../media/quest-sim-reel.mp4) | `Builds/Promo/vibe-vision-dynamic-reel.mp4` | Horizon / PICO / Play landscape trailer, hero reel |
 | Doctor Strange Arcane Hands & World UI | 16:9 (`1280×720`) | 12 s | [`docs/media/arcane-hands-ui.mp4`](../media/arcane-hands-ui.mp4) | `Builds/Promo/vibe-vision-arcane-hands.mp4` | XR UX feature clip (palm-up summon, rays, two-hand tether) |
@@ -102,4 +121,4 @@ Fresh 30 fps simulator renders with synchronized stereo procedural audio (render
 - Link the public [Vibe Vision privacy policy](https://github.com/mrhegemon/VibeViz/blob/main/docs/privacy.md) in each listing. Set the publisher's verified support contact and verify that the policy link opens from each release build.
 - Complete each store's privacy and content questionnaires based on the shipped build. The policy describes on-device audio and camera handling. Disclose the flashing visuals when asked.
 - Capture current screenshots from each edition. Use the [in-app icon](../../Assets/XrMusicViz/Icon/icon-1024.png) as the source for platform-specific icon sizes and check media dimensions in each console. Keep headset captures specific to the model and behavior advertised (label simulator renders accurately if used prior to a worn-headset pass). [Quest media](https://developers.meta.com/vr/resources/asset-guidelines/), [PICO media](https://developer.picoxr.com/document/distribute/app-publish-first-version/), [Google Play media](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
-- Confirm publisher, pricing, distribution rights and store terms before review. The [licensing notes](../LICENSING.md) describe which assets ship and the code license. The public repository contains the original sample recordings. Store builds exclude them.
+- Confirm publisher, pricing, distribution rights and store terms before review. The [licensing notes](../LICENSING.md) cover the code and the earlier recordings that remain in repository history.

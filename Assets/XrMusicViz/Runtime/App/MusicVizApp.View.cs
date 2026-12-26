@@ -80,13 +80,19 @@ namespace XrMusicViz.App
             ApplyFraming();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        static bool CaptureLookUp => HasArg("-captureLookUp");
+#else
+        static bool CaptureLookUp => false;
+#endif
+
         void PlaceOverhead(Camera cam, Vector3 forward)
         {
             if (overheadChandeliers)
             {
                 // Above and slightly forward, so looking ahead still sees the lower part of it;
                 // look up and walk around for the rest.
-                if (HasArg("-captureLookUp"))
+                if (CaptureLookUp)
                 {
                     // Face-on for documentation captures (same geometry, camera-relative).
                     _stage.position = cam.transform.position
@@ -121,7 +127,7 @@ namespace XrMusicViz.App
             // Sculptures hang upright overhead, as they always have. Flat pictures and scenes with a floor
             // would be seen edge-on or from underneath, so those are turned to face the viewer.
             if (framing.Placement != StagePlacement.Panel && framing.Placement != StagePlacement.Ground) return 0f;
-            float elevation = overheadChandeliers && !HasArg("-captureLookUp")
+            float elevation = overheadChandeliers && !CaptureLookUp
                 ? Mathf.Atan2(chandelierHeight, chandelierForward) * Mathf.Rad2Deg
                 : 0f;
             return framing.Placement == StagePlacement.Panel ? elevation : elevation - framing.LookUp;
@@ -357,6 +363,7 @@ namespace XrMusicViz.App
             };
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         // --- Capture only ---
 
         /// <summary>Poses the current visual as a headset shows it to an eye at <paramref name="eye"/>.</summary>
@@ -376,5 +383,6 @@ namespace XrMusicViz.App
             _stage.SetPositionAndRotation(FlatPivot, Quaternion.identity);
             ApplyFraming();
         }
+#endif
     }
 }

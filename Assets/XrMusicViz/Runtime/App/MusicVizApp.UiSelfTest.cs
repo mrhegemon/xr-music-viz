@@ -62,6 +62,18 @@ namespace XrMusicViz.App
             Check(!_ui.SheetOpen && Mathf.Abs(_orbitYawGoal - yawBefore) < 0.5f,
                 $"a click on the scene closes the sheet (under the click: '{under}', sheet open: {_ui.SheetOpen}, view turned {_orbitYawGoal - yawBefore:0.0})");
 
+            Check(_source == _arcaneSynth && _arcaneSynth.BeatEnabled, "the synth starts without a recording");
+            yield return Click("play");
+            Check(!_arcaneSynth.BeatEnabled, "pause stops the generated beat");
+            yield return Click("play");
+            Check(_arcaneSynth.BeatEnabled, "play resumes the generated beat");
+            yield return Click("source");
+            yield return Click("input-Silent");
+            Check(BuiltInSourceKey() == "silent" && !_arcaneSynth.IsRunning, "Silent stops the speaker output");
+            yield return Click("source");
+            yield return Click("input-Synth");
+            Check(BuiltInSourceKey() == "synth" && _arcaneSynth.IsRunning, "the synth resumes from the source list");
+
             yield return Click("source");
             Check(_ui.SheetOpen, "source button opens its sheet");
             yield return Press(Key.Escape);

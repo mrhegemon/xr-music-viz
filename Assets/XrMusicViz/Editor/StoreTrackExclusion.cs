@@ -1,191 +1,99 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using XrMusicViz.Core;
 
 namespace XrMusicViz.EditorTools
 {
     /// <summary>
-    /// Store and release player builds omit the seven sample tracks.
-    /// Unity packages an AudioClip when a built scene references it, and it copies StreamingAssets whole.
-    /// This clears <c>demoClips</c> on <c>Main.unity</c>, turns <c>loadStreamingAssetsClips</c> off,
-    /// and moves any audio out of <c>Assets/StreamingAssets/Audio</c> for the build, then restores both.
-    /// The files in <c>Assets/XrMusicViz/Audio</c> stay on disk. ID3 tags are not touched.
-    /// Development builds (the editor menus) keep the scene references.
-    /// Pass <c>-development 0</c> or <c>-storeBuild 1</c>. The store flag wins.
+    /// The build callbacks also guard release players started directly from Unity.
+    /// A failure leaves the source tree and local development files untouched.
     /// </summary>
-    public sealed class StoreTrackExclusion : IDisposable
+    public sealed class StoreTrackExclusion : IPreprocessBuildWithReport, IPostprocessBuildWithReport
     {
-        const string SceneAsset = "Assets/Scenes/Main.unity";
-        static readonly Encoding Utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-
-        readonly bool _active;
-        string _originalScene;
-        bool _sceneRewritten;
-        readonly List<string> _heldAudio = new List<string>();
-
-        StoreTrackExclusion(bool active)
-        {
-            _active = active;
-        }
-
-        public static StoreTrackExclusion For(bool developmentBuild)
-        {
-            if (StoreAudioPolicy.IncludeSampleTracks(developmentBuild, StoreBuildRequested()))
-            {
-                return new StoreTrackExclusion(active: false);
-            }
-
-            var gate = new StoreTrackExclusion(active: true);
-            try
-            {
-                gate.RewriteScene();
-                gate.HoldStreamingAudio();
-                AssetDatabase.Refresh();
-                Debug.Log(
-                    "XR Music Viz: store/release build excludes the seven sample tracks. "
-                    + "Demo signal and microphone stay. Files remain in Assets/XrMusicViz/Audio.");
-                return gate;
-            }
-            catch
-            {
-                gate.Dispose();
-                throw;
-            }
-        }
+        public int callbackOrder => int.MaxValue;
 
         public static BuildReport Build(BuildPlayerOptions options, bool developmentBuild)
         {
-            using (For(developmentBuild))
-            {
-                return BuildPipeline.BuildPlayer(options);
-            }
+            if (developmentBuild != options.options.HasFlag(BuildOptions.Development))
+                throw new BuildFailedException("The development flag must match the player build options.");
+
+            if (RequiresValidation(options.options))
+                options.options |= BuildOptions.DetailedBuildReport | BuildOptions.StrictMode;
+
+            return BuildPipeline.BuildPlayer(options);
         }
 
-        public static bool StoreBuildRequested()
-        {
-            return string.Equals(GetArg(StoreAudioPolicy.StoreBuildArgument), "1", StringComparison.Ordinal);
-        }
+        // Resolve this before platform-specific choices such as the iOS Xcode configuration.
+        public static bool DevelopmentBuildRequested()
+            => !StoreAudioPolicy.RequiresValidation(ReadFlag("-development", true), StoreBuildRequested());
 
-        public void Dispose()
-        {
-            if (!_active) return;
-            try
-            {
-                RestoreScene();
-            }
-            finally
-            {
-                RestoreStreamingAudio();
-            }
-        }
+        public static bool StoreBuildRequested() => ReadFlag(StoreAudioPolicy.StoreBuildArgument, false);
 
-        void RewriteScene()
-        {
-            string full = Path.Combine(Directory.GetCurrentDirectory(), SceneAsset);
-            var open = EditorSceneManager.GetSceneByPath(SceneAsset);
-            if (open.IsValid() && open.isLoaded && open.isDirty)
-            {
-                EditorSceneManager.SaveScene(open);
-            }
-
-            _originalScene = File.ReadAllText(full);
-            string stripped = StoreAudioPolicy.SceneWithoutSampleTracks(_originalScene);
-            File.WriteAllText(full, stripped, Utf8);
-            _sceneRewritten = true;
-            AssetDatabase.ImportAsset(SceneAsset, ImportAssetOptions.ForceUpdate);
-            if (open.IsValid() && open.isLoaded)
-            {
-                EditorSceneManager.OpenScene(SceneAsset, OpenSceneMode.Single);
-            }
-        }
-
-        void RestoreScene()
-        {
-            if (!_sceneRewritten || _originalScene == null) return;
-            string full = Path.Combine(Directory.GetCurrentDirectory(), SceneAsset);
-            File.WriteAllText(full, _originalScene, Utf8);
-            _sceneRewritten = false;
-            AssetDatabase.ImportAsset(SceneAsset, ImportAssetOptions.ForceUpdate);
-            var open = EditorSceneManager.GetSceneByPath(SceneAsset);
-            if (open.IsValid() && open.isLoaded)
-            {
-                EditorSceneManager.OpenScene(SceneAsset, OpenSceneMode.Single);
-            }
-        }
-
-        void HoldStreamingAudio()
-        {
-            string folder = Path.Combine(Directory.GetCurrentDirectory(), "Assets", "StreamingAssets", "Audio");
-            if (!Directory.Exists(folder)) return;
-
-            string hold = Path.Combine(Directory.GetCurrentDirectory(), "Temp", "XrMusicVizStoreAudioHold");
-            Directory.CreateDirectory(hold);
-            foreach (string path in Directory.GetFiles(folder))
-            {
-                string ext = Path.GetExtension(path).ToLowerInvariant();
-                if (ext != ".mp3" && ext != ".wav" && ext != ".ogg") continue;
-                MoveAside(path, hold);
-                _heldAudio.Add(path);
-            }
-        }
-
-        void RestoreStreamingAudio()
-        {
-            string hold = Path.Combine(Directory.GetCurrentDirectory(), "Temp", "XrMusicVizStoreAudioHold");
-            foreach (string original in _heldAudio)
-            {
-                MoveBack(Path.Combine(hold, Path.GetFileName(original)), original);
-            }
-
-            _heldAudio.Clear();
-            AssetDatabase.Refresh();
-        }
-
-        static void MoveAside(string path, string holdDirectory)
-        {
-            string dest = Path.Combine(holdDirectory, Path.GetFileName(path));
-            if (File.Exists(dest)) File.Delete(dest);
-            File.Move(path, dest);
-            string meta = path + ".meta";
-            if (!File.Exists(meta)) return;
-            string metaDest = dest + ".meta";
-            if (File.Exists(metaDest)) File.Delete(metaDest);
-            File.Move(meta, metaDest);
-        }
-
-        static void MoveBack(string held, string original)
-        {
-            if (File.Exists(held))
-            {
-                if (File.Exists(original)) File.Delete(original);
-                File.Move(held, original);
-            }
-
-            string heldMeta = held + ".meta";
-            string originalMeta = original + ".meta";
-            if (!File.Exists(heldMeta)) return;
-            if (File.Exists(originalMeta)) File.Delete(originalMeta);
-            File.Move(heldMeta, originalMeta);
-        }
-
-        static string GetArg(string name)
+        static bool ReadFlag(string name, bool fallback)
         {
             string[] args = Environment.GetCommandLineArgs();
-            for (int i = 0; i < args.Length - 1; i++)
+            bool? value = null;
+            for (int i = 0; i < args.Length; i++)
             {
-                if (string.Equals(args[i], name, StringComparison.OrdinalIgnoreCase))
-                {
-                    return args[i + 1];
-                }
+                if (!string.Equals(args[i], name, StringComparison.OrdinalIgnoreCase)) continue;
+                if (value.HasValue || i + 1 == args.Length || (args[i + 1] != "0" && args[i + 1] != "1"))
+                    throw new BuildFailedException($"Expected a single {name} 0 or {name} 1.");
+                value = args[++i] == "1";
             }
+            return value ?? fallback;
+        }
 
-            return null;
+        static bool RequiresValidation(BuildOptions options)
+        {
+            bool development = options.HasFlag(BuildOptions.Development);
+            bool validate = StoreAudioPolicy.RequiresValidation(development, StoreBuildRequested());
+            if (validate && (development || options.HasFlag(BuildOptions.AllowDebugging)))
+                throw new BuildFailedException("Release players must disable development builds and script debugging.");
+            return validate;
+        }
+
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            if (!RequiresValidation(report.summary.options)) return;
+            try
+            {
+                string root = Directory.GetCurrentDirectory();
+                StoreAudioPolicy.ValidateSources(root);
+                VisualCatalogChecks.ValidateThumbnails(root);
+                VisualCatalogChecks.ValidateAppSource(File.ReadAllText(
+                    Path.Combine(root, "Assets", "XrMusicViz", "Runtime", "App", "MusicVizApp.cs")));
+            }
+            catch (Exception exception)
+            {
+                throw new BuildFailedException(exception);
+            }
+        }
+
+        public void OnPostprocessBuild(BuildReport report)
+        {
+            if (!RequiresValidation(report.summary.options)) return;
+            try
+            {
+                StoreAudioPolicy.ValidatePackedAssets(PackedAssets(report));
+                StoreAudioPolicy.ValidateArtifact(report.summary.outputPath);
+                Debug.Log("Vibe Vision release audio checks passed for " + report.summary.outputPath);
+            }
+            catch (Exception exception)
+            {
+                throw new BuildFailedException(exception);
+            }
+        }
+
+        static IEnumerable<(string path, bool isAudioClip)> PackedAssets(BuildReport report)
+        {
+            foreach (var pack in report.packedAssets)
+            foreach (var item in pack.contents)
+                yield return (item.sourceAssetPath, item.type == typeof(AudioClip));
         }
     }
 }

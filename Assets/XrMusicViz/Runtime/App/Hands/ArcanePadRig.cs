@@ -196,7 +196,8 @@ namespace XrMusicViz.App.Hands
             ArcaneSynthInput synth,
             ArcaneHandsVisual magic,
             Palette palette,
-            float dt)
+            float dt,
+            bool allowInput = true)
         {
             if (!_visible || _root == null) return;
             float stepDt = Mathf.Clamp(dt, 0f, 0.1f);
@@ -224,7 +225,7 @@ namespace XrMusicViz.App.Hands
                 bool touching = depth >= -0.008f && depth < 0.045f;
                 bool hit = (touching && p.Armed) || (rayL == i && clickL) || (rayR == i && clickR);
 
-                if (hit && p.Cooldown <= 0f)
+                if (allowInput && hit && p.Cooldown <= 0f)
                 {
                     float speed = dL >= dR ? left.Velocity.magnitude : right.Velocity.magnitude;
                     float vel = Mathf.Clamp(0.65f + speed * 0.45f, 0.65f, 1.1f);
@@ -268,7 +269,7 @@ namespace XrMusicViz.App.Hands
             float gDepth = Mathf.Max(ChipDepth(_grooveChip, 0.032f, left), ChipDepth(_grooveChip, 0.032f, right));
             bool gTouch = gDepth >= -0.008f && gDepth < 0.045f;
             bool gClick = (gTouch && _grooveArmed) || (rayL == PadCount && clickL) || (rayR == PadCount && clickR);
-            if (gClick && _grooveCooldown <= 0f && synth != null)
+            if (allowInput && gClick && _grooveCooldown <= 0f && synth != null)
             {
                 synth.CycleGroove();
                 _grooveCooldown = 0.35f;

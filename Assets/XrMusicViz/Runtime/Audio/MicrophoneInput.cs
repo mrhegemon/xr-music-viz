@@ -57,7 +57,7 @@ namespace XrMusicViz.Audio
         }
 
         public string DisplayName => _device == null ? "Microphone" : $"Microphone ({_device})";
-        public bool IsAvailable => HasDevice && PermissionGranted;
+        public bool IsAvailable => PermissionGranted && HasDevice;
         public bool IsRunning => _clip != null && _device != null && Microphone.IsRecording(_device);
         public int SampleRate => _clip != null ? _clip.frequency : PreferredSampleRate;
 

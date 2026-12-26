@@ -127,6 +127,16 @@ namespace XrMusicViz.Core
                 ? "    <uses-permission android:name=\"android.permission.HAND_TRACKING\" />\n"
                 : string.Empty;
 
+            // Let the phone check for an audio document handler with Android package visibility enabled.
+            string pickerQuery = kind == Kind.PhoneAr
+                ? "    <queries>\n"
+                  + "        <intent>\n"
+                  + "            <action android:name=\"android.intent.action.OPEN_DOCUMENT\" />\n"
+                  + "            <data android:mimeType=\"audio/*\" />\n"
+                  + "        </intent>\n"
+                  + "    </queries>\n"
+                : string.Empty;
+
             string questPackaging = kind == Kind.Quest
                 ? "    android:installLocation=\"auto\"\n"
                   + "    tools:replace=\"android:installLocation\"\n"
@@ -159,6 +169,7 @@ namespace XrMusicViz.Core
                 + "    <uses-feature android:name=\"com.google.ar.core\" android:required=\"false\" />\n"
                 + xrFeature
                 + headTracking
+                + pickerQuery
                 + "    <application>\n"
                 + ActivityElement(kind, useUnityPlayerActivity)
                 + "            <intent-filter>\n"
