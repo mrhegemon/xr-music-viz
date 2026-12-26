@@ -28,6 +28,7 @@ Vibe Vision is trying to be one authored 3D catalog on headset, phone and deskto
 | [Plane9](https://www.plane9.com/) | Windows; legacy Rift/Vive | Free | Scene lists, playlists, 39 transitions | System audio, mic | Scene playlists and transitions. We have auto-advance, no crossfade. |
 | [Synesthesia](https://freebeat.ai/articles/best-music-and-audio-visualizer-apps-and-software-for-pc-mac-and-mobile-in-2026) | Mac, Windows | $199 / $399 | Scene grid, live controls | DAW and live | Performance buyers want output routing. We do not. |
 | [Photism](https://photism.app/learn/best-music-visualizer-software/) | Mac, Windows, browser, iPhone | $29 | Scenes and palettes, plugin parameters | Whatever it hears | Short setup is the ranking axis they publish. Our first-run hint is 12 seconds and then gone, with no Help control to bring it back. |
+| [Pulsr](https://pulsrviz.app/) ([GitHub](https://github.com/1337raspberry/pulsrweb)) | Browser, macOS, Windows, Linux | Free (MIT) | Composable look slots (24 shapes × 43 lines × 16 scenes × 53 filters), 10 saved look slots, randomizer + undo, blackout/freeze, Splitclock | 64-band f64 IIR biquad filter bank (tab/screen/mic/files/system) | Strongest open-source web rival for playful style variety and bass-note separation (IIR filter bank beats fixed-window FFT in low bass). Lacks XR/AR, passthrough, room surfaces, and hand/touch creatures. Inspired six new Vibe Vision 3D scenes (`Pulsar Ridge`, `Mobius Ridge`, `Vinyl Grooves`, `Radar Sweep`, `Spectral Totem`, `Wave Ducks`). |
 
 Desktop UI lesson: hide chrome, show a browsable grid with real thumbnails, remember the last look, and make system audio boringly reliable. Our dock, Look sheet and remembered choices match that. Empty thumbs and unproven loopback do not.
 
@@ -76,7 +77,7 @@ Quest listing language that already works: mixed reality, your room, your music,
 2. Headset panel still reads like a status board: Source, Clip (file), ASCII-like meter.
 3. Scene browser thumbs: one PNG in `Resources/Thumbs`.
 4. README UI stills are an older 53-scene dock with Development Build.
-5. Quest competitors ship own files, radio and room scan as the headline. We headline 74 scenes.
+5. Quest competitors ship own files, radio and room scan as the headline. We headline 80 scenes.
 6. No export, no radio, no headset file browser.
 7. Sample-track licences block sharing development builds.
 
@@ -88,3 +89,4 @@ Quest listing language that already works: mixed reality, your room, your music,
 - Avee, Spectra, AudioViz, Muviz Edge store pages
 - G-Force and Plane9 vendor pages
 - SoundSpectrum G-Force version history through 13 Nov 2026
+- Pulsr (`pulsrviz.app`, `1337raspberry/pulsrweb`, r/creativecoding discussion), reviewed 26 Dec 2026

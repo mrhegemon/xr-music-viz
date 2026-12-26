@@ -2,7 +2,7 @@
 
 Prepared 25 Dec 2026. Public name for listings: **Vibe Vision**. Do not publish development builds. Sample tracks stay out of store players.
 
-The promo site lives in [`site/`](../../site/index.html). GitHub Pages is set to deploy that folder from `main` through `.github/workflows/pages.yml`.
+The promo site lives in [`docs/`](../index.html). GitHub Pages deploys directly from `main` (`/docs`).
 
 ## Positioning
 
@@ -10,7 +10,7 @@ One line: music visuals that stand in the room, on a headset, a phone or a deskt
 
 Proof points that are true today:
 
-- 74 authored scenes in six groups
+- 80 authored scenes in six groups
 - Phosphor Chandelier as the signature
 - Six palettes, including Okabe-Ito
 - Calm / Normal / Live
@@ -26,13 +26,13 @@ Claims to hold until a device pass:
 
 ## Listing copy
 
-**Short.** 74 music-reactive scenes for headset, phone and desktop.
+**Short.** 80 music-reactive scenes for headset, phone and desktop.
 
 **Headset.** Put on a Quest and watch a crystal chandelier draw the song in the air. Step through spectrum crowns, light halls, fractals and creatures. Use Calm if flashes bother you. Audio stays on the device.
 
 **Phone.** Open a scene, pick a palette, and hide the controls with a tap. On a supported phone the scene can sit in the room in front of the camera.
 
-**Desktop.** Orbit the scene, browse 74 looks, and leave the dock hidden while a track plays.
+**Desktop.** Orbit the scene, browse 80 looks, and leave the dock hidden while a track plays.
 
 **Photosensitivity.** Some scenes flash. Calm reduces beat bursts. It does not remove every flash.
 
@@ -45,7 +45,7 @@ Claims to hold until a device pass:
 | `docs/COMPETITORS.md` | Market review | Written this pass |
 | `docs/privacy.md` | Store policy | Ready to host; site has a short version |
 | `docs/store/release.md` | Submission | Draft listings exist |
-| `site/` | Public promo | Ready to publish from `main` |
+| `docs/index.html` | Public promo | Published from `main` (`/docs`) via GitHub Pages |
 | Tutorial videos | Store and site | Shot lists below; not filmed on a worn headset |
 
 ## Video shot list
@@ -99,7 +99,7 @@ Do not use `docs/media/quest-3-running.png` (broken stereo spectrogram) or the 5
 - Feature graphic: chandelier or Laser Hall, panel hidden
 - Screenshots: one per surface, current UI only
 - Trailer: shots 1–6 and 10
-- Privacy URL: publish `site/privacy.html` and then point `StoreIdentifiers.PrivacyPolicyUrl` at it
+- Privacy URL: publish `docs/privacy.html` and then point `StoreIdentifiers.PrivacyPolicyUrl` at it
 
 ## Open decisions
 
