@@ -17,4 +17,4 @@ Select an Apple Vision Pro simulator and run **VibeVision**. Choose **Open room*
 
 The audio file is an excerpt from the original score made for the Vibe Vision Quest promo. The prototype uses a separate bundle identifier for simulator testing.
 
-See the [visual direction and shared sessions plan](../../docs/visual-direction.md).
+See the [main Vibe Vision README](../../README.md), [VR instruments &amp; Arcane Synth design](../../docs/VR-INSTRUMENTS.md), and [visual direction and shared sessions plan](../../docs/visual-direction.md).
