@@ -1,23 +1,25 @@
 # Marketing, documentation, video and tutorial prep
 
-Prepared 25 Dec 2026. Public name for listings: **Vibe Vision**. Do not publish development builds. Sample tracks stay out of store players.
+Updated 26 Dec 2026. Public name for listings: **Vibe Vision**. Do not publish development builds. Sample tracks stay out of store players (the built-in procedural **Arcane Synth** ships cleanly in every build with zero external audio licenses).
 
 The promo site lives in [`docs/`](../index.html). GitHub Pages deploys directly from `main` (`/docs`).
 
 ## Positioning
 
-One line: music visuals that stand in the room, on a headset, a phone or a desktop.
+One line: 80 music-reactive 3D scenes and a playable Eldritch VR synth that stand in your room — on headset, phone, or desktop.
 
 Proof points that are true today:
 
-- 80 authored scenes in six groups
-- Phosphor Chandelier as the signature
-- Six palettes, including Okabe-Ito
-- Calm / Normal / Live
-- On-device analysis, no account
+- 80 authored 3D scenes in six groups (including 6 Pulsr-inspired scenes: Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Radar Sweep, Spectral Totem, Wave Ducks)
+- Phosphor Chandelier as the signature centerpiece
+- Doctor Strange–inspired Eldritch hand & controller UX: counter-rotating palm mandalas, left palm-up HUD summon, curved golden casting rays, right pinch-flick scene casting, controller thumbsticks, and braided two-hand energy scaling tether
+- Built-in procedural **Arcane Synth**: 16-step Beat Generator (House, Synthwave, Breakbeat, Ambient), curved 8-pad hexagonal 3D Sound Pad deck (4 velocity-sensitive drums + 4 scale-locked synth chords), and mid-air Arcane Harp
+- Six palettes, including color-blind-friendly Okabe-Ito
+- Calm / Normal / Live reactivity modes
+- On-device audio analysis, no account, no cloud upload
 - Desktop player with a scene browser
 
-Claims to hold until a device pass:
+Claims to hold until a worn-hardware pass:
 
 - Real microphone on Quest or phone
 - Phone AR on hardware
@@ -26,46 +28,40 @@ Claims to hold until a device pass:
 
 ## Listing copy
 
-**Short.** 80 music-reactive scenes for headset, phone and desktop.
+**Short (80 chars).** 80 music-reactive XR scenes, built-in VR synth, 16-step beat maker & sound pads.
 
-**Headset.** Put on a Quest and watch a crystal chandelier draw the song in the air. Step through spectrum crowns, light halls, fractals and creatures. Use Calm if flashes bother you. Audio stays on the device.
+**Headset.** Put on a Quest and conjure a crystal chandelier, Pulsar Ridge, or Mandelbulb in the air with Eldritch hand mandalas. Tap Pads or Beat to play the built-in 16-step VR synth, 8-pad hexagonal drum & chord deck, and mid-air Arcane Harp. Step through 80 scenes across 6 palettes. Use Calm if flashes bother you. Audio stays on the device.
 
-**Phone.** Open a scene, pick a palette, and hide the controls with a tap. On a supported phone the scene can sit in the room in front of the camera.
+**Phone.** Turn live sound or built-in procedural beats into 80 music-reactive 3D scenes, pick a palette, and tap to hide controls. On a supported phone, place visuals in your room with AR.
 
-**Desktop.** Orbit the scene, browse 80 looks, and leave the dock hidden while a track plays.
+**Desktop.** Orbit 80 music-reactive 3D scenes, browse by group, jam on the built-in Arcane Synth (`K`, `J`, `1–8`), and hide the dock while a track plays.
 
-**Photosensitivity.** Some scenes flash. Calm reduces beat bursts. It does not remove every flash.
+**Photosensitivity.** Some scenes flash. Calm disables beat bursts and reduces intensity. It does not remove every flash.
 
-## Documentation still to finish
+## Documentation state
 
 | Page | Use | State |
 |---|---|---|
-| `README.md` | Builder docs | Current controls; product title still Vibe Viz |
-| `docs/ui/current.md` | UI inventory | Written this pass |
-| `docs/COMPETITORS.md` | Market review | Written this pass |
-| `docs/privacy.md` | Store policy | Ready to host; site has a short version |
-| `docs/store/release.md` | Submission | Draft listings exist |
-| `docs/index.html` | Public promo | Published from `main` (`/docs`) via GitHub Pages |
-| Tutorial videos | Store and site | Shot lists below; not filmed on a worn headset |
+| `README.md` | Builder & user docs | Updated 26 Dec 2026: Vibe Vision, 80 scenes, Arcane Hands, VR Synth/Pads, feature video commands |
+| `docs/VR-INSTRUMENTS.md` | VR instrument design & roadmap | Written 26 Dec 2026 |
+| `docs/ui/current.md` | UI inventory | Updated 26 Dec 2026 for 80 scenes, VIBE VISION panel, Pads/Beat & Eldritch hands |
+| `docs/COMPETITORS.md` | Market review | Updated 26 Dec 2026 |
+| `docs/privacy.md` | Store policy | Ready to host; site has `docs/privacy.html` |
+| `docs/store/release.md` | Multi-store submission | Updated 26 Dec 2026 with iOS, Google Play, PICO, Quest copy & full video manifest |
+| `docs/horizon-submit.md` | Meta Horizon submission | Updated 26 Dec 2026 for 80 scenes, Arcane Synth & Eldritch hands |
+| `docs/index.html` / `scenes.html` / `guide.html` | Public promo site | Updated 26 Dec 2026 with all 5 rendered feature videos & stills; deployed via GitHub Pages `/docs` |
 
-## Video shot list
+## Rendered feature videos (26 Dec 2026)
 
-Capture 16:9 for desktop and site, 9:16 for phone stores, and a Quest passthrough take for Horizon.
+Captured deterministically at 30 fps in the standalone Meta XR Simulator player (`-promoReel <dir> [-promoClip <mode>] -promoQuit`) with synchronized 48 kHz stereo procedural audio from `ArcaneSynthInput` (no uncleared sample tracks):
 
-| # | Length | Shot | Notes |
-|---|---|---|---|
-| 1 | 3 s | Icon to Phosphor Chandelier | Signature open |
-| 2 | 6 s | Crown Bars with panel hidden | Hide UI for beauty frames |
-| 3 | 6 s | Laser Hall | Strongest light scene in the 24 Dec reel |
-| 4 | 6 s | Ink Marble | Colour and waves |
-| 5 | 5 s | Feedback Trail Vortex | Motion |
-| 6 | 5 s | Bloom Nova, then Cut to Calm | Show the comfort control |
-| 7 | 8 s | Desktop dock, Tab browser, Look | Tutorial, not beauty |
-| 8 | 8 s | Phone tap-hide and palette | Needs a real phone |
-| 9 | 10 s | Quest: panel, Hide, look up at chandelier | Needs a worn headset |
-| 10 | 4 s | End card: Vibe Vision, platforms, privacy | No track titles from the uncleared set |
-
-Existing material: `Builds/Promo/quest3/` simulator reel and clips from 24 Dec 2026. Those frames still show the XR MUSIC VIZ panel. Recapture after the title matches the listing.
+| Clip | Mode flag | Format | Length | Web copy (`docs/media/`) | Store master (`Builds/Promo/`) | What it shows |
+|---|---|---|---|---|---|---|
+| Main Dynamic Trailer | `reel` (default) | 16:9 `1280×720` | 22 s | `quest-sim-reel.mp4` | `vibe-vision-dynamic-reel.mp4` | Natural orbit across 6 scenes, World HUD pokes, Eldritch mandalas, Sound Pads, two-hand tether, Air Harp |
+| Doctor Strange Hands & UI | `arcane-hands` | 16:9 `1280×720` | 12 s | `arcane-hands-ui.mp4` | `vibe-vision-arcane-hands.mp4` | Left palm-up HUD summon bloom, curved golden casting rays, pinch-flick cast, braided two-hand tether |
+| VR Synth & Sound Pads | `vr-synth` | 16:9 `1280×720` | 14 s | `vr-synth-pads.mp4` | `vibe-vision-vr-synth-pads.mp4` | 8-pad curved hexagonal deck (`KICK`..`OCT`), 16-step Beat Generator (`Synthwave`/`House`/`Breakbeat`), Air Harp |
+| Pulsr 3D Scenes Beauty | `pulsr-scenes` | 16:9 `1280×720` | 15 s | `pulsr-scenes.mp4` | `vibe-vision-pulsr-scenes.mp4` | Unobstructed full-bleed beauty orbit of all 6 Pulsr scenes (`Pulsar Ridge`, `Mobius Ridge`, `Vinyl Grooves`, `Radar Sweep`, `Spectral Totem`, `Wave Ducks`) |
+| Portrait Store Preview | `portrait-store` | 9:16 `720×1280` | 12 s | `store-portrait-preview.mp4` | `vibe-vision-portrait-9x16.mp4` | Vertical 9:16 Apple App Store & Google Play preview |
 
 Do not use `docs/media/quest-3-running.png` (broken stereo spectrogram) or the 5 Dec Quest HUD photo as current UI.
 
@@ -74,35 +70,35 @@ Do not use `docs/media/quest-3-running.png` (broken stereo spectrogram) or the 5
 ### Desktop, 45 seconds
 
 1. Open the window. Phosphor Chandelier is already moving.
-2. Press Tab, pick Laser Hall, close the browser.
-3. Open Look, switch palette to Ocean, set Calm, close.
-4. Press H. Move the mouse to bring Controls back.
+2. Press Tab, pick Pulsar Ridge or Laser Hall, close the browser.
+3. Press `K` to show the 3D Sound Pad deck, `J` for the 16-step beat, and tap `1–8` to jam.
+4. Open Look, switch palette to Ocean, set Calm, close.
+5. Press H. Move the mouse to bring Controls back.
 
 ### Phone, 40 seconds
 
 1. Launch. Tap empty space to hide the dock.
-2. Tap again, open Music, choose the test signal.
+2. Tap again, open Music, choose Arcane Synth or Test signal.
 3. Open Look, pick a palette.
 4. If AR is available, walk around the scene. Recentre from Look.
 
 ### Headset, 60 seconds
 
-1. Allow the microphone in system settings before launch if you want room audio.
-2. Read the panel: scene, palette, Feel.
-3. Poke Next twice, then Palette.
-4. Hide the panel. Press Menu to bring it back.
-5. Pinch-grab the scene if it is in reach. Pin to lock it.
+1. Raise your left palm toward your eyes (~0.4 s) to summon the VIBE VISION panel with Eldritch hand mandalas.
+2. Poke or cast curved golden rays at Next, Palette, and Feel.
+3. Tap **Pads** and **Beat** to summon the curved 8-pad Sound Pad deck and 16-step Beat Generator; strike drums & chords or pinch-hold in open space for the mid-air Arcane Harp.
+4. Two-hand pinch-grab to stretch the braided energy tether and scale the 3D sculpture; tap Pin to lock it.
+5. Hide the panel; left palm-up or Menu brings it right back.
 
 ## Store media checklist
 
 - Icon: `Assets/XrMusicViz/Icon/icon-1024.png`
-- Feature graphic: chandelier or Laser Hall, panel hidden
-- Screenshots: one per surface, current UI only
-- Trailer: shots 1–6 and 10
-- Privacy URL: publish `docs/privacy.html` and then point `StoreIdentifiers.PrivacyPolicyUrl` at it
+- Feature graphic: `docs/assets/arcane-tether.png`, `docs/assets/vr-synth-pads.png`, or `docs/assets/pulsar-ridge.png`
+- Landscape trailers: `Builds/Promo/vibe-vision-dynamic-reel.mp4` (+ feature cuts `arcane-hands`, `vr-synth-pads`, `pulsr-scenes`)
+- Vertical mobile preview: `Builds/Promo/vibe-vision-portrait-9x16.mp4`
+- Privacy URL: hosted `docs/privacy.md` / `docs/privacy.html`
 
-## Open decisions
+## Open items before live store launch
 
-- Public name: Vibe Vision vs Vibe Viz
-- Whether the site may show simulator captures before a worn-Quest trailer
-- When to recapture README stills
+- Replace or supplement simulator footage with a worn Quest 3 passthrough capture once a headset pass is recorded
+- Recapture desktop & phone dock stills showing the full 80-scene browser (current desktop/phone dock stills show the earlier 53-scene browser)
