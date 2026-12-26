@@ -27,7 +27,8 @@ namespace XrMusicViz.App
         IEnumerator RunSelfTest()
         {
             // The player remembers the size its last run closed at, and captures leave odd ones behind.
-            Screen.SetResolution(1440, 900, FullScreenMode.Windowed);
+            CaptureSize(out int width, out int height);
+            Screen.SetResolution(width, height, FullScreenMode.Windowed);
             yield return new WaitForSecondsRealtime(2f);
             if (_ui == null)
             {
@@ -45,6 +46,15 @@ namespace XrMusicViz.App
             Check(_visualIndex == 1, "next button steps forward, now " + _visualIndex);
             yield return Click("previous");
             Check(_visualIndex == 0, "previous button steps back, now " + _visualIndex);
+
+            yield return Click("auto");
+            Check(_autoCycle, "auto turns on");
+            yield return Click("auto");
+            Check(!_autoCycle, "auto turns off");
+            yield return Click("help");
+            Check(_ui.SheetOpen, "help opens");
+            yield return Click("help-close");
+            Check(!_ui.SheetOpen, "the help close button returns to the dock");
 
             yield return Click("chip");
             Check(_ui.BrowserOpen, "scene chip opens the browser");
@@ -67,6 +77,17 @@ namespace XrMusicViz.App
             Check(!_arcaneSynth.BeatEnabled, "pause stops the generated beat");
             yield return Click("play");
             Check(_arcaneSynth.BeatEnabled, "play resumes the generated beat");
+            if (!HasArg("-uiHandheld") && Screen.width >= 1180)
+            {
+                float audibleVolume = _state.Volume;
+                yield return Click("mute");
+                Check(_volume == 0f, "mute silences the audio output");
+                yield return Click("mute");
+                Check(Mathf.Approximately(_volume, audibleVolume), "unmute restores the listener's volume");
+            }
+            yield return Click("source");
+            yield return Click("source-close");
+            Check(!_ui.SheetOpen, "the audio close button returns to the dock");
             yield return Click("source");
             yield return Click("input-Silent");
             Check(BuiltInSourceKey() == "silent" && !_arcaneSynth.IsRunning, "Silent stops the speaker output");

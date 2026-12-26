@@ -11,7 +11,7 @@
 }
 
 .xr-root .xr-card {
-    background-color: rgba(9, 12, 22, 0.84);
+    background-color: rgba(9, 15, 27, 0.96);
     border-top-left-radius: 14px;
     border-top-right-radius: 14px;
     border-bottom-left-radius: 14px;
@@ -40,8 +40,8 @@
 }
 
 .xr-root .xr-sub {
-    font-size: 11px;
-    color: rgb(145, 163, 190);
+    font-size: 12px;
+    color: rgb(173, 190, 212);
     margin: 0;
     padding: 0;
 }
@@ -55,12 +55,12 @@
 .xr-root .xr-btn {
     margin: 2px;
     padding: 0;
-    min-width: 38px;
-    height: 38px;
+    min-width: 44px;
+    height: 44px;
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(173, 201, 240, 0.095);
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
     border-bottom-left-radius: 10px;
@@ -97,10 +97,6 @@
     color: rgb(160, 250, 230);
 }
 
-.xr-root .xr-btn.xr-disabled {
-    opacity: 0.35;
-}
-
 .xr-root .xr-primary {
     min-width: 46px;
     height: 46px;
@@ -127,8 +123,8 @@
 }
 
 .xr-root .xr-icon {
-    width: 18px;
-    height: 18px;
+    width: 21px;
+    height: 21px;
     flex-shrink: 0;
 }
 
@@ -178,22 +174,24 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    padding: 6px 8px;
-    margin: 8px;
-    max-width: 960px;
+    padding: 8px;
+    margin: 8px 8px 18px 8px;
+    max-width: 98%;
+    border-radius: 20px;
 }
 
 .xr-root .xr-group {
     flex-direction: row;
     align-items: center;
-    margin: 2px 6px;
+    margin: 2px;
+    flex-shrink: 0;
 }
 
 .xr-root .xr-chip {
-    height: 46px;
-    padding: 3px 12px 3px 3px;
+    height: 50px;
+    padding: 4px 10px 4px 4px;
     justify-content: flex-start;
-    width: 252px;
+    width: 278px;
     flex-shrink: 1;
 }
 
@@ -219,9 +217,72 @@
     -unity-text-align: middle-left;
 }
 
+.xr-root .xr-chip-text .xr-clip {
+    max-width: 100%;
+}
+
+.xr-root .xr-scenes {
+    padding-right: 10px;
+    margin-right: 10px;
+    border-right-width: 1px;
+    border-right-color: rgba(174, 204, 240, 0.21);
+}
+
 .xr-root .xr-now {
-    width: 176px;
-    margin: 0 8px;
+    width: 207px;
+    height: 50px;
+    padding: 0 8px;
+    margin-left: 6px;
+    margin-right: 6px;
+}
+
+.xr-root .xr-now .xr-icon,
+.xr-root .xr-browse-icon,
+.xr-root .xr-guide .xr-icon {
+    color: rgb(120, 232, 214);
+    margin-right: 7px;
+}
+
+.xr-root .xr-browse-icon {
+    margin-left: 4px;
+    margin-right: 0;
+    width: 17px;
+    height: 17px;
+}
+
+.xr-root .xr-now .xr-expand {
+    width: 16px;
+    margin: 0 0 0 4px;
+    color: rgb(180, 197, 220);
+}
+
+.xr-root .xr-short-source,
+.xr-root .xr-compact-caption,
+.xr-root .xr-track-step {
+    display: none;
+}
+
+.xr-root .xr-playlist .xr-track-step {
+    display: flex;
+}
+
+.xr-root .xr-caption,
+.xr-root .xr-short-source {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.xr-root .xr-mute {
+    background-color: transparent;
+    min-width: 34px;
+    margin: 0;
+}
+
+.xr-root .xr-live .xr-mute,
+.xr-root .xr-live .xr-volume {
+    display: none;
 }
 
 .xr-root .xr-meters {
@@ -242,14 +303,16 @@
 }
 
 .xr-root .xr-volume {
-    width: 92px;
-    margin: 0 4px;
+    width: 78px;
+    height: 42px;
+    margin: 0 12px 0 2px;
 }
 
 .xr-root .xr-volume .unity-base-slider__tracker {
     background-color: rgba(255, 255, 255, 0.16);
     border-width: 0;
     height: 4px;
+    top: 50%;
     margin-top: -2px;
 }
 
@@ -258,6 +321,7 @@
     border-width: 0;
     width: 12px;
     height: 12px;
+    top: 50%;
     margin-top: -6px;
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
@@ -307,15 +371,15 @@
 .xr-root .xr-sheet {
     padding: 12px;
     margin: 0 8px;
-    width: 360px;
+    width: 388px;
     max-width: 96%;
-    max-height: 420px;
+    max-height: 480px;
 }
 
 .xr-root .xr-heading {
-    font-size: 11px;
+    font-size: 12px;
     -unity-font-style: bold;
-    color: rgb(130, 150, 182);
+    color: rgb(147, 218, 215);
     margin: 8px 2px 4px 2px;
     padding: 0;
 }
@@ -327,8 +391,9 @@
 
 .xr-root .xr-listrow {
     justify-content: flex-start;
-    height: 44px;
+    height: 54px;
     padding: 0 10px;
+    flex-shrink: 0;
 }
 
 .xr-root .xr-listrow .xr-icon {
@@ -342,16 +407,65 @@
     overflow: hidden;
 }
 
+.xr-root .xr-header {
+    justify-content: space-between;
+    flex-shrink: 0;
+    margin-bottom: 5px;
+}
+
+.xr-root .xr-guide {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 8px 5px;
+    flex-shrink: 0;
+}
+
+.xr-root .xr-guide .xr-sub {
+    white-space: normal;
+    margin-top: 3px;
+    color: rgb(196, 209, 225);
+    font-size: 13px;
+}
+
+.xr-root .xr-listrow .xr-listrow-text .xr-title,
+.xr-root .xr-listrow .xr-listrow-text .xr-sub {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xr-root .xr-check {
+    display: none;
+    color: rgb(131, 247, 219);
+}
+
+.xr-root .xr-selected .xr-check {
+    display: flex;
+}
+
+.xr-root .xr-tile .xr-check {
+    position: absolute;
+    width: 23px;
+    height: 23px;
+    padding: 3px;
+    right: 5px;
+    top: 5px;
+    border-radius: 12px;
+    background-color: rgb(121, 239, 214);
+    color: rgb(8, 24, 36);
+}
+
 .xr-root .xr-swatch {
     flex-direction: column;
-    width: 100px;
-    height: 46px;
+    width: 31%;
+    height: 48px;
     padding: 5px;
 }
 
 .xr-root .xr-swatch-bar {
     flex-direction: row;
-    width: 86px;
+    width: 96%;
     height: 12px;
     margin-bottom: 4px;
 }
@@ -440,14 +554,101 @@
 
 /* ---- narrow screens (a phone held upright) and short ones (a phone on its side) ---- */
 
-.xr-root.xr-narrow .xr-chip {
-    width: auto;
-    flex-grow: 1;
+/* Labels collapse before hit targets do. At phone widths, use two stable rows. */
+.xr-root.xr-compact .xr-dock .xr-labelled {
+    padding: 0;
 }
 
-/* Every point of width goes to the scene name; the thumbnail is in the browser. */
-.xr-root.xr-narrow .xr-chip-thumb {
+.xr-root.xr-compact .xr-dock .xr-caption,
+.xr-root.xr-compact .xr-dock .xr-volume,
+.xr-root.xr-compact .xr-now .xr-expand,
+.xr-root .xr-playlist .xr-volume,
+.xr-root .xr-playlist .xr-mute {
     display: none;
+}
+
+.xr-root.xr-compact .xr-dock .xr-labelled .xr-icon {
+    margin-right: 0;
+}
+
+.xr-root.xr-compact .xr-chip {
+    width: 214px;
+}
+
+.xr-root.xr-compact .xr-now {
+    width: 178px;
+}
+
+.xr-root.xr-compact .xr-chip-thumb {
+    width: 46px;
+    height: 36px;
+}
+
+/* Compact controls get labels under each glyph, including on touch-only screens. */
+.xr-root.xr-compact .xr-dock .xr-iconbtn {
+    flex-direction: column;
+    height: 46px;
+    width: 44px;
+}
+
+.xr-root.xr-compact .xr-dock .xr-iconbtn .xr-caption,
+.xr-root.xr-compact .xr-dock .xr-compact-caption {
+    display: flex;
+    margin: 1px 0 0 0;
+    padding: 0;
+    font-size: 11px;
+    -unity-font-style: normal;
+}
+
+.xr-root.xr-compact .xr-dock .xr-iconbtn .xr-icon {
+    width: 19px;
+    height: 19px;
+}
+
+.xr-root.xr-stacked .xr-dock {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 486px;
+    max-width: 97%;
+    margin: 5px;
+    padding: 5px;
+}
+
+.xr-root.xr-stacked .xr-scenes,
+.xr-root.xr-stacked .xr-player {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border-right-width: 0;
+}
+
+.xr-root.xr-stacked .xr-chip,
+.xr-root.xr-stacked .xr-now {
+    width: auto;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 44px;
+}
+
+.xr-root.xr-stacked .xr-dock .xr-mute,
+.xr-root.xr-narrow .xr-now .xr-meters,
+.xr-root.xr-narrow .xr-chip-thumb,
+.xr-root.xr-stacked .xr-playlist .xr-track-step,
+.xr-root.xr-small .xr-now .xr-chip-text {
+    display: none;
+}
+
+.xr-root.xr-small .xr-now .xr-short-source {
+    display: flex;
+}
+
+.xr-root.xr-narrow .xr-chip .xr-title {
+    font-size: 13px;
+}
+
+.xr-root.xr-narrow .xr-chip .xr-sub,
+.xr-root.xr-narrow .xr-swatch .xr-sub {
+    font-size: 11px;
 }
 
 .xr-root.xr-narrow .xr-scrim {
@@ -478,7 +679,7 @@
 
 .xr-root.xr-narrow .xr-tile-name {
     width: 100%;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .xr-root.xr-short .xr-scrim {
@@ -522,9 +723,14 @@
     color: rgb(255, 214, 140);
 }
 
+.xr-root .xr-hover-tip {
+    padding: 7px 14px;
+    color: rgb(201, 241, 239);
+}
+
 .xr-root .xr-hint {
-    padding: 8px 14px;
-    margin: 0 12px;
+    padding: 8px 12px;
+    margin: 0 10px;
     white-space: normal;
     -unity-text-align: middle-center;
     color: rgb(190, 210, 235);

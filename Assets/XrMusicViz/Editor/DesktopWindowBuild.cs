@@ -1,7 +1,9 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEngine.XR.OpenXR;
 using UnityEditor.XR.Management;
 using UnityEngine;
 using UnityEngine.XR.Management;
@@ -14,6 +16,24 @@ namespace XrMusicViz.EditorTools
     /// </summary>
     public static class DesktopWindowBuild
     {
+        // OpenXR adds its settings to the player even with InitManagerOnStart disabled.
+        // Only the windowed build should skip these assets. Simulator and XR builds need them.
+        static bool _buildingFlat;
+
+        sealed class FlatPlayerSettings : IPreprocessBuildWithReport
+        {
+            public int callbackOrder => int.MaxValue;
+
+            public void OnPreprocessBuild(BuildReport report)
+            {
+                if (!_buildingFlat || report.summary.platformGroup != BuildTargetGroup.Standalone) return;
+                var preload = PlayerSettings.GetPreloadedAssets();
+                PlayerSettings.SetPreloadedAssets(Array.FindAll(preload, asset =>
+                    !(asset is OpenXRSettings) && !(asset is XRGeneralSettings)));
+                Debug.Log("XR Music Viz: excluded XR startup settings from windowed player.");
+            }
+        }
+
         [MenuItem("XR Music Viz/Build Desktop Windowed Player")]
         public static void BuildFromMenu()
         {
@@ -40,6 +60,7 @@ namespace XrMusicViz.EditorTools
             string parent = Path.GetDirectoryName(outputPath);
             if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
 
+            var previousAssets = PlayerSettings.GetPreloadedAssets();
             XRGeneralSettings xr = StandaloneSettings();
             bool previousInit = xr != null && xr.InitManagerOnStart;
             if (xr != null) xr.InitManagerOnStart = false;
@@ -64,6 +85,7 @@ namespace XrMusicViz.EditorTools
                 };
 
                 Debug.Log($"XR Music Viz: building windowed desktop player → {outputPath} ({target}, development={development})");
+                _buildingFlat = true;
                 BuildReport report = StoreTrackExclusion.Build(options, development);
                 BuildSummary summary = report.summary;
                 if (summary.result != BuildResult.Succeeded)
@@ -75,6 +97,8 @@ namespace XrMusicViz.EditorTools
             }
             finally
             {
+                _buildingFlat = false;
+                PlayerSettings.SetPreloadedAssets(previousAssets);
                 if (xr != null) xr.InitManagerOnStart = previousInit;
                 PlayerSettings.fullScreenMode = previousMode;
                 PlayerSettings.resizableWindow = previousResize;

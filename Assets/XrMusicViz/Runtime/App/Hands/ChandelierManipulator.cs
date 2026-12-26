@@ -10,12 +10,11 @@ namespace XrMusicViz.App.Hands
     {
         Transform _stage;
         bool _pinned;
-        bool _grabbing;
-        bool _scaling;
+        bool _leftHeld;
+        bool _rightHeld;
         Vector3 _grabOffset;
         float _scaleGrabDistance = 1f;
         Vector3 _scaleGrab;
-        float _baseScale = 1f;
         float _currentScale = 1f;
 
         const float GrabRadius = 0.55f;
@@ -23,82 +22,64 @@ namespace XrMusicViz.App.Hands
         const float MaxScale = 2.4f;
 
         public bool Pinned => _pinned;
-        public bool IsManipulating => _grabbing || _scaling;
-        public bool IsScaling => _scaling;
+        public bool IsManipulating => _leftHeld || _rightHeld;
+        public bool IsScaling => _leftHeld && _rightHeld;
         public float Scale => _currentScale;
 
         public void Bind(Transform stage)
         {
             _stage = stage;
-            if (_stage != null)
-            {
-                _baseScale = _stage.localScale.x;
-                _currentScale = _baseScale;
-            }
+            _leftHeld = _rightHeld = false;
+            if (_stage != null) _currentScale = _stage.localScale.x;
         }
 
         public void SetPinned(bool pinned)
         {
             _pinned = pinned;
-            if (_pinned)
-            {
-                _grabbing = false;
-                _scaling = false;
-            }
+            if (_pinned) _leftHeld = _rightHeld = false;
         }
 
         public void TogglePin() => SetPinned(!_pinned);
 
-        public void Tick(in HandsPointer.TipState left, in HandsPointer.TipState right, float dt)
+        public bool CanGrab(in HandsPointer.TipState tip) =>
+            !_pinned && _stage != null && tip.Tracked && tip.Pinching && NearStage(tip.Position);
+
+        public void Tick(in HandsPointer.TipState left, in HandsPointer.TipState right, float dt,
+            bool allowLeft = true, bool allowRight = true)
         {
             if (_stage == null || _pinned) return;
 
-            bool leftNear = left.Tracked && NearStage(left.Position);
-            bool rightNear = right.Tracked && NearStage(right.Position);
-            bool leftGrab = left.Pinching && leftNear;
-            bool rightGrab = right.Pinching && rightNear;
+            bool leftGrab = allowLeft && left.Tracked && !left.Reacquired && left.Pinching
+                && (_leftHeld || NearStage(left.Position));
+            bool rightGrab = allowRight && right.Tracked && !right.Reacquired && right.Pinching
+                && (_rightHeld || NearStage(right.Position));
+            bool changed = leftGrab != _leftHeld || rightGrab != _rightHeld;
+            _leftHeld = leftGrab;
+            _rightHeld = rightGrab;
+            if (!IsManipulating) return;
 
-            if (leftGrab && rightGrab)
+            // Rebase whenever a hand joins, departs or changes sides. Keep the original
+            // offset from the midpoint so two hands never teleport the sculpture.
+            Vector3 anchor = IsScaling ? (left.Position + right.Position) * 0.5f
+                : leftGrab ? left.Position : right.Position;
+            if (changed)
             {
-                float distance = Vector3.Distance(left.Position, right.Position);
-                if (!_scaling)
+                _grabOffset = _stage.position - anchor;
+                if (IsScaling)
                 {
-                    _scaling = true;
-                    _grabbing = false;
-                    _scaleGrabDistance = Mathf.Max(0.05f, distance);
+                    _scaleGrabDistance = Mathf.Max(0.05f, Vector3.Distance(left.Position, right.Position));
                     _scaleGrab = _stage.localScale;
                 }
-                else
-                {
-                    float ratio = distance / _scaleGrabDistance;
-                    float next = Mathf.Clamp(_scaleGrab.x * ratio, MinScale, MaxScale);
-                    _currentScale = next;
-                    _stage.localScale = Vector3.one * next;
-                    _stage.position = (left.Position + right.Position) * 0.5f;
-                }
-
                 return;
             }
 
-            _scaling = false;
-
-            if (leftGrab || rightGrab)
+            _stage.position = anchor + _grabOffset;
+            if (IsScaling)
             {
-                Vector3 tip = leftGrab ? left.Position : right.Position;
-                if (!_grabbing)
-                {
-                    _grabbing = true;
-                    _grabOffset = _stage.position - tip;
-                }
-                else
-                {
-                    _stage.position = tip + _grabOffset;
-                }
-
-                return;
+                float ratio = Mathf.Max(0.05f, Vector3.Distance(left.Position, right.Position)) / _scaleGrabDistance;
+                _currentScale = Mathf.Clamp(_scaleGrab.x * ratio, MinScale, MaxScale);
+                _stage.localScale = Vector3.one * _currentScale;
             }
-
-            _grabbing = false;
         }
 
         /// <summary>Controller menu button rising edge → recenter request helper.</summary>

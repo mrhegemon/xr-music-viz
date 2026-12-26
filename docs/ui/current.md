@@ -1,72 +1,51 @@
-# Current UI review
+# Controls and gestures
 
-Reviewed 26 Dec 2026 from `ScreenUi.cs`, `WorldSpaceHud.cs`, `ArcaneHandsVisual.cs`, `ArcanePadRig.cs`, `HudCopy.cs`, the README control list, and Meta XR Simulator feature videos rendered 26 Dec 2026. Phone taps and a fresh worn-Quest pass are still unrecorded.
+The Unity player has 80 scenes. The browser player has 12 scenes and a separate immersive WebXR particle view. They use different gestures for changing what you see.
 
-The 5 Dec audit in [index.md](index.md) describes the old IMGUI rows. Use this page for the controls that ship now.
+## Native headset
 
-## Surfaces
+![Camera-aligned Unity preview of the headset controls](images/controls-preview.png)
 
-| Surface | Chrome | Input |
-|---|---|---|
-| Desktop / windowed | Bottom dock, scene browser, Music sheet, Look sheet, toast, notice, first-run hint, optional 3D Sound Pad deck (`K`) | Mouse, keys (`K`, `J`, `1–8` for Arcane Synth) |
-| Phone / tablet | Same dock, stacked; no volume slider | Tap, drag, pinch |
-| Phone AR | Same phone dock; AR hint | Tap; walk to look |
-| Headset | World panel 0.36 × 0.248 m (obsidian smoked glass + Eldritch gold trim, lectern tilt) + curved 8-pad hexagonal 3D Sound Pad deck &amp; 16-step LED arc | Hands (Eldritch mandalas, curved golden rays, palm-up summon, pinch-flick, Air Harp) or controllers (rays + thumbsticks) |
+The upper right shows the input detected on each side. A tracked hand takes precedence on that side, with an independently tracked controller as a fallback. The current scene and audio source sit above the controls. The three bars show bass, mids and treble. The tempo is an estimate.
 
-## Desktop and phone elements
+| Controls | What to do |
+| --- | --- |
+| Previous and Next | Step through the native scene collection. |
+| Palette and Backdrop | Cycle colors and surroundings. The smaller labels show the current choices. |
+| Audio | Read the next input below the label before selecting it. The microphone and system capture can prompt for permission. |
+| Feel | Cycle Calm, Normal and Live. Calm reduces flashing and disables beat bursts. |
+| Pads and Beat | Open the eight drum and chord pads or start and stop the generated rhythm. These controls select Arcane Synth. |
+| Recenter and Pin | Bring the controls and scene back, or lock the sculpture against accidental grabs. Recenter also unlocks the scene. |
+| Hide and Privacy | Put the panel away or open the privacy policy in the browser. |
 
-| Element | What it shows or does | Review |
-|---|---|---|
-| Scene chip | Thumb, name, group, `n of 80` | Primary browse target. Thumb is empty for almost every scene. |
-| Prev / next / auto | Step catalog; auto waits for a beat after 28 s | Clear. Arrow keys ignore the browser filter, which the README already says. |
-| Transport | Prev, play/pause, next | Play is track-only. Fine. Phone has no volume; hardware buttons cover it. |
-| Now playing | Title and artist, or Arcane Synth / Microphone / Test signal / System audio; bpm when found | Stronger than the headset, which still shows file names for clips. |
-| Meters | Bass, mid, treble | Small but enough. |
-| Volume | Desktop slider, tracks only | Hidden on phones. |
-| Music | Opens source sheet, including Arcane Synth and Open a file | Matches phone and desktop habit. |
-| Look | Palette swatches, backdrop, Calm/Normal/Live, Recentre, Surprise me, Privacy | The right grouping. Recentre spelling differs from headset Recenter. |
-| Hide / Controls | Eye button; H; Controls chip when hidden | Discoverable on desktop. Phone relies on tap. |
-| Browser | All, Spectrum, Waves, Light, Fractals, Creatures, Mobiles; shuffle; close | Fractals + 6 Pulsr scenes are in code (80 total). Desktop/phone stills still show the earlier 53-scene browser. |
-| Hint | Desktop keys or tap/AR line, plus flash notice | 12 s, then gone. No Help to recall it. |
-| Toast | Scene name and group | Useful after auto-advance. |
-| Notice | Mic or capture problems | Screens only. |
-| AR privacy | Google Privacy Policy and ARCore data use | Present on Android AR Look sheet. |
+Point at a button to see its hint, then pinch or pull a trigger. At close range, touch it and draw back before pressing again. A direct poke takes priority over the same hand’s ray. After tracking drops, open your fingers or release the trigger to re-arm.
 
-Idle: dock fades after 6 s without pointer movement and stays up while a sheet is open.
+**Bring back the panel.** Hold your left palm toward your eyes for about 0.4 seconds. Turn away briefly to prepare for another summon. The controller Menu button also restores a hidden panel.
 
-## Headset panel &amp; Arcane Hands elements
+**Switch scenes.** Pinch with your right hand clear of the controls, sweep sideways at least 10 cm and release within half a second. A leftward swipe goes back. The right stick moves one scene per deflection. The left stick changes Feel.
 
-| Element | Current copy / behavior | Review |
-|---|---|---|
-| Title | `VIBE VISION` (updated in UI &amp; 26 Dec simulator captures) | Unified with public store listing name. |
-| Input mode | `hands` or `controllers` | Useful, clear in top-right corner. |
-| Source / Scene / Palette / Backdrop | Labels plus values (`Arcane Synth`, `Demo signal`, `Loopback`, `Clip`) | Readable over deep obsidian panel fill (`alpha 0.995`) with Eldritch gold trim. |
-| Music line | Feel, meters, tempo, beat flag | Compact. |
-| Row A: Back, Next, Palette, Backdrop | Step all 80 scenes; cycle palettes &amp; backdrops | Supplemented by right pinch-flick and right thumbstick X. |
-| Row B: Source, Feel, Recenter, Pin | Cycle source, Calm/Normal/Live, recenter panel/stage, lock grab | Supplemented by left thumbstick Y for Feel and left palm-up (~0.42 s) for summon/recenter. |
-| Row C: Hide, Pads, Beat, Privacy | Hide panel, toggle 8-pad 3D Sound Pad deck (`Pads On`), toggle 16-step Beat Generator (`Beat On`), open privacy policy | Newly wired &amp; verified in 26 Dec feature videos. |
-| Eldritch hand UX (`ArcaneHandsVisual`) | Counter-rotating palm mandalas, curved Bezier golden casting rays + mini-mandala reticles, braided two-hand scaling tether, 36 pooled rising ember sparks | Strong spatial affordance and visual delight. |
-| Curved 8-pad deck (`ArcanePadRig`) | 4 velocity-sensitive drums (`KICK`, `SNARE`, `HAT`, `CLAP`), 4 scale-locked harmonic chords (`ROOT`, `3RD`, `5TH`, `OCT`), center Groove chip, live 16-step LED bar | Anchored ergonomically beneath the HUD with shockwave rings on hit. |
+**Play a note.** With Arcane Synth active, pinch and hold still in open space for about 0.3 seconds. Once the harp starts, move vertically for pitch and sideways for tone. A held note cannot turn into a scene change. Grab close to the sculpture instead to move it or use two hands to resize it.
 
-The 5 Dec Quest photo still shows the older panel without Hide, Pads, Beat, or Privacy. Do not use it as the current store shot.
+## Native desktop and phone
 
-## Remaining cross-surface items
+Select the scene thumbnail or name to browse all 80 previews. A check marks the current scene and audio input. Play controls the synth beat or the current file. The speaker button restores the previous volume after mute. Phones use their hardware volume buttons. Open **Look** to adjust colors and intensity. The question mark recalls the controls.
 
-1. Headset still lacks a visual grid scene browser, track volume slider, and PlayerPrefs persistence (right pinch-flick and thumbsticks speed up stepping through 80 scenes).
-2. Browser tiles on desktop/phone are still missing generated thumbnails (`GalleryCapture -galleryThumbs`).
-3. Desktop and phone README stills still lag the 80-scene count; headset simulator captures are now current (26 Dec 2026).
-4. Creature touch is explained in the README and only briefly hinted on screen.
+On a phone, tap the scene to hide or restore the dock. Drag to orbit and pinch to zoom outside AR. In creature scenes a drag touches the creatures. In AR, walk around or choose **Look → Recenter**. On desktop, hover for shortcut hints or see the [full keyboard list](../../README.md#controls).
 
-## What is already in good shape
+## Browser and WebXR
 
-- Public name **Vibe Vision** is now unified across README, store docs, World HUD, and 26 Dec promo videos.
-- Dock information density is close to a desktop player, and phone layout stacks cleanly.
-- Headset World HUD has high-contrast obsidian/gold styling, spring summon bloom, Eldritch hand feedback, and playable 3D Sound Pads + Beat Generator right below the panel.
-- Privacy is reachable from Look and from the headset panel.
+Start with **Start audio**. The dock shows the selected scene, input and palette. Choose **Pads** for the drum and chord deck. For the desktop harp, turn on **Air harp** or hold Shift while dragging.
 
-## Recapture list remaining
+In the immersive WebXR view, a quick left pinch or trigger selects the previous palette, and right selects the next one. Both strike a chord. With Arcane Synth, a tracked right hold starts the harp. Releasing, losing the pose or leaving the session ends the note.
 
-1. Desktop dock, browser with all 80 scenes, Look sheet, Music sheet (without Development Build watermark).
-2. Phone portrait of the same four states, plus one AR frame on a real phone.
-3. Worn Quest 3 passthrough capture of the updated `VIBE VISION` panel, Eldritch hand mandalas, and 8-pad deck.
-4. Generate missing scene thumbnails with `GalleryCapture`.
+## Test evidence and device checks
+
+The image above is a flat Linux Unity capture. The [older device photos and simulator walkthroughs](index.md) predate this panel. The desktop player runs the button checks with virtual input. For portrait coverage, add `-uiHandheld -uiCaptureSize 390x844` to the development player's `-uiSelfTest` command. The browser tests simulate select events and pose loss. These checks cannot measure physical comfort or tracking accuracy.
+
+On each target headset, record the OS and build, then verify the following.
+
+1. Use each hand and each controller separately. Mix inputs if the runtime supports it. Cover one hand, then uncover it with fingers still pinched. Verify no action fires on return.
+2. Poke once and slide sideways across a row. Check that only the first button fires. Repeat at a button boundary and with an aim ray pointed elsewhere.
+3. Try a swipe in each direction, a stationary hold and a slow diagonal movement. Check that a sustained note never advances the scene. Interrupt a note with the system menu and confirm silence.
+4. Reach all eight pads while seated, then standing. Grab and release the scene with either hand and with both. Verify Pin, Hide and palm recovery.
+5. Check microphone denial and recovery, visual comfort in Calm, hand jitter, audio latency and frame timing. Report hardware results separately from simulator captures.

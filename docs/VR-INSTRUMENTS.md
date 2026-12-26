@@ -30,13 +30,17 @@ Most XR visualizers are passive receivers (mic, local files, or radio). Adding l
 - Supports **direct fingertip/controller strikes**, **far aim-ray pinch triggering**, and **desktop keys `1`–`8`** (`K` toggles the 3D pad deck, `J` toggles the Beat Generator, `Shift+J` cycles Groove).
 - Displays a live **16-step LED sequencer arc** along the top edge and fires expanding golden shockwave rings + ember bursts on every hit.
 
-### 3. Doctor Strange Magic Hand Ergonomics & Air Harp (`ArcaneHandsVisual.cs` + `HandsPointer.cs`)
-- **Eldritch Hand Mandalas:** counter-rotating sacred-geometry circles, inscribed 8-point double-square octagrams, and orbiting golden rune sparks around each tracked palm/controller, blooming from a subtle resting halo into a full spinning mandala when pinching, aiming, or summoning.
-- **Palm-Up Summon:** turn your left palm toward your eyes for ~0.42s to conjure/recenter the World HUD with a smooth bloom animation.
-- **Curved Golden Casting Rays:** smooth Bezier energy beams with a spinning mini-mandala reticle on HUD buttons and sound pads.
-- **Pinch-Flick & Thumbstick Casting:** brisk horizontal pinch-release flick in open space (or right controller thumbstick left/right) conjures Next/Previous scene with a spark burst.
-- **Two-Hand Arcane Energy Tether:** braided golden energy arcs + central spinning sigil ring stretch between both hands while scaling a 3D scene.
-- **Mid-Air Arcane Harp (Theremin):** pinch-hold your right hand in open space while Arcane Synth / Pads are active — vertical height glides across scale-quantized crystalline notes while horizontal sweep modulates filter shimmer.
+### 3. Hand and controller input
+
+The native player samples the left and right sides independently. Each side uses tracked joints when available, then checks for a tracked controller. A steadier aim gets stronger smoothing than a fast motion. Pinching begins when the thumb and index tips are closer than 25 mm and releases at 35 mm, with valid device pinch signals considered separately.
+
+- **Show the panel.** Hold your left palm toward your eyes for 420 ms. Turn it away for 160 ms before repeating. Losing a palm pose does not count as turning away.
+- **Select.** Point and pinch or press a trigger. For a direct press, touch the button and withdraw by at least 12 mm. A nearby finger takes priority over a distant ray. Hovering shows what the control does.
+- **Change scene.** Start a right pinch in open air, move at least 10 cm sideways and release within 500 ms. The panel shows a release cue once the motion qualifies. Each right-stick deflection also steps one scene.
+- **Play the harp.** With Arcane Synth active, hold a right pinch steady in open air for 280 ms. Lift to raise pitch or move sideways to change the filter. Releasing a note leaves the scene in place.
+- **Move or resize.** Grab near an unpinned sculpture. The second hand changes the grip to scaling without snapping the sculpture to a new center. Let go with one hand to continue moving it.
+
+A pinch stays with its starting target until release. Interruption cancels a gesture. Test reach, latency and recovery on a physical headset before claiming tracking quality for that device.
 
 ## Next-Phase Roadmap for VR Instruments
 1. **4-Bar Live Overdub Looper:** record pad strikes and Air Harp melodies quantized to the 16-step Beat Generator grid with Undo/Clear buttons on the deck.

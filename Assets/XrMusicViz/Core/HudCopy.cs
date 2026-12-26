@@ -10,13 +10,13 @@ namespace XrMusicViz.Core
         public const string DesktopHint =
             "Tab browse · ← → scenes · space play/pause · H hide";
 
-        public const string TouchHint = "Tap a scene to browse · tap empty space to hide the controls";
+        public const string TouchHint = "Tap the name to browse · Tap the scene to hide";
 
         /// <summary>Phone AR: the camera is the view, so there is nothing to drag or pinch.</summary>
         public const string ArHint = "Walk around to look · tap to hide or show the controls";
 
         /// <summary>Second line of the first-run hint.</summary>
-        public const string FlashNotice = "Flashing lights: choose Calm under Look to tone them down.";
+        public const string FlashNotice = "Choose Calm in Look to reduce flashing.";
 
         public static string Fit(string value, int max)
         {

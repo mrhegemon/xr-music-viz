@@ -16,26 +16,25 @@
 
   <!-- Top minimal bar -->
   <header class="hud-top">
-    <a class="brand-pill" href="index.html" title="Back to Vibe Vision overview">
+    <a class="brand-pill" aria-label="Vibe Vision overview" href="index.html" title="Back to Vibe Vision overview">
       <img src="assets/mark.svg" alt="">
       <span>Vibe Vision</span>
-
     </a>
     <div class="top-actions">
-      <a href="guide.html" class="chip help" title="Guide and shortcuts">Guide</a>
-      <button id="btnVr" class="chip" type="button"><span class="wide">WebXR VR</span><span class="narrow">VR</span></button>
-      <button id="btnTheme" class="chip" type="button" title="Switch Dark / Light atmosphere">Light</button>
-      <button id="btnFullscreen" class="chip" type="button" title="Fullscreen (F)"><span class="wide">Fullscreen</span><span class="narrow">Full</span></button>
-      <button id="btnHide" class="chip" type="button" title="Hide UI (H)"><span class="wide">Hide UI</span><span class="narrow">Hide</span></button>
+      <a href="guide.html" class="chip help" title="Guide and shortcuts"><svg aria-hidden="true"><use href="assets/icons.svg#guide"/></svg>Guide</a>
+      <button id="btnVr" class="chip" type="button" aria-label="How to enter WebXR"><svg aria-hidden="true"><use href="assets/icons.svg#headset"/></svg><span>WebXR</span></button>
+      <button id="btnTheme" class="chip" type="button" title="Switch Dark / Light atmosphere" aria-label="Switch to light mode"><svg aria-hidden="true"><use href="assets/icons.svg#sun"/></svg><span>Light</span></button>
+      <button id="btnFullscreen" class="chip" type="button" title="Fullscreen (F)" aria-label="Enter fullscreen"><svg aria-hidden="true"><use href="assets/icons.svg#expand"/></svg><span>Fullscreen</span></button>
+      <button id="btnHide" class="chip" type="button" title="Hide UI (H)" aria-label="Hide controls"><svg aria-hidden="true"><use href="assets/icons.svg#hide"/></svg><span>Hide controls</span></button>
     </div>
   </header>
 
-  <button id="btnShowUi" class="chip show-ui-btn" type="button">Show Controls (H)</button>
+  <button id="btnShowUi" class="chip show-ui-btn" type="button"><svg aria-hidden="true"><use href="assets/icons.svg#show"/></svg>Show controls</button>
 
   <!-- First-visit audio unlock overlay -->
   <div id="startOverlay" class="start-overlay">
     <h1 id="startScene">Phosphor Chandelier</h1>
-    <p>Drag to orbit · Drop an audio file or start the synth</p>
+    <p id="interactionHint">Drag to orbit · Scroll to zoom · Drop a track to play it</p>
     <button id="btnStart" class="start-cta" type="button">
       <svg width="18" height="18" aria-hidden="true"><use href="assets/icons.svg#play"/></svg>
       Start audio
@@ -47,7 +46,7 @@
   <section id="drawerScenes" class="drawer" aria-label="Scene browser">
     <div class="drawer-head">
       <h2>Scenes</h2>
-      <button class="chip" type="button" data-close>Close</button>
+      <button class="chip" type="button" data-close><svg aria-hidden="true"><use href="assets/icons.svg#close"/></svg>Close</button>
     </div>
     <div id="sceneGrid" class="scene-grid"></div>
   </section>
@@ -56,19 +55,19 @@
   <section id="drawerSources" class="drawer" aria-label="Audio sources and internet radio">
     <div class="drawer-head">
       <h2>Audio sources</h2>
-      <button class="chip" type="button" data-close>Close</button>
+      <button class="chip" type="button" data-close><svg aria-hidden="true"><use href="assets/icons.svg#close"/></svg>Close</button>
     </div>
     <div class="source-tabs">
-      <button id="srcSynth" class="chip active" type="button">Arcane Synth</button>
-      <button id="srcMic" class="chip" type="button">Live microphone</button>
-      <button id="srcFile" class="chip" type="button">Open audio file</button>
+      <button id="srcSynth" class="chip active" type="button"><svg aria-hidden="true"><use href="assets/icons.svg#wave"/></svg>Arcane Synth</button>
+      <button id="srcMic" class="chip" type="button"><svg aria-hidden="true"><use href="assets/icons.svg#mic"/></svg>Use microphone</button>
+      <button id="srcFile" class="chip" type="button"><svg aria-hidden="true"><use href="assets/icons.svg#file"/></svg>Open audio file</button>
       <input id="fileInput" type="file" accept="audio/*" hidden>
     </div>
     <p class="drawer-note">Choose a radio station or paste a direct stream URL. Your browser connects to the station. Some streams only support demo motion.</p>
     <div id="radioList" class="radio-list"></div>
     <div class="url-row">
       <input id="radioUrlInput" type="url" placeholder="Direct stream URL…" aria-label="Custom internet radio stream URL">
-      <button id="btnPlayRadioUrl" class="chip active" type="button">Play URL</button>
+      <button id="btnPlayRadioUrl" class="chip active" type="button"><svg aria-hidden="true"><use href="assets/icons.svg#play"/></svg>Play URL</button>
     </div>
   </section>
 
@@ -77,8 +76,8 @@
     <div class="drawer-head">
       <h2>EQ &amp; sync</h2>
       <div class="drawer-actions">
-        <button id="btnBitExact" class="chip active" type="button">Bypass EQ</button>
-        <button class="chip" type="button" data-close>Close</button>
+        <button id="btnBitExact" class="chip" type="button" title="Switch equalizer on or off"><svg aria-hidden="true"><use href="assets/icons.svg#eq"/></svg><span>EQ off</span></button>
+        <button class="chip" type="button" data-close><svg aria-hidden="true"><use href="assets/icons.svg#close"/></svg>Close</button>
       </div>
     </div>
     <div class="eq-grid">
@@ -106,10 +105,10 @@
     <section id="padDeck" class="pad-deck" aria-label="Arcane Sound Pad Deck">
       <div class="seq-header">
         <div class="seq-controls">
-          <button id="btnBeat" class="chip active" type="button" title="Toggle 16-step beat generator (J)">Beat: On</button>
-          <button id="btnGroove" class="chip" type="button" title="Cycle groove (Shift+J)">Groove: Synthwave</button>
-          <button id="btnScale" class="chip" type="button">Scale: A Min Pent</button>
-          <button id="btnHarp" class="chip" type="button" title="Drag on canvas (or hold Shift) to weave scale-quantized Arcane Harp">Air Harp</button>
+          <button id="btnBeat" class="chip active" type="button" title="Toggle 16-step beat generator (J)"><svg aria-hidden="true"><use href="assets/icons.svg#beat"/></svg><span>Beat on</span></button>
+          <button id="btnGroove" class="chip" type="button" title="Cycle groove (Shift+J)"><svg aria-hidden="true"><use href="assets/icons.svg#groove"/></svg><span>Synthwave</span></button>
+          <button id="btnScale" class="chip" type="button" title="Change the harp scale"><svg aria-hidden="true"><use href="assets/icons.svg#notes"/></svg><span>A Min Pent</span></button>
+          <button id="btnHarp" class="chip" type="button" title="Drag to play the harp or hold Shift while dragging"><svg aria-hidden="true"><use href="assets/icons.svg#harp"/></svg>Air harp</button>
         </div>
         <div id="stepBar" class="step-bar" role="img" aria-label="16-step sequencer"></div>
       </div>
@@ -119,17 +118,17 @@
     <section class="dock" aria-label="Visualizer controls">
       <div class="dock-row">
         <div class="scene-nav">
-          <button id="btnPrev" aria-label="Previous scene" class="chip" type="button" title="Previous scene (←)">←</button>
-          <button id="sceneLabel" type="button" class="scene-label" title="Browse scenes (S)">
+          <button id="btnPrev" aria-label="Previous scene" class="chip" type="button" title="Previous scene (←)"><svg aria-hidden="true"><use href="assets/icons.svg#prev"/></svg></button>
+          <button id="sceneLabel" type="button" class="scene-label" aria-controls="drawerScenes" aria-expanded="false" title="Browse scenes (S)">
             <strong id="sceneName">Phosphor Chandelier</strong>
             <small id="sceneGroup">Mobiles · 1 of 12</small>
           </button>
-          <button id="btnNext" aria-label="Next scene" class="chip" type="button" title="Next scene (→)">→</button>
-          <button id="btnAuto" class="chip" type="button" title="Auto-advance (A)">Auto</button>
+          <button id="btnNext" aria-label="Next scene" class="chip" type="button" title="Next scene (→)"><svg aria-hidden="true"><use href="assets/icons.svg#next"/></svg></button>
+          <button id="btnAuto" class="chip" type="button" title="Auto-advance (A)" aria-label="Auto-advance scenes"><svg aria-hidden="true"><use href="assets/icons.svg#auto"/></svg>Auto</button>
         </div>
 
         <div class="now-playing">
-          <button id="btnPlayPause" class="chip" type="button" title="Play / Pause (Space)">Pause</button>
+          <button id="btnPlayPause" class="chip" type="button" title="Play / Pause (Space)"><svg aria-hidden="true"><use href="assets/icons.svg#pause"/></svg><span>Pause</span></button>
           <div class="np-meta">
             <div id="npTitle" class="title">Arcane Synth · Synthwave</div>
             <div id="npSub" class="sub">112 BPM · Normal</div>
@@ -139,18 +138,19 @@
             <div id="meterM" class="meter-bar m"></div>
             <div id="meterT" class="meter-bar t"></div>
           </div>
-          <input id="volSlider" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Master volume">
+          <button id="btnMute" class="chip" type="button" aria-label="Mute" title="Mute"><svg aria-hidden="true"><use href="assets/icons.svg#sound"/></svg></button>
+          <input id="volSlider" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Master volume" aria-valuetext="85%">
         </div>
       </div>
 
       <div class="dock-row dock-tools">
         <div class="controls-group">
-          <button id="btnBrowse" class="chip" type="button"><span class="wide">Scenes (S)</span><span class="narrow">Scenes</span></button>
-          <button id="btnSources" class="chip" type="button"><span class="wide">Sources &amp; radio</span><span class="narrow">Sources</span></button>
-          <button id="btnAudio" class="chip" type="button"><span class="wide">EQ &amp; Sync</span><span class="narrow">EQ</span></button>
-          <button id="btnPadsToggle" class="chip active" type="button" title="Toggle Sound Pads (K)"><span class="wide">Sound Pads (K)</span><span class="narrow">Pads</span></button>
-          <button id="btnPalette" class="chip" type="button" title="Cycle palette (P)"><span class="wide">Palette: Synthwave</span><span class="narrow">Palette</span></button>
-          <button id="btnFeel" class="chip" type="button" title="Cycle feel ([ / ])"><span class="wide">Feel: Normal</span><span class="narrow">Feel</span></button>
+          <button id="btnBrowse" class="chip" type="button" aria-controls="drawerScenes" aria-expanded="false" title="Browse scenes (S)"><svg aria-hidden="true"><use href="assets/icons.svg#grid"/></svg>Scenes</button>
+          <button id="btnSources" class="chip" type="button" aria-controls="drawerSources" aria-expanded="false"><svg aria-hidden="true"><use href="assets/icons.svg#wave"/></svg><span>Sources<span class="wide"> &amp; radio</span></span></button>
+          <button id="btnAudio" class="chip" type="button" aria-controls="drawerAudio" aria-expanded="false"><svg aria-hidden="true"><use href="assets/icons.svg#eq"/></svg><span>EQ<span class="wide"> &amp; sync</span></span></button>
+          <button id="btnPadsToggle" class="chip active" type="button" title="Toggle Sound Pads (K)" aria-controls="padDeck"><svg aria-hidden="true"><use href="assets/icons.svg#pads"/></svg>Pads</button>
+          <button id="btnPalette" class="chip" type="button" title="Cycle palette (P)"><span id="swatch" aria-hidden="true"></span><span><span class="wide">Palette · </span><span id="paletteName">Synthwave</span></span></button>
+          <button id="btnFeel" class="chip" type="button" title="Cycle feel ([ / ])"><svg aria-hidden="true"><use href="assets/icons.svg#feel"/></svg><span><span class="wide">Feel · </span><span id="feelName">Normal</span></span></button>
         </div>
       </div>
     </section>

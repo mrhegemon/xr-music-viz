@@ -259,6 +259,9 @@ dialog p { color:var(--muted); font-size:13px; padding:14px 22px }
 .group { padding:24px 0; border-top:1px solid var(--line) }
 .group ul { display:grid; grid-template-columns:repeat(3,1fr); gap:12px 24px; list-style:none; padding:0; color:#d9d8e1 }
 .entries { display:grid; gap:32px; max-width:740px; justify-items:start }
+.panel-preview { margin:0; min-width:0 }
+.panel-preview img { border-radius:16px }
+.panel-preview figcaption { color:var(--muted); font-size:14px; line-height:1.55; margin-top:10px }
 .entries h3 { margin-bottom:9px; font-size:22px }
 .entries p, .keys dd { font-size:17px; line-height:1.65; color:#c1c0ca }
 .entries p a { text-decoration:underline; text-underline-offset:4px; color:var(--accent) }

@@ -15,12 +15,12 @@ for page in docs.glob('*.html'):
         if url.startswith('https://mrhegemon.github.io/VibeViz/'):
             url = url.split('/VibeViz/', 1)[1]
         name = re.split('[?#]', url)[0]
-        if name.endswith(('.svg', '.css', '.webp', '.mp4', '.jpg')):
+        if name.endswith(('.svg', '.css', '.webp', '.mp4', '.jpg', '.png')):
             files.add(name)
 
 with ZipFile(target, 'w') as archive:
     for name in sorted(files):
-        binary = name.endswith(('.mp4', '.webp', '.woff2', '.jpg'))
+        binary = name.endswith(('.mp4', '.webp', '.woff2', '.jpg', '.png'))
         archive.write(docs / name, name, ZIP_STORED if binary else ZIP_DEFLATED)
     archive.write(root / 'LICENSE', 'LICENSE')
 print(f'Wrote {target} ({target.stat().st_size / 1e6:.1f} MB)')

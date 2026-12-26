@@ -79,12 +79,14 @@ namespace XrMusicViz.App
         bool _menuWasPressed;
         bool _hudStatusDirty = true;
         float _hudRefreshTimer;
-        float _palmSummonHold;
-        bool _palmSummoned;
-        float _stickCooldown;
-        bool _rightFlickWasPinching;
-        float _flickCooldown;
-        bool _airHarpActive;
+        PalmSummon _summon;
+        PinchCapture _leftPinch;
+        PinchCapture _rightPinch;
+        AirGesture _air;
+        StickStep _sceneStick;
+        StickStep _feelStick;
+        bool _leftBusy;
+        bool _rightBusy;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         bool _promoReelActive;
         bool _promoForceTether;
@@ -239,7 +241,7 @@ namespace XrMusicViz.App
 #endif
             if (_surface == DevicePresentation.Surface.Immersive && UserSettings.GetInt("flashNotice", 0) == 0)
             {
-                _worldHud.ShowNotice(HudCopy.FlashNotice, 12f);
+                _worldHud.ShowNotice("To reduce flashing, tap Feel until it reads Calm.", 12f);
                 UserSettings.SetInt("flashNotice", 1);
             }
 
@@ -343,6 +345,7 @@ namespace XrMusicViz.App
         {
             _source?.Stop();
             _arcaneMagic.Release();
+            _worldHud.Release();
             _padRig.Release();
             _ui?.Dispose();
         }
@@ -513,50 +516,14 @@ namespace XrMusicViz.App
             }
 
 #endif
-            // Dr. Strange Palm-Up Summon: hold left palm facing eyes to conjure/recenter the World HUD.
-            if (_handsPointer.Left.Tracked && _handsPointer.Left.PalmUpToHead && !_chandelier.IsManipulating)
-            {
-                _palmSummonHold += dt;
-                if (_palmSummonHold >= 0.42f && !_palmSummoned)
-                {
-                    _palmSummoned = true;
-                    _worldHud.SetUserHidden(false);
-                    _worldHud.SetVisible(true);
-                    _worldHud.RequestPlace();
-                    _worldHud.TriggerSummonBloom();
-                    _arcaneMagic.EmitBurst(_handsPointer.Left.PalmPosition, 14, 0.65f);
-                    MarkDirty();
-                }
-            }
-            else
-            {
-                _palmSummonHold = 0f;
-                _palmSummoned = false;
-            }
+            ref readonly var left = ref _handsPointer.Left;
+            ref readonly var right = ref _handsPointer.Right;
 
-            // Ergonomic controller thumbstick casting (right stick X = scene prev/next, left stick Y = feel).
-            if (_stickCooldown > 0f) _stickCooldown -= dt;
-            if (_stickCooldown <= 0f)
-            {
-                float rx = _handsPointer.Right.Thumbstick.x;
-                float ly = _handsPointer.Left.Thumbstick.y;
-                if (Mathf.Abs(rx) > 0.72f)
-                {
-                    ActivateVisual(_visualIndex + (rx > 0f ? 1 : -1));
-                    _arcaneMagic.EmitBurst(_handsPointer.Right.Position, 10, 0.55f);
-                    _stickCooldown = 0.38f;
-                }
-                else if (Mathf.Abs(ly) > 0.72f)
-                {
-                    CycleFeel(ly > 0f ? 1 : -1);
-                    _arcaneMagic.EmitBurst(_handsPointer.Left.Position, 8, 0.45f);
-                    _stickCooldown = 0.38f;
-                }
-            }
-
-            _chandelier.Tick(_handsPointer.Left, _handsPointer.Right, dt);
-
-            WorldSpaceHud.Action action = _worldHud.TickPoke(_handsPointer.Left, _handsPointer.Right, dt);
+            // A previously captured hand stays with its target through the release frame.
+            WorldSpaceHud.Action action = _worldHud.TickPoke(left, right, dt,
+                _leftPinch.BlockPanel, _rightPinch.BlockPanel);
+            bool leftPanel = _worldHud.LeftOverPanel;
+            bool rightPanel = _worldHud.RightOverPanel;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             // The capture script drives the sequence. Virtual touches only animate the HUD.
             if (_promoReelActive) action = WorldSpaceHud.Action.None;
@@ -572,10 +539,10 @@ namespace XrMusicViz.App
                     CycleSource();
                     break;
                 case WorldSpaceHud.Action.PreviousVisual:
-                    ActivateVisual(_visualIndex - 1);
+                    ChooseVisual(_visualIndex - 1);
                     break;
                 case WorldSpaceHud.Action.CycleVisual:
-                    ActivateVisual(_visualIndex + 1);
+                    ChooseVisual(_visualIndex + 1);
                     break;
                 case WorldSpaceHud.Action.ToggleHide:
                     _worldHud.SetUserHidden(true);
@@ -619,38 +586,13 @@ namespace XrMusicViz.App
 
             _padRig.FollowHud(_worldHud.Root);
             Palette activePalette = _palettes != null && _palettes.Length > 0 ? _palettes[_paletteIndex] : null;
-            _padRig.Tick(_handsPointer.Left, _handsPointer.Right, _arcaneSynth, _arcaneMagic, activePalette, dt,
-                allowInput: !_promoReelActive);
+            _padRig.Tick(left, right, _arcaneSynth, _arcaneMagic, activePalette, dt,
+                allowInput: !_promoReelActive,
+                blockLeft: leftPanel || _leftPinch.BlockPads,
+                blockRight: rightPanel || _rightPinch.BlockPads);
 
-            // Pinch-flick scene cast: brisk horizontal release in open air (away from HUD/pads/stage) conjures next/prev scene.
-            if (_flickCooldown > 0f) _flickCooldown -= dt;
-            bool rightOverUi = _worldHud.RightRayOnPanel || _padRig.RightRayOnPads || _chandelier.IsManipulating;
-            if (!_promoReelActive && _rightFlickWasPinching && !_handsPointer.Right.Pinching && !rightOverUi && _flickCooldown <= 0f && head != null)
-            {
-                float lateralSpeed = Vector3.Dot(_handsPointer.Right.Velocity, head.transform.right);
-                if (Mathf.Abs(lateralSpeed) > 0.95f)
-                {
-                    ActivateVisual(_visualIndex + (lateralSpeed > 0f ? 1 : -1));
-                    _arcaneMagic.EmitBurst(_handsPointer.Right.Position, 16, 0.78f);
-                    _flickCooldown = 0.55f;
-                }
-            }
-            _rightFlickWasPinching = _handsPointer.Right.Pinching;
-
-            // Dr. Strange Air Harp: pinch-hold right hand in open space while Arcane Synth / Pads are active.
-            _airHarpActive = false;
-            if (_arcaneSynth != null && (_source == _arcaneSynth || _padRig.Visible) && _handsPointer.Right.Tracked && _handsPointer.Right.Pinching && !rightOverUi && head != null)
-            {
-                Vector3 rel = _handsPointer.Right.Position - head.transform.position;
-                float pitch01 = Mathf.Clamp01((rel.y + 0.35f) / 0.75f);
-                float filter01 = Mathf.Clamp01(0.5f + Vector3.Dot(rel, head.transform.right) * 1.1f);
-                _arcaneSynth.SetAirHarp(true, pitch01, filter01);
-                _airHarpActive = true;
-            }
-            else
-            {
-                _arcaneSynth?.SetAirHarp(false, 0.5f, 0.5f);
-            }
+            // A scripted capture owns its placement, synth cues and virtual hands.
+            if (!_promoReelActive) TickGestures(head, dt, leftPanel, rightPanel, action);
 
             // Combine HUD + Pad Rig aim hits for curved golden Dr. Strange casting beams & reticles.
             Vector3 hudNormal = _worldHud.Root != null ? -_worldHud.Root.forward : Vector3.back;
@@ -667,11 +609,12 @@ namespace XrMusicViz.App
                 leftHit, leftTarget, leftNormal,
                 rightHit, rightTarget, rightNormal,
                 _chandelier.IsScaling || _promoForceTether,
-                _airHarpActive,
+                _air.HarpPlaying,
                 _analyzer?.Features,
                 activePalette,
                 dt);
 
+            _worldHud.SetLevels(_analyzer?.Features);
             _hudRefreshTimer -= dt;
             if (_hudStatusDirty || action != WorldSpaceHud.Action.None || _hudRefreshTimer <= 0f)
             {
@@ -681,11 +624,69 @@ namespace XrMusicViz.App
             }
         }
 
+        void TickGestures(Camera head, float dt, bool leftPanel, bool rightPanel, WorldSpaceHud.Action action)
+        {
+            ref readonly var left = ref _handsPointer.Left;
+            ref readonly var right = ref _handsPointer.Right;
+            var l = _leftPinch.Tick(left, leftPanel, _padRig.LeftOverPads, _chandelier.CanGrab(left));
+            var r = _rightPinch.Tick(right, rightPanel, _padRig.RightOverPads, _chandelier.CanGrab(right));
+
+            _chandelier.Tick(left, right, dt, l == PinchCapture.Target.Stage, r == PinchCapture.Target.Stage);
+            // Open-air pinches still feed the responsive creature scenes.
+            _leftBusy = leftPanel || _padRig.LeftOverPads || (l != PinchCapture.Target.None && l != PinchCapture.Target.Air);
+            _rightBusy = rightPanel || _padRig.RightOverPads || (r != PinchCapture.Target.None && r != PinchCapture.Target.Air);
+
+            bool busy = _chandelier.IsManipulating || _padRig.LeftOverPads || action != WorldSpaceHud.Action.None;
+            if (_summon.Tick(left, busy, dt))
+            {
+                _worldHud.SetUserHidden(false);
+                _worldHud.SetVisible(true);
+                _worldHud.RequestPlace();
+                _worldHud.TriggerSummonBloom();
+                _arcaneMagic.EmitBurst(left.PalmPosition, 14, 0.65f);
+                _hudStatusDirty = true;
+            }
+
+            bool harpAvailable = _arcaneSynth != null && _source == _arcaneSynth;
+            if (r == PinchCapture.Target.Air && (head == null || _chandelier.IsManipulating || (_air.HarpPlaying && !harpAvailable)))
+                r = _rightPinch.Cancel();
+            int swipe = _air.Tick(right, r,
+                head != null ? head.transform.right : Vector3.right, harpAvailable, dt);
+            if (_air.HarpPlaying && head != null && harpAvailable)
+            {
+                Vector3 rel = right.Position - head.transform.position;
+                float pitch = Mathf.Clamp01((rel.y + 0.35f) / 0.75f);
+                float tone = Mathf.Clamp01(0.5f + Vector3.Dot(rel, head.transform.right) * 1.1f);
+                _arcaneSynth.SetAirHarp(true, pitch, tone);
+            }
+            else _arcaneSynth?.SetAirHarp(false, 0.5f, 0.5f);
+
+            _worldHud.SetGestureHint(_chandelier.IsScaling ? "Move hands apart or together to resize"
+                : _chandelier.IsManipulating ? "Move the scene · Release to place"
+                : _summon.Pending ? "Keep left palm facing you to recenter"
+                : _padRig.LeftOverPads || _padRig.RightOverPads ? _padRig.Hint
+                : _air.Hint);
+
+            int scene = _sceneStick.Tick(right, right.Thumbstick.x);
+            int feel = _feelStick.Tick(left, left.Thumbstick.y);
+            if (action != WorldSpaceHud.Action.None || _chandelier.IsManipulating) return;
+            if (swipe != 0 || scene != 0)
+            {
+                ChooseVisual(_visualIndex + (swipe != 0 ? swipe : scene));
+                _arcaneMagic.EmitBurst(right.Position, 12, 0.65f);
+            }
+            else if (feel != 0)
+            {
+                CycleFeel(feel);
+                _arcaneMagic.EmitBurst(left.Position, 8, 0.45f);
+            }
+        }
+
         void PushCreatureHands()
         {
             if (_visual == null) return;
-            VisualHandPoint right = FromTip(_handsPointer.Right);
-            VisualHandPoint left = FromTip(_handsPointer.Left);
+            VisualHandPoint right = _rightBusy ? default : FromTip(_handsPointer.Right);
+            VisualHandPoint left = _leftBusy ? default : FromTip(_handsPointer.Left);
             if (!right.Active && !left.Active)
             {
                 right = FromScreenPointer();
@@ -717,15 +718,24 @@ namespace XrMusicViz.App
             }
 
             _worldHud.SetStatus(
-                _xrMode.ToString(),
+                _visualIndex + 1, _visuals.Length,
                 source,
                 _visual?.Name ?? "none",
                 _palettes != null && _palettes.Length > 0 ? _palettes[_paletteIndex].Name : "none",
                 _background.Mode.ToString(),
                 _chandelier.Pinned,
-                _handsPointer.HandsSubsystemActive,
-                CurrentMusicLine(),
+                _tempo.Bpm,
                 MusicReadout.FeelNames[MusicReadout.WrapFeel(_feelIndex)]);
+            int next = NextSourceIndex();
+            string nextName = next < 0 ? "None" : _sources[next] switch
+            {
+                ArcaneSynthInput _ => "Synth",
+                MicrophoneInput _ => "Mic",
+                LoopbackInput _ => "System",
+                SyntheticInput _ => "Silent",
+                _ => "Track"
+            };
+            _worldHud.SetNextInput(nextName);
             _worldHud.SetPadAndBeatState(_padRig.Visible, _source is ArcaneSynthInput synth && synth.BeatEnabled);
         }
         #endregion
@@ -791,7 +801,7 @@ namespace XrMusicViz.App
             RememberChoices();
         }
 
-        void CycleSource()
+        int NextSourceIndex()
         {
             for (int step = 1; step <= _sources.Count; step++)
             {
@@ -799,11 +809,15 @@ namespace XrMusicViz.App
                 int index = (_lastSourceChoice + step) % _sources.Count;
                 IAudioInput candidate = _sources[index];
                 if ((candidate is MicrophoneInput && !MicrophoneInput.PermissionGranted) || candidate.IsAvailable)
-                {
-                    ChooseSource(index);
-                    return;
-                }
+                    return index;
             }
+            return -1;
+        }
+
+        void CycleSource()
+        {
+            int next = NextSourceIndex();
+            if (next >= 0) ChooseSource(next);
         }
 
         /// <summary>Used by automation / recording scripts.</summary>

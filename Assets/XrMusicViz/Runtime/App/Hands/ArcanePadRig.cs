@@ -18,6 +18,11 @@ namespace XrMusicViz.App.Hands
         public const int PadCount = 8;
 
         static readonly string[] PadLabels = { "KICK", "SNARE", "HAT", "CLAP", "ROOT", "3RD", "5TH", "OCT" };
+        static readonly string[] Hints =
+        {
+            "Tap or pinch for kick drum", "Tap or pinch for snare", "Tap or pinch for hi-hat", "Tap or pinch for clap",
+            "Play the root chord", "Play the third", "Play the fifth", "Play one octave up", "Tap or pinch to change the beat pattern"
+        };
         static readonly Color DrumBase  = new Color(0.24f, 0.09f, 0.05f, 0.92f);
         static readonly Color DrumGlow  = new Color(1.0f, 0.54f, 0.16f, 1f);
         static readonly Color ChordBase = new Color(0.06f, 0.18f, 0.22f, 0.92f);
@@ -33,7 +38,6 @@ namespace XrMusicViz.App.Hands
             public float Glow;
             public float Ripple;
             public float Cooldown;
-            public bool Armed;
             public bool IsDrum;
         }
 
@@ -47,19 +51,23 @@ namespace XrMusicViz.App.Hands
         Renderer _grooveFace;
         TextMesh _grooveLabel;
         float _grooveCooldown;
-        bool _grooveArmed = true;
         float _grooveGlow;
+        int _shownGroove = -2;
 
         Material _padMat;
         Material _neonMat;
+        Mesh _hexMesh, _chipMesh;
         WaveNeonMesh _neon;
         Font _font;
         bool _visible;
-        bool _leftPinchWas;
-        bool _rightPinchWas;
+        PadPress _leftPress;
+        PadPress _rightPress;
 
         public Transform Root => _root;
         public bool Visible => _visible;
+        public string Hint { get; private set; }
+        public bool LeftOverPads { get; private set; }
+        public bool RightOverPads { get; private set; }
         public bool LeftRayOnPads { get; private set; }
         public Vector3 LeftRayTarget { get; private set; }
         public Vector3 LeftRayNormal { get; private set; }
@@ -80,8 +88,8 @@ namespace XrMusicViz.App.Hands
             _root = new GameObject("ArcanePadRig").transform;
             _root.SetParent(parent, false);
 
-            Mesh hexMesh = BuildHexMesh(PadRadius, Color.white);
-            Mesh chipMesh = BuildHexMesh(0.032f, Color.white);
+            _hexMesh = BuildHexMesh(PadRadius, Color.white);
+            _chipMesh = BuildHexMesh(0.032f, Color.white);
 
             // Curved ergonomic arc: 4 drum pads on the left (-36°..-10°), 4 synth chord pads on the right (+10°..+36°).
             float[] anglesDeg = { -35f, -26.5f, -18f, -9.5f, 9.5f, 18f, 26.5f, 35f };
@@ -102,7 +110,7 @@ namespace XrMusicViz.App.Hands
 
                 var cap = new GameObject("Cap").transform;
                 cap.SetParent(anchor, false);
-                cap.gameObject.AddComponent<MeshFilter>().sharedMesh = hexMesh;
+                cap.gameObject.AddComponent<MeshFilter>().sharedMesh = _hexMesh;
                 var mr = cap.gameObject.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = _padMat;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -120,7 +128,6 @@ namespace XrMusicViz.App.Hands
                     Face = mr,
                     Label = lbl,
                     Radius = PadRadius,
-                    Armed = true,
                     IsDrum = isDrum
                 };
             }
@@ -129,7 +136,7 @@ namespace XrMusicViz.App.Hands
             _grooveChip = new GameObject("BeatGrooveChip").transform;
             _grooveChip.SetParent(_root, false);
             _grooveChip.localPosition = new Vector3(0f, 0.006f, 0.01f);
-            _grooveChip.gameObject.AddComponent<MeshFilter>().sharedMesh = chipMesh;
+            _grooveChip.gameObject.AddComponent<MeshFilter>().sharedMesh = _chipMesh;
             _grooveFace = _grooveChip.gameObject.AddComponent<MeshRenderer>();
             _grooveFace.sharedMaterial = _padMat;
             _grooveFace.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -155,8 +162,10 @@ namespace XrMusicViz.App.Hands
             if (_root != null) _root.gameObject.SetActive(_visible);
             if (!_visible)
             {
-                LeftRayOnPads = false;
-                RightRayOnPads = false;
+                LeftOverPads = LeftRayOnPads = false;
+                RightOverPads = RightRayOnPads = false;
+                _leftPress = _rightPress = default;
+                Hint = string.Empty;
             }
         }
 
@@ -166,7 +175,8 @@ namespace XrMusicViz.App.Hands
         public void FollowHud(Transform hudRoot)
         {
             if (_root == null || hudRoot == null) return;
-            _root.position = hudRoot.TransformPoint(new Vector3(0f, -0.158f, -0.024f));
+            // Keep even the top row of lights clear of the controls during the panel's scale animation.
+            _root.position = hudRoot.position + hudRoot.rotation * new Vector3(0f, -WorldSpaceHud.PanelH * 0.5f - 0.075f, -0.024f);
             _root.rotation = hudRoot.rotation * Quaternion.Euler(14f, 0f, 0f);
         }
 
@@ -197,37 +207,34 @@ namespace XrMusicViz.App.Hands
             ArcaneHandsVisual magic,
             Palette palette,
             float dt,
-            bool allowInput = true)
+            bool allowInput = true,
+            bool blockLeft = false,
+            bool blockRight = false)
         {
             if (!_visible || _root == null) return;
             float stepDt = Mathf.Clamp(dt, 0f, 0.1f);
 
-            int rayL = RayHitPad(left, out bool onL, out Vector3 hitL, out Vector3 normL);
-            int rayR = RayHitPad(right, out bool onR, out Vector3 hitR, out Vector3 normR);
-            LeftRayOnPads = onL; LeftRayTarget = hitL; LeftRayNormal = normL;
-            RightRayOnPads = onR; RightRayTarget = hitR; RightRayNormal = normR;
-
-            bool clickL = left.Pinching && !_leftPinchWas;
-            bool clickR = right.Pinching && !_rightPinchWas;
-            _leftPinchWas = left.Pinching;
-            _rightPinchWas = right.Pinching;
+            Contact l = Sample(left, ref _leftPress, blockLeft);
+            Contact r = Sample(right, ref _rightPress, blockRight);
+            LeftOverPads = l.Hover >= 0;
+            RightOverPads = r.Hover >= 0;
+            int focus = RightOverPads ? r.Hover : l.Hover;
+            Hint = focus < 0 ? string.Empty : Hints[focus];
+            LeftRayOnPads = l.Ray; LeftRayTarget = l.Position; LeftRayNormal = l.Normal;
+            RightRayOnPads = r.Ray; RightRayTarget = r.Position; RightRayNormal = r.Normal;
 
             for (int i = 0; i < PadCount; i++)
             {
                 Pad p = _pads[i];
                 if (p.Cooldown > 0f) p.Cooldown -= stepDt;
 
-                float dL = PadDepth(p, left);
-                float dR = PadDepth(p, right);
-                float depth = Mathf.Max(dL, dR);
-                bool rayHover = rayL == i || rayR == i;
-                bool hover = rayHover || (depth > -0.06f && depth < 0.045f);
-                bool touching = depth >= -0.008f && depth < 0.045f;
-                bool hit = (touching && p.Armed) || (rayL == i && clickL) || (rayR == i && clickR);
+                bool hover = l.Hover == i || r.Hover == i;
+                bool touching = l.Touch == i || r.Touch == i;
+                bool hit = l.Strike == i || r.Strike == i;
 
                 if (allowInput && hit && p.Cooldown <= 0f)
                 {
-                    float speed = dL >= dR ? left.Velocity.magnitude : right.Velocity.magnitude;
+                    float speed = (l.Strike == i ? left : right).Velocity.magnitude;
                     float vel = Mathf.Clamp(0.65f + speed * 0.45f, 0.65f, 1.1f);
                     synth?.TriggerPad(i, vel);
                     p.Cooldown = 0.14f;
@@ -235,9 +242,6 @@ namespace XrMusicViz.App.Hands
                     p.Ripple = 1f;
                     magic?.EmitBurst(p.Anchor.position, 10, 0.45f + speed * 0.25f);
                 }
-
-                if (touching) p.Armed = false;
-                else if (depth < -0.016f) p.Armed = true;
 
                 p.Glow = Mathf.Max(0f, p.Glow - stepDt * 3.2f);
                 p.Ripple = Mathf.Max(0f, p.Ripple - stepDt * 2.2f);
@@ -264,11 +268,9 @@ namespace XrMusicViz.App.Hands
                 }
             }
 
-            // Center Beat Generator chip (cycles groove / toggles beat).
+            // The centre pad starts the next groove, even if the beat is currently off.
             if (_grooveCooldown > 0f) _grooveCooldown -= stepDt;
-            float gDepth = Mathf.Max(ChipDepth(_grooveChip, 0.032f, left), ChipDepth(_grooveChip, 0.032f, right));
-            bool gTouch = gDepth >= -0.008f && gDepth < 0.045f;
-            bool gClick = (gTouch && _grooveArmed) || (rayL == PadCount && clickL) || (rayR == PadCount && clickR);
+            bool gClick = l.Strike == PadCount || r.Strike == PadCount;
             if (allowInput && gClick && _grooveCooldown <= 0f && synth != null)
             {
                 synth.CycleGroove();
@@ -276,16 +278,17 @@ namespace XrMusicViz.App.Hands
                 _grooveGlow = 1f;
                 magic?.EmitBurst(_grooveChip.position, 12, 0.55f);
             }
-            if (gTouch) _grooveArmed = false;
-            else if (gDepth < -0.016f) _grooveArmed = true;
-
             _grooveGlow = Mathf.Max(0f, _grooveGlow - stepDt * 3f);
-            if (synth != null)
+            int groove = synth != null && synth.BeatEnabled ? synth.GrooveIndex : -1;
+            if (_shownGroove != groove)
             {
-                _grooveLabel.text = synth.BeatEnabled ? synth.GrooveName.ToUpperInvariant() : "BEAT OFF";
+                _shownGroove = groove;
+                _grooveLabel.text = groove < 0 ? "BEAT OFF" : synth.GrooveName.ToUpperInvariant();
             }
             Color chipGold = new Color(1.35f, 0.85f, 0.25f, 0.95f);
-            SetColor(_grooveFace, Color.Lerp(new Color(0.16f, 0.12f, 0.05f, 0.94f), chipGold, _grooveGlow * 0.7f));
+            bool chipHover = l.Hover == PadCount || r.Hover == PadCount;
+            SetColor(_grooveFace, Color.Lerp(new Color(0.16f, 0.12f, 0.05f, 0.94f), chipGold,
+                (chipHover ? 0.22f : 0f) + _grooveGlow * 0.7f));
             DrawPadRing(PadCount * 2, _grooveChip, 0.035f, chipGold * (0.75f + _grooveGlow), 0.0024f);
 
             // 16-step live Beat Generator LED strip arcing along the top edge of the pad deck.
@@ -318,12 +321,53 @@ namespace XrMusicViz.App.Hands
             }
         }
 
-        int RayHitPad(in HandsPointer.TipState tip, out bool onDeck, out Vector3 worldHit, out Vector3 worldNormal)
+        struct Contact
         {
-            onDeck = false;
+            public int Hover, Touch, Strike;
+            public bool Ray;
+            public Vector3 Position, Normal;
+        }
+
+        // Direct touch takes priority over an aim ray. Pick the closest centre in overlapping
+        // hit areas, so one finger can never play two neighbours or also switch the groove.
+        Contact Sample(in HandsPointer.TipState tip, ref PadPress press, bool blocked)
+        {
+            var contact = new Contact { Hover = -1, Touch = -1, Strike = -1 };
+            if (blocked || !tip.Tracked)
+            {
+                press = default;
+                return contact;
+            }
+
+            float best = float.PositiveInfinity;
+            float depth = float.NegativeInfinity;
+            for (int i = 0; i <= PadCount; i++)
+            {
+                Transform t = i < PadCount ? _pads[i].Anchor : _grooveChip;
+                Vector3 local = t.InverseTransformPoint(tip.Position);
+                float radius = (i < PadCount ? _pads[i].Radius : 0.032f) + 0.008f;
+                float radial = local.x * local.x + local.y * local.y;
+                if (local.z < -0.06f || local.z >= 0.045f || radial > radius * radius || radial >= best) continue;
+                best = radial;
+                depth = local.z;
+                contact.Hover = i;
+            }
+
+            if (depth >= -0.008f) contact.Touch = contact.Hover;
+            if (contact.Hover < 0 && tip.AimValid)
+            {
+                contact.Hover = RayHitPad(tip, out contact.Position, out contact.Normal);
+                contact.Ray = contact.Hover >= 0;
+            }
+
+            if (press.Tick(tip, depth)) contact.Strike = contact.Hover;
+            return contact;
+        }
+
+        int RayHitPad(in HandsPointer.TipState tip, out Vector3 worldHit, out Vector3 worldNormal)
+        {
             worldHit = Vector3.zero;
             worldNormal = Vector3.up;
-            if (!tip.Tracked || !tip.AimValid) return -1;
 
             int best = -1;
             float bestDist = 2.6f;
@@ -345,7 +389,6 @@ namespace XrMusicViz.App.Hands
                         {
                             bestDist = dist;
                             best = i;
-                            onDeck = true;
                             worldHit = t.TransformPoint(new Vector3(hit.x, hit.y, -0.003f));
                             worldNormal = -t.forward;
                         }
@@ -354,17 +397,6 @@ namespace XrMusicViz.App.Hands
             }
 
             return best;
-        }
-
-        static float PadDepth(in Pad p, in HandsPointer.TipState tip) => ChipDepth(p.Anchor, p.Radius, tip);
-
-        static float ChipDepth(Transform t, float radius, in HandsPointer.TipState tip)
-        {
-            if (!tip.Tracked || t == null) return float.NegativeInfinity;
-            Vector3 local = t.InverseTransformPoint(tip.Position);
-            float r = radius + 0.012f;
-            if (local.x * local.x + local.y * local.y > r * r) return float.NegativeInfinity;
-            return local.z;
         }
 
         TextMesh CreateText(string name, Transform parent, Vector3 localPos, float height)
@@ -381,6 +413,7 @@ namespace XrMusicViz.App.Hands
             var mr = go.GetComponent<MeshRenderer>();
             if (mr != null)
             {
+                if (_font != null) mr.sharedMaterial = _font.material;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.sortingOrder = 24;
             }
@@ -388,12 +421,14 @@ namespace XrMusicViz.App.Hands
             return tm;
         }
 
+        static MaterialPropertyBlock _colors;
+
         static void SetColor(Renderer r, Color c)
         {
             if (r == null) return;
-            var b = new MaterialPropertyBlock();
-            b.SetColor("_Color", c);
-            r.SetPropertyBlock(b);
+            _colors ??= new MaterialPropertyBlock();
+            _colors.SetColor("_Color", c);
+            r.SetPropertyBlock(_colors);
         }
 
         static Mesh BuildHexMesh(float radius, Color color)
@@ -424,6 +459,9 @@ namespace XrMusicViz.App.Hands
 
         public void Release()
         {
+            CreatureDraw.DestroyOwned(_hexMesh);
+            CreatureDraw.DestroyOwned(_chipMesh);
+            _hexMesh = _chipMesh = null;
             _neon?.Release();
             _neon = null;
             if (_neonMat != null) CreatureDraw.DestroyOwned(_neonMat);

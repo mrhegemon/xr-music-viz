@@ -36,6 +36,10 @@ The [native checks](../README.md#tests) use Unity **6000.3.14f1** and .NET **8**
 
 **Outstanding before release.** The Linux editor used flat rendering and simulated inputs. It logged missing native OpenXR support and an editor search-index exception during capture. Confirm tracking, camera, permission prompts, file selection and audio latency on hardware. Check signing, Apple exports and the merged Android permissions, including any added by XR packages. The owner still needs to review copies of the retired recordings in repository history.
 
+## Controls and gesture update
+
+The [interaction guide](ui/current.md) covers the redesigned player, headset panel and gesture tests. The desktop build now excludes headset startup settings that caused Unity serialization errors on Linux. The updated tests passed 72 EditMode cases, 6 PlayMode cases, 27 desktop input checks and 25 portrait input checks in the Linux player. The browser tests cover WebXR input lifecycles with simulated events. Headset comfort, aiming and timing still need the hardware pass below.
+
 ## 3. Prove the hardware experience
 
 Start with one current Quest build and one phone. Record device, OS, commit, frame-time percentiles, worn comfort, hand reach, controller fallback, microphone permission denial and recovery, interruption/resume, and a full scene tour. Check Calm during scene transitions and bright passages. Only promote device claims backed by that matrix. Hold store submission until the [release checklist](store/release.md) and signing checks pass.

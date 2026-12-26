@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 using XrMusicViz.Audio;
+using XrMusicViz.App.Hands;
 using XrMusicViz.Core;
 using XrMusicViz.Look;
 
@@ -132,13 +133,29 @@ namespace XrMusicViz.App
                 yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shoot("source-sheet", FullScreen(), lines, holdSeconds);
                 _ui.CloseSheets();
+                _ui.OpenHelp();
+                yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shoot("help-sheet", FullScreen(), lines, holdSeconds);
+                _ui.CloseSheets();
             }
 
             _uiCaptureHideScreen = true;
             _worldHud.SetVisible(true);
             MarkDirty();
             yield return new WaitForSecondsRealtime(0.6f);
+            // A flat orbit camera points above the anchored lectern. Frame the panel
+            // face-on for this diagnostic shot only. Never move it on a headset.
+            Camera view = Camera.main;
+            if (_surface == DevicePresentation.Surface.Flat && view != null)
+            {
+                float distance = Mathf.Max(WorldSpaceHud.PanelH, 0.4f / view.aspect) /
+                    (1.65f * Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad));
+                _worldHud.Root.SetPositionAndRotation(view.transform.position + view.transform.forward * distance,
+                    view.transform.rotation);
+                lines.Add("world-hud: flat preview, camera aligned");
+            }
             yield return Shoot("world-hud", WorldRectOrFull(), lines, holdSeconds);
+            _worldHud.RequestPlace();
             // Flat/phone: remaining shots are the on-screen panel. Immersive: they are the world HUD.
             _uiCaptureHideScreen = immersive;
             _worldHud.SetVisible(immersive);

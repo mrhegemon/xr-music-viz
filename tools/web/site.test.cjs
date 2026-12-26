@@ -151,7 +151,23 @@ function silence() {
     assert.equal(await text('btnPlayPause'),'Play');
     await page.click('#btnPlayPause');
     assert.equal(await text('btnPlayPause'),'Pause');
-    console.log('OK keyboard, scene picker, pause state');
+    assert.equal(await page.getAttribute('#btnPlayPause use','href'), 'assets/icons.svg#pause');
+    await page.focus('#volSlider');
+    await key('ArrowLeft');
+    const beforeMute = await page.inputValue('#volSlider');
+    await page.click('#btnMute');
+    assert.equal(await page.inputValue('#volSlider'), '0');
+    assert.equal(await page.getAttribute('#btnMute','aria-label'), 'Unmute');
+    assert.equal(await page.getAttribute('#btnMute use','href'), 'assets/icons.svg#mute');
+    await page.click('#btnMute');
+    assert.equal(await page.inputValue('#volSlider'), beforeMute);
+    assert.equal(await page.getAttribute('#btnMute','aria-label'), 'Mute');
+    await page.click('#btnBrowse');
+    assert.equal(await page.getAttribute('#sceneLabel','aria-expanded'), 'true');
+    assert.equal(await page.locator('.scene-tile[aria-pressed=true] .check:visible').count(), 1);
+    await key('Escape');
+    assert.equal(await page.getAttribute('#btnBrowse','aria-expanded'), 'false');
+    console.log('OK keyboard, scene picker, active markers, pause state and mute restoration');
     await page.click('#btnAudio');
     await page.focus('#eqLow');
     await key('ArrowRight');
@@ -180,6 +196,20 @@ function silence() {
     assert.match(await text('npTitle'),/Synth/);
     assert.equal(await text('btnPlayPause'),'Pause');
     console.log('OK denied mic, failed and valid silent local file, play/pause/restoration');
+    await key('Escape');
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [[320,630],[390,844],[568,320],[844,390],[721,740],[960,768],[1440,900]]) {
+      await page.setViewportSize({width, height});
+      const clipped = await page.evaluate(() =>
+        [...document.querySelectorAll('.hud-top button, .hud-bottom button')].filter(button => {
+          const box = button.getBoundingClientRect();
+          if (!box.width) return false;
+          return box.left < -0.5 || box.right > innerWidth + 0.5 || box.top < -0.5 || box.bottom > innerHeight + 0.5
+            || Math.round(box.width) < 44 || Math.round(box.height) < 44 || button.scrollWidth > button.clientWidth + 2;
+        }).map(button => button.id || button.className));
+      assert.deepEqual(clipped, [], 'Clipped or undersized player controls at '+width+'×'+height);
+    }
+    console.log('OK player buttons fit and have 44px targets in portrait, landscape and desktop layouts');
     assert.deepEqual(errors,[]);
     assert.deepEqual([...missing], []);
     console.log('OK no missing assets');

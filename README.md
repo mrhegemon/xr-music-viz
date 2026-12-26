@@ -10,6 +10,8 @@ Vibe Vision turns music into 3D visuals and lets you play an instrument inside t
 
 Open the player and choose **Start audio**. Drag to orbit, press **S** to browse scenes and **1–8** to strike the synth pads. Drop an audio file onto the canvas or choose **Sources** for microphone and radio. The browser analyzes local audio on your device. Radio connects directly to the selected station. Some scenes flash. You can enable Calm before starting.
 
+In the WebXR particle view, a quick pinch or trigger plays a chord. Left selects the previous palette and right selects the next one. With Arcane Synth, hold a tracked right pinch or trigger for about 0.3 seconds to play the harp. Move up for higher notes and sideways to change the tone.
+
 For a local preview run `python3 -m http.server 4317 --bind 127.0.0.1 --directory docs` from the repository root. Visit [localhost](http://127.0.0.1:4317/). See [website setup, checks and media capture](tools/web/README.md) and the [player guide](docs/guide.html).
 
 ### New edits
@@ -58,7 +60,7 @@ These controls apply to native builds. The [browser guide](docs/guide.html#short
 
 Click the scene name in the dock to browse, step through scenes or enable auto-advance. The dock shows the current audio source, estimated tempo and bass, mid and treble meters. Click the source name to change inputs. Open **Look** to change palette, backdrop and feel, recenter the view or pick a random scene.
 
-Play/pause toggles the synth beat or pauses an imported track. Volume controls their speaker output. Previous and next track become available once you open a local file.
+Play/pause toggles the synth beat or pauses an imported track. Volume controls their speaker output. The speaker button mutes and restores the previous level. When a local track is playing and there are at least two files, wider windows also show previous and next track buttons. Use the question mark to review controls.
 
 The dock fades away after 6 seconds without mouse movement and returns when you move the mouse. The hide button, or **H**, puts it away until you press **H** or click the **Controls** button that appears at the bottom right when you move the mouse. The dock stays up while a panel is open.
 
@@ -93,29 +95,33 @@ Calm, Normal and Live scale how strongly the scenes react. Calm switches off the
 
 ### Phone
 
-Tap the scene to hide or show the controls. They also fade away by themselves after a few seconds, so a tap often brings them back. A tap while the browser or a sheet is open only closes it. Without AR, drag to orbit and pinch to zoom. In the creature scenes a one-finger drag touches the creatures, so only the pinch moves the view there. In AR the scene is placed in front of the camera when the app starts and stays fixed in the room as you move the phone. **Look > Recentre view** brings it back in front of you and unpins it.
+Tap the scene to hide or show the controls. They also fade away by themselves after a few seconds, so a tap often brings them back. A tap while the browser or a sheet is open only closes it. Without AR, drag to orbit and pinch to zoom. In the creature scenes a one-finger drag touches the creatures, so only the pinch moves the view there. In AR the scene is placed in front of the camera when the app starts and stays fixed in the room as you move the phone. **Look > Recenter** brings it back in front of you and unpins it.
 
 ### Headset
 
-A world-anchored **VIBE VISION** control panel sits in front of you, a little below eye level: **Back, Next, Palette, Backdrop, Source, Feel, Recenter, Pin, Hide, Pads, Beat, Privacy**. Tracked hands and controllers project counter-rotating Eldritch rune mandalas, curved golden casting rays with spinning reticles, ember spark trails, and a two-hand energy tether when scaling a scene. Turn your left palm toward your eyes (~0.4 s) to summon or recenter the panel; flick a right-hand pinch left/right (or use the right controller thumbstick) to cast previous/next scene. Tap **Pads** to summon the curved 8-pad hexagonal VR Sound Pad deck (4 velocity-sensitive drums + 4 scale-locked harmonic chords + 16-step Beat Generator) and pinch-hold in open space to play the mid-air Arcane Harp. See [`docs/VR-INSTRUMENTS.md`](docs/VR-INSTRUMENTS.md).
+The **Vibe Vision** panel sits below eye level. Poke a button with your fingertip or controller tip, or aim at it and pinch, squeeze the grip or press the trigger. Pull back before the next poke. The bottom line describes the focused button. The upper right shows tracking for each hand or controller.
+
+![Unity preview of the panel with a scene thumbnail, audio meters and twelve labeled controls](docs/ui/images/controls-preview.png)
+
+*Flat Unity preview, aligned to the camera for inspection. The older simulator videos show the previous layout.*
 
 The panel stays where it is in the room. It moves back in front of you when you press **Recenter**, when you are more than 1.3 m from it, or when it is more than 75 cm below your eyes. The scene hangs about 1.2 m above your eyes and a little ahead, so you can see it without looking straight up. You can grab the scene with a pinch (hands) or the grip or trigger (controllers) when your fingertip or controller is within about 0.55 m sideways and 0.75 m up or down of its centre, and two hands scale it between 0.45 and 2.4 times. At the default placement the centre is about 1.2 m above your eyes. **Pin** switches grabbing off. **Recenter** unpins the scene and puts it back overhead.
 
 | Controller / Hand | Action |
 |---|---|
-| Left palm facing eyes (~0.4 s) | Summon or recenter the VIBE VISION World HUD with an Eldritch bloom |
-| Right pinch-flick (left / right) | Cast previous / next scene |
-| Right pinch-hold (open air) | Play the scale-quantized mid-air Arcane Harp (pitch Y, filter X) |
-| Two-hand pinch-grab | Stretch a braided energy tether to scale &amp; move the 3D scene |
-| Right thumbstick (left / right) | Previous / next scene |
-| Left thumbstick (up / down) | Cycle feel (`Calm`, `Normal`, `Live`) |
+| Left palm toward your eyes | Hold for 0.42 s to bring the panel back. Turn your palm away before summoning it again. |
+| Right pinch and short swipe | In open space, move 10 cm sideways and release within half a second. Left goes back one scene and right goes forward. |
+| Steady right pinch | With Arcane Synth active, hold in open space for about 0.28 s to start the harp. Move vertically for pitch and sideways for tone. Release to stop. |
+| Two hands on the scene | Pinch near the scene with both hands. Spread or bring them together to resize. |
+| Right thumbstick | Move left or right to step through scenes. Return to center before the next step. |
+| Left thumbstick | Move up or down to cycle feel between Calm, Normal and Live. |
 | Right A / B | Next source / next scene |
 | Left X / Y | Next palette / next backdrop |
 | Menu (left controller) | Bring the panel back if it is hidden, otherwise put the scene back overhead. The scene does not move while it is pinned |
 
-The panel reads hands while the hand-tracking subsystem is running and controllers while it is not. The word in its top-right corner says which. With controllers, aim at a button and pull the grip or trigger, or touch it with the controller tip. A, B, X, Y and Menu work either way. How the switch behaves on a real headset is not recorded.
+Each side prefers a tracked hand and can fall back to a tracked controller. After losing tracking, release a held pinch or trigger before trying again. A pinch that begins over the panel, a pad or the sculpture stays with it until release.
 
-On a headset, **Back**, **Next** and **B** step through scenes. **Source** cycles inputs, including Arcane Synth and Silent. Selecting the microphone can trigger an Android permission prompt. Use the headset’s own volume control.
+**Audio** shows the next input, which can require permission. **Beat** toggles the synth rhythm. **Pads** opens the eight-pad instrument. Use the headset volume buttons for output. See the [interaction guide](docs/ui/current.md) and [instrument notes](docs/VR-INSTRUMENTS.md).
 
 ## Scenes
 

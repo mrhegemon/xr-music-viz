@@ -1,6 +1,7 @@
 // Vibe Vision Web — Main Controller, UI Bindings, Keyboard Shortcuts & WebXRVR Session
 import { VibeAudioEngine, GROOVES, SCALES, PAD_META, RADIO_PRESETS } from './synth.js';
 import { VibeSceneRenderer, SCENES, PALETTES } from './scenes.js';
+import { bindXrGestures } from './xr-gestures.js';
 
 const FEELS = [
   { name: 'Calm',   gain: 0.55, calm: true },
@@ -9,6 +10,12 @@ const FEELS = [
 ];
 
 const $ = (id) => document.getElementById(id);
+
+function setButton(id, text, icon) {
+  const button = $(id);
+  button.querySelector('span').textContent = text;
+  if (icon) button.querySelector('use').setAttribute('href', 'assets/icons.svg#' + icon);
+}
 
 const canvas = $('stage');
 const audio = new VibeAudioEngine();
@@ -46,7 +53,7 @@ function syncHudMetrics() {
 }
 
 function loadPrefs() {
-  $('padDeck').classList.toggle('collapsed', window.innerWidth <= 720);
+  $('padDeck').classList.toggle('collapsed', window.innerWidth <= 720 || window.innerHeight <= 660);
   try {
     const saved = JSON.parse(localStorage.getItem('vibevision.web.prefs') || '{}');
     if (typeof saved.scene === 'number' && SCENES[saved.scene]) renderer.sceneIndex = saved.scene;
@@ -93,7 +100,8 @@ function setTheme(light, persist = true) {
   loop.still = false;
   renderer.lightTheme = !!light;
   document.body.classList.toggle('theme-light', renderer.lightTheme);
-  $('btnTheme').textContent = renderer.lightTheme ? 'Dark' : 'Light';
+  setButton('btnTheme', light ? 'Dark' : 'Light', light ? 'moon' : 'sun');
+  $('btnTheme').setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
   if (persist) savePrefs();
 }
 
@@ -182,13 +190,17 @@ function updateHudLabels() {
   $('startCalm').setAttribute('aria-pressed', renderer.calmMode);
   $('sceneName').textContent = sc.name;
   $('sceneGroup').textContent = `${sc.group} · ${renderer.sceneIndex + 1} of ${SCENES.length}`;
-  $('btnPalette').innerHTML = `<span class="wide">Palette: ${PALETTES[renderer.paletteIndex].name}</span><span class="narrow">Palette</span>`;
-  $('btnFeel').innerHTML = `<span class="wide">Feel: ${FEELS[feelIndex].name}</span><span class="narrow">Feel</span>`;
+  const palette = PALETTES[renderer.paletteIndex];
+  $('paletteName').textContent = palette.name;
+  $('btnPalette').setAttribute('aria-label', 'Change palette, current palette ' + palette.name);
+  $('swatch').style.background = `conic-gradient(${palette.colors.join(', ')}, ${palette.colors[0]})`;
+  $('feelName').textContent = FEELS[feelIndex].name;
+  $('btnFeel').setAttribute('aria-label', 'Change feel, current feel ' + FEELS[feelIndex].name);
   const toggles = {
     btnAuto: autoAdvance,
     btnBeat: audio.beatEnabled && audio.sourceMode === 'synth',
     btnHarp: harpMode,
-    btnBitExact: audio.eqBypassed,
+    btnBitExact: !audio.eqBypassed && !audio.radioCorsFallback,
     srcSynth: audio.sourceMode === 'synth',
     srcMic: audio.sourceMode === 'mic' && audio.playing,
     srcFile: audio.sourceMode === 'file',
@@ -197,17 +209,27 @@ function updateHudLabels() {
     $(id).classList.toggle('active', on);
     $(id).setAttribute('aria-pressed', on);
   }
-  $('btnPlayPause').textContent = audio.playing ? 'Pause' : 'Play';
-  $('btnBeat').textContent = audio.beatEnabled ? 'Beat: On' : 'Beat: Off';
-  $('btnGroove').textContent = `Groove: ${GROOVES[audio.grooveIndex].name}`;
-  $('btnScale').textContent = `Scale: ${SCALES[audio.scaleIndex].name}`;
+  setButton('btnPlayPause', audio.playing ? 'Pause' : 'Play', audio.playing ? 'pause' : 'play');
+  setButton('btnBeat', audio.sourceMode !== 'synth' ? 'Start synth' : toggles.btnBeat ? 'Beat on' : 'Beat off');
+  setButton('btnGroove', GROOVES[audio.grooveIndex].name);
+  setButton('btnScale', SCALES[audio.scaleIndex].name);
+  $('btnGroove').setAttribute('aria-label', 'Change groove, current groove ' + GROOVES[audio.grooveIndex].name);
+  $('btnScale').setAttribute('aria-label', 'Change scale, current scale ' + SCALES[audio.scaleIndex].name);
+  setButton('btnBitExact', audio.radioCorsFallback ? 'EQ unavailable' : audio.eqBypassed ? 'EQ off' : 'EQ on');
+  for (const [i, item] of [...$('radioList').children].entries()) {
+    const selected = audio.sourceMode === 'radio' && audio.nowPlaying === 'Radio · ' + RADIO_PRESETS[i].name;
+    item.classList.toggle('active', selected);
+    item.setAttribute('aria-pressed', selected);
+  }
   const padsVisible = !$('padDeck').classList.contains('collapsed');
   $('btnPadsToggle').classList.toggle('active', padsVisible);
   $('btnPadsToggle').setAttribute('aria-expanded', padsVisible);
   for (const id of ['eqLow', 'eqMid', 'eqHigh', 'btnBitExact']) {
     $(id).disabled = audio.radioCorsFallback;
   }
-  $('npTitle').textContent = audio.nowPlaying;
+  // The groove already has a dedicated control. Keep the input name readable on phones.
+  $('npTitle').textContent = audio.sourceMode === 'synth' ? 'Arcane Synth' : audio.nowPlaying;
+  $('npTitle').title = audio.nowPlaying;
   canvas.classList.toggle('harp-mode', harpMode);
   syncHudMetrics();
 }
@@ -273,7 +295,7 @@ function renderSceneGrid() {
     tile.type = 'button';
     tile.className = 'scene-tile' + (idx === renderer.sceneIndex ? ' active' : '');
     tile.setAttribute('aria-pressed', idx === renderer.sceneIndex);
-    tile.innerHTML = `<img loading="lazy" src="media/scenes/${sc.id}.webp" alt=""><strong>${sc.name}</strong><small>${sc.group}</small>`;
+    tile.innerHTML = `<img loading="lazy" src="media/scenes/${sc.id}.webp" alt=""><strong>${sc.name}</strong><small>${sc.group}</small><svg class="check" aria-hidden="true"><use href="assets/icons.svg#check"/></svg>`;
     tile.addEventListener('click', () => {
       setScene(idx);
       toggleDrawer(null);
@@ -289,7 +311,9 @@ function renderRadioPresets() {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'radio-item';
-    item.innerHTML = `<strong>${st.name}</strong><small>${st.note}</small>`;
+    item.innerHTML = `<strong>${st.name}</strong><small>${st.note}</small>
+      <svg class="station-action" aria-hidden="true"><use href="assets/icons.svg#play"/></svg>
+      <svg class="check" aria-hidden="true"><use href="assets/icons.svg#check"/></svg>`;
     item.addEventListener('click', () => playStation(st.url, st.name));
     list.appendChild(item);
   }
@@ -375,6 +399,11 @@ window.addEventListener('drop', ev => {
 $('btnStart').addEventListener('click', unlockAndStart);
 $('startCalm').addEventListener('click', () => setFeel(renderer.calmMode ? 1 : 0));
 $('btnFullscreen').hidden = !document.fullscreenEnabled;
+document.addEventListener('fullscreenchange', () => {
+  const full = !!document.fullscreenElement;
+  setButton('btnFullscreen', full ? 'Exit fullscreen' : 'Fullscreen', full ? 'shrink' : 'expand');
+  $('btnFullscreen').setAttribute('aria-label', full ? 'Exit fullscreen' : 'Enter fullscreen');
+});
 $('btnPrev').addEventListener('click', () => setScene(renderer.sceneIndex - 1));
 $('btnNext').addEventListener('click', () => setScene(renderer.sceneIndex + 1));
 $('sceneLabel').addEventListener('click', () => toggleDrawer('drawerScenes'));
@@ -411,9 +440,18 @@ $('btnPlayPause').addEventListener('click', async () => {
   updateHudLabels();
 });
 
-$('volSlider').addEventListener('input', (ev) => {
-  audio.setVolume(parseFloat(ev.target.value));
-});
+let audibleVolume = audio.volume;
+function setVolume(value) {
+  if (value > 0) audibleVolume = value;
+  audio.setVolume(value);
+  $('volSlider').value = value;
+  $('volSlider').setAttribute('aria-valuetext', Math.round(value * 100) + '%');
+  $('btnMute').title = value ? 'Mute' : 'Unmute';
+  $('btnMute').setAttribute('aria-label', $('btnMute').title);
+  $('btnMute').querySelector('use').setAttribute('href', value ? 'assets/icons.svg#sound' : 'assets/icons.svg#mute');
+}
+$('volSlider').addEventListener('input', ev => setVolume(ev.target.valueAsNumber));
+$('btnMute').addEventListener('click', () => setVolume(audio.volume ? 0 : audibleVolume));
 
 $('btnPadsToggle').addEventListener('click', () => {
   if (activeDrawer && window.innerWidth <= 720) toggleDrawer(null);
@@ -566,6 +604,9 @@ let xrSupported = false;
 let xrRendering = false;
 async function checkWebXr() {
   const btn = $('btnVr');
+  if (matchMedia('(pointer:coarse)').matches) {
+    $('interactionHint').textContent = 'Drag to orbit · Tap Pads to play after starting audio';
+  }
   if (!navigator.xr) {
     btn.title = 'Open this page in Meta Quest Browser or another WebXR headset browser to step inside VR';
     return;
@@ -574,7 +615,9 @@ async function checkWebXr() {
     xrSupported = await navigator.xr.isSessionSupported('immersive-vr');
     if (xrSupported) {
       btn.classList.add('vr-ready');
-      btn.innerHTML = '<span class="wide">Enter VR</span><span class="narrow">VR</span>';
+      setButton('btnVr', 'Enter VR');
+      btn.setAttribute('aria-label', 'Enter VR');
+      $('interactionHint').textContent = 'Pinch or press a trigger for color. Left goes back, right goes forward. With Synth, hold right and move up or down to play the harp.';
       btn.title = 'Launch immersive stereoscopic WebXR mode right in your headset browser';
     }
   } catch {}
@@ -603,11 +646,10 @@ async function startWebXrSession() {
   session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
   const refSpace = await session.requestReferenceSpace('local-floor').catch(() => session.requestReferenceSpace('local'));
 
-  // Pinch / trigger in WebXR steps to next palette & triggers a harmonic chord!
-  session.addEventListener('select', () => {
-    setPalette(renderer.paletteIndex + 1);
+  const updateGestures = bindXrGestures(session, refSpace, audio, direction => {
+    setPalette(renderer.paletteIndex + direction);
     audio.triggerPad(4 + (renderer.paletteIndex % 4), 0.9);
-  });
+  }, () => renderer.pointer.harp);
 
   // Minimal high-FPS stereoscopic 3D particle-chandelier shader in WebXR
   const vs = `attribute vec3 aPos; attribute vec3 aCol; uniform mat4 uProj; uniform mat4 uView; uniform float uSize; varying vec3 vCol;
@@ -638,6 +680,8 @@ async function startWebXrSession() {
   let lastT = performance.now();
   const onFrame = (t, frame) => {
     session.requestAnimationFrame(onFrame);
+    const pose = frame.getViewerPose(refSpace);
+    updateGestures(t, frame, pose);
     const dt = Math.min(0.05, (t - lastT) * 0.001);
     lastT = t;
     const feel = FEELS[feelIndex];
@@ -666,7 +710,6 @@ async function startWebXrSession() {
       }
     }
 
-    const pose = frame.getViewerPose(refSpace);
     if (!pose) return;
     const layer = session.renderState.baseLayer;
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);

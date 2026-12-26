@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Icon = XrMusicViz.App.Ui.UiIcon.Kind;
 using UnityEngine;
 using XrMusicViz.Core;
 using XrMusicViz.Visuals;
@@ -45,34 +47,45 @@ namespace XrMusicViz.App.Hands
             public Action Action;
             public float CoolDown;
             public float Glow;
-            public bool Armed;
+            public TextMesh Detail;
+            public Renderer Symbol;
+            public bool EnabledState;
+            public int Appearance;
+            public string Hint;
         }
 
         // Panel geometry in metres, panel-local: +x right, +y up, -z toward the user.
-        const float PanelW = 0.36f;
-        const float PanelH = 0.248f;
-        const float BtnW = 0.078f;
-        const float BtnH = 0.03f;
-        const float HoverDepth = 0.07f;   // fingertip this close in front of a plate lights it
-        const float PressDepth = 0.003f;  // fingertip within this of the surface (or through it) presses
+        const float PanelW = 0.394f;
+        public const float PanelH = 0.262f;
+        const float BtnW = 0.086f;
+        const float BtnH = 0.043f;
+        const float HoverDepth = 0.07f;
+        const float PressDepth = 0.003f;
         const float Distance = 0.48f;
         const float Drop = 0.26f;
         const float Tilt = 22f;
 
-        static readonly Color PanelColor = new Color(0.010f, 0.012f, 0.022f, 0.995f);
-        static readonly Color RimColor = new Color(1.0f, 0.64f, 0.16f, 0.92f);
-        static readonly Color BtnColor = new Color(0.07f, 0.11f, 0.17f, 1f);
-        static readonly Color BtnHover = new Color(0.28f, 0.22f, 0.11f, 1f);
-        static readonly Color BtnPress = new Color(1.0f, 0.66f, 0.18f, 1f);
-        static readonly Color LabelDim = new Color(0.58f, 0.66f, 0.74f, 1f);
-        static readonly Color ValueText = new Color(0.96f, 0.97f, 0.98f, 1f);
+        static readonly Color PanelColor = new Color(0.022f, 0.035f, 0.065f, 1f);
+        static readonly Color RimColor = new Color(0.36f, 0.52f, 0.61f, 0.95f);
+        static readonly Color BtnColor = new Color(0.105f, 0.141f, 0.204f);
+        static readonly Color BtnHover = new Color(0.24f, 0.29f, 0.37f);
+        static readonly Color BtnPress = new Color(0.99f, 0.74f, 0.31f);
+        static readonly Color ActiveColor = new Color(0.07f, 0.29f, 0.30f);
+        static readonly Color Mint = new Color(0.46f, 0.97f, 0.87f);
+        static readonly Color LabelDim = new Color(0.70f, 0.77f, 0.86f);
+        static readonly Color ValueText = new Color(0.96f, 0.97f, 0.99f);
 
         Transform _root;
-        TextMesh[] _values = Array.Empty<TextMesh>();
-        TextMesh _music;
+        TextMesh _title, _scene, _source, _tempo;
         TextMesh _handsLine;
         TextMesh _notice;
         float _noticeLeft;
+        string _gestureHint;
+        string _visual;
+        Renderer _preview;
+        readonly Transform[] _meters = new Transform[3];
+        readonly List<UnityEngine.Object> _owned = new List<UnityEngine.Object>();
+        readonly HudIconMesh _icons = new HudIconMesh();
         Material _panelMat;
         Material _rimMat;
         Material _tipMat;
@@ -127,51 +140,45 @@ namespace XrMusicViz.App.Hands
             MakePlate("Panel", _root, PanelW + 0.004f, PanelH + 0.004f, 0.018f, RimColor, 0.0006f, _rimMat, 19);
             MakePlate("Panel Fill", _root, PanelW, PanelH, 0.016f, PanelColor, 0f, _panelMat, 20);
 
-            float top = PanelH * 0.5f;
-            float left = -PanelW * 0.5f + 0.018f;
-            TextMesh title = CreateText("Title", _root, new Vector3(left, top - 0.016f, -0.002f), 0.011f, TextAnchor.MiddleLeft);
-            title.text = "VIBE VISION";
-            title.color = new Color(0.6f, 0.9f, 0.86f, 1f);
-            _handsLine = CreateText("Hands", _root, new Vector3(PanelW * 0.5f - 0.018f, top - 0.016f, -0.002f), 0.009f, TextAnchor.MiddleRight);
+            const float left = -0.182f;
+            _title = CreateText("Title", _root, new Vector3(left, 0.114f, 0f), 0.0125f, TextAnchor.MiddleLeft);
+            _title.color = Mint;
+            _title.fontStyle = FontStyle.Bold;
+            _handsLine = CreateText("Tracking", _root, new Vector3(-left, 0.114f, 0f), 0.0115f, TextAnchor.MiddleRight);
             _handsLine.color = LabelDim;
 
-            string[] labels = { "Source", "Scene", "Palette", "Backdrop" };
-            _values = new TextMesh[labels.Length];
-            for (int i = 0; i < labels.Length; i++)
+            _preview = MakePlate("Scene preview", _root, 0.072f, 0.045f, 0.006f, Color.white, -0.003f, _panelMat, 21);
+            _preview.transform.localPosition = new Vector3(left + 0.036f, 0.075f, 0.002f);
+            _scene = CreateText("Scene", _root, new Vector3(-0.098f, 0.085f, 0f), 0.020f, TextAnchor.MiddleLeft);
+            _scene.fontStyle = FontStyle.Bold;
+            _source = CreateText("Now playing", _root, new Vector3(-0.098f, 0.063f, 0f), 0.013f, TextAnchor.MiddleLeft);
+            _source.color = LabelDim;
+            _tempo = CreateText("Tempo", _root, new Vector3(0.182f, 0.063f, 0f), 0.012f, TextAnchor.MiddleRight);
+            _tempo.color = Mint;
+            for (int i = 0; i < _meters.Length; i++)
             {
-                float y = top - 0.04f - i * 0.016f;
-                TextMesh l = CreateText(labels[i] + " Label", _root, new Vector3(left, y, -0.002f), 0.011f, TextAnchor.MiddleLeft);
-                l.text = labels[i];
-                l.color = LabelDim;
-                _values[i] = CreateText(labels[i] + " Value", _root, new Vector3(left + 0.068f, y, -0.002f), 0.011f, TextAnchor.MiddleLeft);
-                _values[i].color = ValueText;
+                _meters[i] = MakePlate("Level " + i, _root, 0.007f, 0.022f, 0.002f, Mint, -0.003f, _panelMat, 21).transform;
             }
 
-            _music = CreateText("Music", _root, new Vector3(left, top - 0.108f, -0.002f), 0.009f, TextAnchor.MiddleLeft);
-            _music.color = LabelDim;
-            _notice = CreateText("Notice", _root, new Vector3(0f, top - 0.124f, -0.002f), 0.008f, TextAnchor.MiddleCenter);
+            _notice = CreateText("Hint", _root, new Vector3(0f, -0.118f, 0f), 0.0115f, TextAnchor.MiddleCenter);
             _notice.color = LabelDim;
-            _notice.gameObject.SetActive(false);
+            _notice.text = "";
 
-            _btnMesh = RoundedRect(BtnW, BtnH, 0.008f, Color.white);
-            float rowA = -PanelH * 0.5f + 0.086f;
-            float rowB = -PanelH * 0.5f + 0.05f;
-            float rowC = -PanelH * 0.5f + 0.016f;
-            float step = BtnW + 0.006f;
+            _btnMesh = RoundedRect(BtnW, BtnH, 0.007f, Color.white);
             _buttons = new[]
             {
-                MakeButton("Back", Action.PreviousVisual, new Vector3(-1.5f * step, rowA, 0f)),
-                MakeButton("Next", Action.CycleVisual, new Vector3(-0.5f * step, rowA, 0f)),
-                MakeButton("Palette", Action.CyclePalette, new Vector3(0.5f * step, rowA, 0f)),
-                MakeButton("Backdrop", Action.CycleBackground, new Vector3(1.5f * step, rowA, 0f)),
-                MakeButton("Source", Action.CycleSource, new Vector3(-1.5f * step, rowB, 0f)),
-                MakeButton("Feel", Action.CycleFeel, new Vector3(-0.5f * step, rowB, 0f)),
-                MakeButton("Recenter", Action.Recenter, new Vector3(0.5f * step, rowB, 0f)),
-                MakeButton("Pin", Action.TogglePin, new Vector3(1.5f * step, rowB, 0f)),
-                MakeButton("Hide", Action.ToggleHide, new Vector3(-1.5f * step, rowC, 0f)),
-                MakeButton("Pads", Action.TogglePads, new Vector3(-0.5f * step, rowC, 0f)),
-                MakeButton("Beat", Action.ToggleBeat, new Vector3(0.5f * step, rowC, 0f)),
-                MakeButton("Privacy", Action.OpenPrivacyPolicy, new Vector3(1.5f * step, rowC, 0f))
+                MakeButton(0, "Previous", Action.PreviousVisual, Icon.Back, "Previous scene"),
+                MakeButton(1, "Next", Action.CycleVisual, Icon.Forward, "Next scene"),
+                MakeButton(2, "Palette", Action.CyclePalette, Icon.Palette, "Change the scene colors"),
+                MakeButton(3, "Backdrop", Action.CycleBackground, Icon.Landscape, "Change the background"),
+                MakeButton(4, "Audio", Action.CycleSource, Icon.Note, "Switch to the next audio input"),
+                MakeButton(5, "Feel", Action.CycleFeel, Icon.Sliders, "Change intensity · Calm reduces flashes"),
+                MakeButton(6, "Pads", Action.TogglePads, Icon.Pads, "Show or hide the synth drum and chord pads"),
+                MakeButton(7, "Beat", Action.ToggleBeat, Icon.Pulse, "Start or stop the synth beat"),
+                MakeButton(8, "Recenter", Action.Recenter, Icon.Target, "Bring the panel back and reset the scene"),
+                MakeButton(9, "Pin", Action.TogglePin, Icon.Lock, "Lock or unlock the scene position"),
+                MakeButton(10, "Hide", Action.ToggleHide, Icon.EyeOff, "Show again with your left palm or Menu"),
+                MakeButton(11, "Privacy", Action.OpenPrivacyPolicy, Icon.Privacy, "Open the privacy policy in your browser")
             };
 
             _tipMesh = RoundedRect(1f, 1f, 0.5f, Color.white);
@@ -205,47 +212,89 @@ namespace XrMusicViz.App.Hands
             if (_root != null) _root.gameObject.SetActive(_visible);
             if (!_visible)
             {
+                _leftInput = _rightInput = default;
+                LeftOverPanel = RightOverPanel = LeftRayOnPanel = RightRayOnPanel = false;
+                if (_leftRay != null) _leftRay.gameObject.SetActive(false);
+                if (_rightRay != null) _rightRay.gameObject.SetActive(false);
+                if (_leftCursor != null) _leftCursor.gameObject.SetActive(false);
+                if (_rightCursor != null) _rightCursor.gameObject.SetActive(false);
                 if (_leftTip != null) _leftTip.gameObject.SetActive(false);
                 if (_rightTip != null) _rightTip.gameObject.SetActive(false);
             }
         }
 
-        /// <summary>Bring the panel back in front of the user on the next head update.</summary>
         public void ShowNotice(string text, float seconds)
         {
             if (_notice == null) return;
             _notice.text = text ?? string.Empty;
             _noticeLeft = seconds;
-            _notice.gameObject.SetActive(!string.IsNullOrEmpty(text) && seconds > 0f);
         }
 
         public void RequestPlace() => _placed = false;
+        public void SetGestureHint(string hint) => _gestureHint = hint;
 
-        public void SetPadAndBeatState(bool padsOpen, bool beatOn)
+        void SetDetail(Action action, string detail, bool active = false)
         {
             for (int i = 0; i < _buttons.Length; i++)
             {
-                if (_buttons[i].Label == null) continue;
-                if (_buttons[i].Action == Action.TogglePads) _buttons[i].Label.text = padsOpen ? "Pads On" : "Pads";
-                else if (_buttons[i].Action == Action.ToggleBeat) _buttons[i].Label.text = beatOn ? "Beat On" : "Beat";
+                ref Button b = ref _buttons[i];
+                if (b.Action != action) continue;
+                b.EnabledState = active;
+                b.Detail.text = detail;
+
+                b.Label.transform.localPosition = new Vector3(-0.012f, 0.007f, -0.002f);
+                if (action == Action.TogglePin) b.Label.text = active ? "Unpin" : "Pin";
+                break;
             }
         }
 
-        public void SetStatus(string mode, string source, string visual, string palette, string background, bool pinned, bool handsActive, string music, string feel)
-        {
-            if (_values.Length < 4) return;
-            _values[0].text = HudCopy.Fit(source, 30);
-            _values[1].text = HudCopy.Fit(visual, 30);
-            _values[2].text = HudCopy.Fit(palette, 30);
-            _values[3].text = HudCopy.Fit(background, 18) + (pinned ? "  ·  pinned" : "");
-            _music.text = HudCopy.Fit(music, 46);
-            _handsLine.text = handsActive ? "hands" : "controllers";
+        public void SetNextInput(string name) => SetDetail(Action.CycleSource, "Next: " + name);
 
-            for (int i = 0; i < _buttons.Length; i++)
+        public void SetPadAndBeatState(bool padsOpen, bool beatOn)
+        {
+            SetDetail(Action.TogglePads, padsOpen ? "Open" : "Closed", padsOpen);
+            SetDetail(Action.ToggleBeat, beatOn ? "Playing" : "Off", beatOn);
+        }
+
+        public void SetStatus(int number, int total, string source, string visual, string palette, string background,
+            bool pinned, int bpm, string feel)
+        {
+            if (_scene == null) return;
+            if (_visual != visual)
             {
-                if (_buttons[i].Label == null) continue;
-                if (_buttons[i].Action == Action.TogglePin) _buttons[i].Label.text = pinned ? "Unpin" : "Pin";
-                else if (_buttons[i].Action == Action.CycleFeel) _buttons[i].Label.text = string.IsNullOrEmpty(feel) ? "Feel" : HudCopy.Fit(feel, 9);
+                _visual = visual;
+                _title.text = $"VIBE VISION     /     SCENE {number:00} OF {total}";
+                _scene.text = HudCopy.Fit(visual, 28);
+                _scene.characterSize = 0.020f / 11.5f;
+                float width = _scene.GetComponent<Renderer>().localBounds.size.x;
+                if (width > 0.232f) _scene.characterSize *= 0.232f / width;
+                var thumb = Resources.Load<Texture2D>("Thumbs/" + HudCopy.ThumbnailKey(visual));
+                _preview.enabled = thumb != null;
+                if (thumb != null)
+                {
+                    _block ??= new MaterialPropertyBlock();
+                    _block.Clear();
+                    _block.SetTexture("_MainTex", thumb);
+                    _preview.SetPropertyBlock(_block);
+                }
+            }
+            _source.text = HudCopy.Fit(source, 31);
+            _tempo.text = bpm > 0 ? bpm + " BPM" : "";
+            SetDetail(Action.CyclePalette, HudCopy.Fit(palette, 11));
+            SetDetail(Action.CycleBackground, HudCopy.Fit(background, 11));
+            SetDetail(Action.CycleFeel, feel);
+            SetDetail(Action.TogglePin, pinned ? "Locked" : "Movable", pinned);
+        }
+
+        public void SetLevels(AudioFeatures features)
+        {
+            if (features == null || !_visible) return;
+            for (int i = 0; i < _meters.Length; i++)
+            {
+                float level = i == 0 ? features.Bass : i == 1 ? features.Mid : features.Treble;
+                float height = 0.14f + 0.86f * Mathf.Clamp01(level);
+                _meters[i].localPosition = new Vector3(0.156f + i * 0.011f, 0.075f + height * 0.011f, 0f);
+                _meters[i].localScale = new Vector3(1f, height, 1f);
             }
         }
 
@@ -276,11 +325,16 @@ namespace XrMusicViz.App.Hands
             _placed = true;
         }
 
-        public Action TickPoke(in HandsPointer.TipState left, in HandsPointer.TipState right, float dt)
+        public bool LeftOverPanel { get; private set; }
+        public bool RightOverPanel { get; private set; }
+
+        public Action TickPoke(in HandsPointer.TipState left, in HandsPointer.TipState right, float dt,
+            bool blockLeft = false, bool blockRight = false)
         {
             LeftRayOnPanel = false;
             RightRayOnPanel = false;
-            if (!_visible) return Action.None;
+            LeftOverPanel = RightOverPanel = false;
+            if (!_visible || _root == null) return Action.None;
 
             if (_bloom < 0.999f && _root != null)
             {
@@ -292,83 +346,151 @@ namespace XrMusicViz.App.Hands
                 _root.localScale = Vector3.one;
             }
 
-            if (_noticeLeft > 0f)
-            {
-                _noticeLeft -= dt;
-                if (_noticeLeft <= 0f && _notice != null) _notice.gameObject.SetActive(false);
-            }
+            UpdateTrackingLabel(left, right);
             ShowTip(_leftTip, left);
             ShowTip(_rightTip, right);
 
-            // Far interaction: aim ray onto the panel, pinch to click. A ray only counts when its
-            // origin is a few centimetres or more in front of the panel (see RayButton).
-            // Pokes are tested below.
-            int rayL = RayButton(left, _leftRay, _leftCursor, out bool nearL, out Vector3 worldL);
-            int rayR = RayButton(right, _rightRay, _rightCursor, out bool nearR, out Vector3 worldR);
-            LeftRayOnPanel = nearL;
-            LeftRayWorldPos = worldL;
-            RightRayOnPanel = nearR;
-            RightRayWorldPos = worldR;
-            bool clickL = left.Pinching && !_leftPinchWas && rayL >= 0;
-            bool clickR = right.Pinching && !_rightPinchWas && rayR >= 0;
-            _leftPinchWas = left.Pinching;
-            _rightPinchWas = right.Pinching;
+            // Resolve each pointer to one plate before any action can run. A close finger
+            // overrides its ray, so the two cannot press different controls in the same frame.
+            var l = Sample(blockLeft ? default : left, ref _leftInput, _leftRay, _leftCursor);
+            var r = Sample(blockRight ? default : right, ref _rightInput, _rightRay, _rightCursor);
+            LeftOverPanel = l.Over;
+            RightOverPanel = r.Over;
+            LeftRayOnPanel = l.Ray;
+            RightRayOnPanel = r.Ray;
+            LeftRayWorldPos = l.Hit;
+            RightRayWorldPos = r.Hit;
+
+            int focus = r.Button >= 0 ? r.Button : l.Button;
+            if (_noticeLeft > 0f) _noticeLeft -= dt;
+            if (_noticeLeft <= 0f)
+            {
+                string hint = !string.IsNullOrEmpty(_gestureHint) ? _gestureHint
+                    : focus >= 0 ? _buttons[focus].Hint
+                    : left.IsHand || right.IsHand ? "Poke or pinch to select   ·   Left palm brings back controls"
+                    : left.Tracked || right.Tracked ? "Aim and press trigger   ·   Right stick changes scenes"
+                    : "Raise your hands or wake a controller";
+                if (_notice.text != hint) _notice.text = hint;
+            }
 
             Action fired = Action.None;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            float nearest = float.NegativeInfinity;
-#endif
             for (int i = 0; i < _buttons.Length; i++)
             {
-                Button b = _buttons[i];
-                if (b.Root == null) continue;
-                if (b.CoolDown > 0f) b.CoolDown -= dt;
-
-                float depth = Mathf.Max(Depth(b, left), Depth(b, right)); // <0 in front, >=0 touching or pushed in
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                nearest = Mathf.Max(nearest, depth);
-#endif
-                bool rayHover = rayL == i || rayR == i;
-                bool hover = rayHover || (depth > -HoverDepth && depth < 0.05f);
-                bool touching = depth >= -PressDepth && depth < 0.05f;
-                bool click = (touching && b.Armed) || (rayL == i && clickL) || (rayR == i && clickR);
-
+                ref Button b = ref _buttons[i];
+                b.CoolDown -= dt;
+                bool hover = l.Button == i || r.Button == i;
+                bool click = (l.Button == i && l.Click) || (r.Button == i && r.Click);
                 if (click && b.CoolDown <= 0f && fired == Action.None)
                 {
                     fired = b.Action;
                     LastFiredWorldPos = b.Root.position;
-                    b.CoolDown = 0.35f;
+                    b.CoolDown = 0.24f;
                     b.Glow = 1f;
                 }
 
-                // A poke re-arms once the fingertip backs off, so one push is one click.
-                if (touching) b.Armed = false;
-                else if (depth < -0.012f) b.Armed = true;
-
-                b.Glow = Mathf.Max(0f, b.Glow - dt * 3f);
-                Color c = hover ? BtnHover : BtnColor;
-                if (touching) c = Color.Lerp(BtnHover, BtnPress, 0.5f);
-                c = Color.Lerp(c, BtnPress, b.Glow);
-                SetMeshColor(b.Face, c);
-                float push = touching || b.Glow > 0.5f ? 0.003f : hover ? -0.001f : -0.003f;
-                b.Plate.localPosition = new Vector3(0f, 0f, push);
-                _buttons[i] = b;
+                bool pressed = b.Glow > 0.38f;
+                int appearance = (pressed ? 4 : 0) | (hover ? 2 : 0) | (b.EnabledState ? 1 : 0);
+                if (b.Appearance != appearance)
+                {
+                    b.Appearance = appearance;
+                    Color face = b.EnabledState ? ActiveColor : BtnColor;
+                    SetMeshColor(b.Face, pressed ? BtnPress : hover ? BtnHover : face);
+                    SetMeshColor(b.Symbol, pressed ? PanelColor : hover ? BtnPress : Mint);
+                    b.Label.color = pressed ? PanelColor : ValueText;
+                    b.Detail.color = pressed ? PanelColor : b.EnabledState ? Mint : LabelDim;
+                    float push = pressed ? 0.002f : hover ? -0.004f : -0.002f;
+                    b.Plate.localPosition = new Vector3(0f, 0f, push);
+                }
+                b.Glow = Mathf.Max(0f, b.Glow - dt * 4f);
             }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            NearestDepth = nearest;
+            NearestDepth = Mathf.Max(l.Depth, r.Depth);
             if (fired != Action.None) Debug.Log("XR Music Viz HUD pressed " + fired);
 #endif
             return fired;
         }
 
+        int _tracking = -1;
+        void UpdateTrackingLabel(in HandsPointer.TipState left, in HandsPointer.TipState right)
+        {
+            int Code(in HandsPointer.TipState tip) => !tip.Tracked ? 0 : tip.IsHand ? 1 : 2;
+            string Name(in HandsPointer.TipState tip) => !tip.Tracked ? "—" : tip.IsHand ? "Hand" : "Controller";
+            int tracking = 3 * Code(left) + Code(right);
+            if (_tracking == tracking) return;
+            _tracking = tracking;
+            _handsLine.text = tracking == 0 ? "Waiting for input" : $"L   {Name(left)}      R   {Name(right)}";
+            _handsLine.color = tracking == 0 ? BtnPress : LabelDim;
+        }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        /// <summary>Closest fingertip depth to any button this frame (debug log).</summary>
         public float NearestDepth { get; private set; }
 #endif
 
-        bool _leftPinchWas;
-        bool _rightPinchWas;
+        struct PointerState
+        {
+            public bool Armed, Pinched;
+        }
+
+        struct HitTest
+        {
+            public int Button;
+            public bool Click, Over, Ray;
+            public Vector3 Hit;
+            public float Depth;
+        }
+
+        PointerState _leftInput, _rightInput;
+
+        HitTest Sample(in HandsPointer.TipState tip, ref PointerState state, LineRenderer ray, Transform cursor)
+        {
+            var result = new HitTest { Button = -1, Depth = float.NegativeInfinity };
+            Vector3 p = _root.InverseTransformPoint(tip.Position);
+            bool overSurface = tip.Tracked && Mathf.Abs(p.x) <= PanelW * 0.5f && Mathf.Abs(p.y) <= PanelH * 0.5f;
+            bool near = overSurface && p.z >= -HoverDepth && p.z < 0.05f;
+            int far = RayButton(near ? default : tip, ray, cursor, out result.Ray, out result.Hit);
+            result.Over = near || result.Ray;
+            result.Button = near ? FindButton(p) : far;
+            if (overSurface) result.Depth = p.z;
+
+            // Remain disarmed through a slide, source switch or loss of tracking.
+            // The finger must retract at least 12 mm before another poke can fire.
+            if (!tip.Tracked || tip.Reacquired || tip.PinchCanceled || _bloom < 0.9f)
+            {
+                state = new PointerState { Pinched = tip.Pinching };
+                return result;
+            }
+            if (tip.Pinching)
+            {
+                result.Click = !state.Pinched && result.Ray;
+                state.Armed = false;
+            }
+            else if (p.z < -0.012f)
+            {
+                state.Armed = true;
+            }
+            else if (p.z >= -PressDepth)
+            {
+                result.Click = state.Armed && near;
+                state.Armed = false;
+            }
+            state.Pinched = tip.Pinching;
+            return result;
+        }
+
+        int FindButton(Vector3 point)
+        {
+            // 2 mm of forgiveness leaves a 3 mm dead zone between adjacent targets.
+            const float edge = 0.002f;
+            for (int i = 0; i < _buttons.Length; i++)
+            {
+                ref Button b = ref _buttons[i];
+                Vector3 d = point - b.Root.localPosition;
+                if (Mathf.Abs(d.x) < b.Half.x + edge && Mathf.Abs(d.y) < b.Half.y + edge) return i;
+            }
+            return -1;
+        }
+
         LineRenderer _leftRay;
         LineRenderer _rightRay;
         Transform _leftCursor;
@@ -380,7 +502,7 @@ namespace XrMusicViz.App.Hands
             onPanel = false;
             hitWorld = Vector3.zero;
             int hit = -1;
-            if (_root != null && _visible && tip.AimValid)
+            if (_root != null && _visible && tip.Tracked && tip.AimValid)
             {
                 Vector3 o = _root.InverseTransformPoint(tip.AimOrigin);
                 Vector3 d = _root.InverseTransformDirection(tip.AimDirection);
@@ -393,12 +515,7 @@ namespace XrMusicViz.App.Hands
                     if (t < 3f && Mathf.Abs(p.x) <= PanelW * 0.5f && Mathf.Abs(p.y) <= PanelH * 0.5f)
                     {
                         onPanel = true;
-                        for (int i = 0; i < _buttons.Length; i++)
-                        {
-                            Vector3 bp = p - _buttons[i].Root.localPosition;
-                            if (Mathf.Abs(bp.x) <= _buttons[i].Half.x + 0.004f && Mathf.Abs(bp.y) <= _buttons[i].Half.y + 0.004f) { hit = i; break; }
-                        }
-
+                        hit = FindButton(p);
                         hitWorld = _root.TransformPoint(new Vector3(p.x, p.y, -0.004f));
                         line.positionCount = 2;
                         line.SetPosition(0, tip.AimOrigin);
@@ -435,16 +552,6 @@ namespace XrMusicViz.App.Hands
             return lr;
         }
 
-        /// <summary>Signed depth of a fingertip relative to a plate, or -inf when off the plate.</summary>
-        float Depth(in Button b, in HandsPointer.TipState tip)
-        {
-            if (!tip.Tracked) return float.NegativeInfinity;
-            Vector3 p = b.Root.InverseTransformPoint(tip.Position);
-            const float slack = 0.01f;
-            if (Mathf.Abs(p.x) > b.Half.x + slack || Mathf.Abs(p.y) > b.Half.y + slack) return float.NegativeInfinity;
-            return p.z;
-        }
-
         void ShowTip(Transform t, in HandsPointer.TipState tip)
         {
             if (t == null) return;
@@ -471,11 +578,11 @@ namespace XrMusicViz.App.Hands
             return go.transform;
         }
 
-        Button MakeButton(string label, Action action, Vector3 localPos)
+        Button MakeButton(int slot, string label, Action action, Icon icon, string hint)
         {
             var anchor = new GameObject("Btn_" + label).transform;
             anchor.SetParent(_root, false);
-            anchor.localPosition = localPos;
+            anchor.localPosition = new Vector3((slot % 4 - 1.5f) * 0.093f, 0.019f - slot / 4 * 0.050f, 0f);
 
             var plate = new GameObject("Plate").transform;
             plate.SetParent(anchor, false);
@@ -486,23 +593,34 @@ namespace XrMusicViz.App.Hands
             face.sortingOrder = 21;
             SetMeshColor(face, BtnColor);
 
-            TextMesh text = CreateText(label + " Label", plate, new Vector3(0f, 0f, -0.002f), 0.011f, TextAnchor.MiddleCenter);
+            var glyph = new GameObject("Icon").transform;
+            glyph.SetParent(plate, false);
+            glyph.localPosition = new Vector3(-0.027f, 0f, -0.002f);
+            glyph.localScale = Vector3.one * 0.019f;
+            Mesh mesh = _icons.Build(icon);
+            _owned.Add(mesh);
+            glyph.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var symbol = glyph.gameObject.AddComponent<MeshRenderer>();
+            symbol.sharedMaterial = _panelMat;
+            symbol.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            symbol.sortingOrder = 22;
+            SetMeshColor(symbol, Mint);
+
+            TextMesh text = CreateText(label + " Label", plate, new Vector3(-0.012f, 0f, -0.002f), 0.0125f, TextAnchor.MiddleLeft);
             text.text = label;
             text.color = ValueText;
+            text.fontStyle = FontStyle.Bold;
+            TextMesh detail = CreateText("State", plate, new Vector3(-0.012f, -0.007f, -0.002f), 0.0105f, TextAnchor.MiddleLeft);
+            detail.text = "";
 
             return new Button
             {
-                Root = anchor,
-                Plate = plate,
-                Label = text,
-                Face = face,
-                Half = new Vector2(BtnW * 0.5f, BtnH * 0.5f),
-                Action = action,
-                Armed = true
+                Root = anchor, Plate = plate, Label = text, Detail = detail, Symbol = symbol, Face = face,
+                Half = new Vector2(BtnW * 0.5f, BtnH * 0.5f), Action = action, Hint = hint, Appearance = -1
             };
         }
 
-        void MakePlate(string name, Transform parent, float w, float h, float r, Color color, float z, Material mat, int order)
+        Renderer MakePlate(string name, Transform parent, float w, float h, float r, Color color, float z, Material mat, int order)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -512,6 +630,7 @@ namespace XrMusicViz.App.Hands
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.sortingOrder = order;
+            return mr;
         }
 
         static MaterialPropertyBlock _block; // lazy: Unity forbids creating it during MonoBehaviour construction
@@ -526,7 +645,7 @@ namespace XrMusicViz.App.Hands
         }
 
         /// <summary>Rounded rectangle in the XY plane facing -Z, with UVs for the soft-dot shader.</summary>
-        static Mesh RoundedRect(float w, float h, float radius, Color color)
+        Mesh RoundedRect(float w, float h, float radius, Color color)
         {
             const int seg = 6;
             radius = Mathf.Min(radius, Mathf.Min(w, h) * 0.5f);
@@ -570,7 +689,17 @@ namespace XrMusicViz.App.Hands
             mesh.colors = cols;
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateBounds();
+            _owned.Add(mesh);
             return mesh;
+        }
+
+        public void Release()
+        {
+            foreach (var obj in _owned) CreatureDraw.DestroyOwned(obj);
+            _owned.Clear();
+            GlowHalos.Release(_tipMat);
+            if (_panelMat != null) CreatureDraw.DestroyOwned(_panelMat);
+            if (_rimMat != null) CreatureDraw.DestroyOwned(_rimMat);
         }
 
         TextMesh CreateText(string name, Transform parent, Vector3 localPos, float height, TextAnchor anchor)

@@ -6,16 +6,18 @@ using UnityEngine.XR.Hands;
 namespace XrMusicViz.App.Hands
 {
     /// <summary>
-    /// Tracks left/right interaction tips, palm pose, velocity, pinch/grip state, thumbstick, and a
-    /// far-pointing aim ray from XR Hands while the hand subsystem is running, otherwise from controller
-    /// poses and grip/trigger input. Also supports a virtual pose override for simulator promo capture
-    /// and automated tests.
+    /// Prefer the tracked index finger on each side independently. A running hands subsystem
+    /// can coexist with a live controller, or keep running while both hands are out of view.
     /// </summary>
     public sealed class HandsPointer
     {
         public struct TipState
         {
             public bool Tracked;
+            /// <summary>First real sample after acquisition, a device change or a pose discontinuity.</summary>
+            public bool Reacquired;
+            /// <summary>Tracking interrupted a held pinch. This is not a deliberate release.</summary>
+            public bool PinchCanceled;
             public Vector3 Position;
             public Vector3 PalmPosition;
             public Vector3 PalmNormal;
@@ -36,18 +38,10 @@ namespace XrMusicViz.App.Hands
         public bool HandsSubsystemActive { get; private set; }
 
         readonly List<XRHandSubsystem> _handSubsystems = new List<XRHandSubsystem>();
+        readonly List<InputDevice> _devices = new List<InputDevice>(4);
+        readonly PointerFilter _leftFilter = new PointerFilter();
+        readonly PointerFilter _rightFilter = new PointerFilter();
         XRHandSubsystem _hands;
-
-        const float PinchDistanceOn = 0.025f;
-        const float PinchDistanceOff = 0.035f;
-        const float GripThreshold = 0.55f;
-
-        bool _leftPinchLatch;
-        bool _rightPinchLatch;
-        Vector3 _prevLeftPos;
-        Vector3 _prevRightPos;
-        bool _hadLeftPos;
-        bool _hadRightPos;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public bool VirtualOverrideActive => _virtualOverride;
@@ -71,206 +65,121 @@ namespace XrMusicViz.App.Hands
         public void Tick(float dt = 1f / 72f)
         {
             float safeDt = Mathf.Max(1f / 240f, dt);
-
+            Camera cam = Camera.main;
+            Transform head = cam != null ? cam.transform : null;
+            Vector3? eye = head != null ? head.position : (Vector3?)null;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_virtualOverride)
             {
                 HandsSubsystemActive = _virtualLeft.IsHand || _virtualRight.IsHand;
-                Left = _virtualLeft;
-                Right = _virtualRight;
-                UpdateVelocity(ref Left, ref _prevLeftPos, ref _hadLeftPos, safeDt);
-                UpdateVelocity(ref Right, ref _prevRightPos, ref _hadRightPos, safeDt);
-                EvaluatePalmToHead(ref Left);
-                EvaluatePalmToHead(ref Right);
+                Left = _leftFilter.Step(new PointerSample { Tip = _virtualLeft }, safeDt, eye, scripted: true);
+                Right = _rightFilter.Step(new PointerSample { Tip = _virtualRight }, safeDt, eye, scripted: true);
                 return;
             }
 #endif
-
             EnsureHandsSubsystem();
             HandsSubsystemActive = _hands != null && _hands.running;
-
-            if (HandsSubsystemActive)
-            {
-                SampleHand(Handedness.Left, ref Left, ref _leftPinchLatch);
-                SampleHand(Handedness.Right, ref Right, ref _rightPinchLatch);
-            }
-            else
-            {
-                SampleController(XRNode.LeftHand, ref Left, ref _leftPinchLatch);
-                SampleController(XRNode.RightHand, ref Right, ref _rightPinchLatch);
-            }
-
-            UpdateVelocity(ref Left, ref _prevLeftPos, ref _hadLeftPos, safeDt);
-            UpdateVelocity(ref Right, ref _prevRightPos, ref _hadRightPos, safeDt);
-            EvaluatePalmToHead(ref Left);
-            EvaluatePalmToHead(ref Right);
-        }
-
-        static void UpdateVelocity(ref TipState tip, ref Vector3 prev, ref bool hadPrev, float dt)
-        {
-            if (!tip.Tracked)
-            {
-                tip.Velocity = Vector3.zero;
-                hadPrev = false;
-                return;
-            }
-
-            if (hadPrev)
-            {
-                Vector3 instant = (tip.Position - prev) / dt;
-                // Exponential smoothing suppresses joint jitter while preserving snappy strikes/flicks.
-                tip.Velocity = Vector3.Lerp(tip.Velocity, Vector3.ClampMagnitude(instant, 8f), 1f - Mathf.Exp(-dt * 22f));
-            }
-            else
-            {
-                tip.Velocity = Vector3.zero;
-            }
-
-            prev = tip.Position;
-            hadPrev = true;
-        }
-
-        static void EvaluatePalmToHead(ref TipState tip)
-        {
-            tip.PalmUpToHead = false;
-            if (!tip.Tracked) return;
-            Camera cam = Camera.main;
-            if (cam == null) return;
-            Vector3 toEye = cam.transform.position - tip.PalmPosition;
-            if (toEye.sqrMagnitude < 0.01f) return;
-            float align = Vector3.Dot(tip.PalmNormal.normalized, toEye.normalized);
-            tip.PalmUpToHead = align > 0.62f && !tip.Pinching;
+            Left = _leftFilter.Step(SampleSide(Handedness.Left, head), safeDt, eye);
+            Right = _rightFilter.Step(SampleSide(Handedness.Right, head), safeDt, eye);
         }
 
         void EnsureHandsSubsystem()
         {
             if (_hands != null && _hands.running) return;
-
             _handSubsystems.Clear();
             SubsystemManager.GetSubsystems(_handSubsystems);
             _hands = null;
-            for (int i = 0; i < _handSubsystems.Count; i++)
+            foreach (var subsystem in _handSubsystems)
             {
-                if (_handSubsystems[i] != null && _handSubsystems[i].running)
-                {
-                    _hands = _handSubsystems[i];
-                    break;
-                }
-            }
-
-            if (_hands == null && _handSubsystems.Count > 0)
-            {
-                _hands = _handSubsystems[0];
+                if (subsystem == null || !subsystem.running) continue;
+                _hands = subsystem;
+                break;
             }
         }
 
-        void SampleHand(Handedness handedness, ref TipState tip, ref bool pinchLatch)
+        PointerSample SampleSide(Handedness side, Transform head)
         {
-            XRHand hand = handedness == Handedness.Left ? _hands.leftHand : _hands.rightHand;
+            bool left = side == Handedness.Left;
+            if (HandsSubsystemActive)
+            {
+                XRHand hand = left ? _hands.leftHand : _hands.rightHand;
+                if (hand.isTracked && hand.GetJoint(XRHandJointID.IndexTip).TryGetPose(out Pose index))
+                    return SampleHand(hand, index.position, left, head);
+            }
+
+            // A hand-tracking device and a controller can share a node. Query all devices
+            // so that a stale hand pose cannot mask a tracked physical controller.
+            _devices.Clear();
+            InputDevices.GetDevicesAtXRNode(left ? XRNode.LeftHand : XRNode.RightHand, _devices);
+            foreach (var device in _devices)
+            {
+                if (TryController(device, out PointerSample controller)) return controller;
+            }
+            return default;
+        }
+
+        static PointerSample SampleHand(XRHand hand, Vector3 index, bool left, Transform head)
+        {
+            var sample = new PointerSample();
+            ref TipState tip = ref sample.Tip;
             tip.IsHand = true;
-            tip.Tracked = false;
-            tip.Pinching = false;
-            tip.PinchStrength = 0f;
-            tip.AimValid = false;
-            tip.Thumbstick = Vector2.zero;
-
-            if (!hand.isTracked) return;
-
-            XRHandJoint index = hand.GetJoint(XRHandJointID.IndexTip);
-            XRHandJoint thumb = hand.GetJoint(XRHandJointID.ThumbTip);
-            if (!index.TryGetPose(out Pose indexPose)) return;
-
             tip.Tracked = true;
-            tip.Position = indexPose.position;
-
-            if (hand.GetJoint(XRHandJointID.Palm).TryGetPose(out Pose palmPose))
+            tip.Position = index;
+            tip.PalmPosition = index;
+            if (hand.GetJoint(XRHandJointID.Palm).TryGetPose(out Pose palm))
             {
-                tip.PalmPosition = palmPose.position;
-                // Unity XR Hands Palm joint has -up pointing out of the palm face.
-                tip.PalmNormal = -(palmPose.rotation * Vector3.up);
-            }
-            else
-            {
-                tip.PalmPosition = indexPose.position;
-                tip.PalmNormal = Vector3.up;
+                tip.PalmPosition = palm.position;
+                // A missing palm leaves a zero normal, which cannot summon the panel.
+                tip.PalmNormal = -(palm.rotation * Vector3.up);
             }
 
-            if (thumb.TryGetPose(out Pose thumbPose))
+            if (hand.GetJoint(XRHandJointID.ThumbTip).TryGetPose(out Pose thumb))
+                sample.SetFingerDistance(Vector3.Distance(index, thumb.position));
+
+            MetaAimHand aim = left ? MetaAimHand.left : MetaAimHand.right;
+            if (aim != null && aim.added && aim.isTracked.isPressed)
             {
-                float distance = Vector3.Distance(indexPose.position, thumbPose.position);
-                float strength = Mathf.Clamp01(1f - (distance / PinchDistanceOff));
-                tip.PinchStrength = strength;
-                if (pinchLatch)
+                MetaAimFlags flags = (MetaAimFlags)aim.aimFlags.ReadValue();
+                if ((flags & MetaAimFlags.Valid) != 0)
                 {
-                    pinchLatch = distance < PinchDistanceOff;
+                    tip.AimValid = true;
+                    sample.MetaAim = true;
+                    tip.AimOrigin = aim.devicePosition.ReadValue();
+                    tip.AimDirection = aim.deviceRotation.ReadValue() * Vector3.forward;
+                    sample.AddMetaPinch(aim.pinchStrengthIndex.ReadValue(), (flags & MetaAimFlags.IndexPinching) != 0);
+                    // Never interpret the headset's menu gesture as a click or flick.
+                    if ((flags & (MetaAimFlags.MenuPressed | MetaAimFlags.SystemGesture)) != 0)
+                        sample.HasPinch = false;
                 }
-                else
-                {
-                    pinchLatch = distance < PinchDistanceOn;
-                }
-
-                tip.Pinching = pinchLatch;
             }
 
-            TryMetaAimPinch(handedness, ref tip, ref pinchLatch);
-            if (!tip.AimValid) FallbackAim(handedness, hand, ref tip);
-        }
-
-        static void FallbackAim(Handedness handedness, XRHand hand, ref TipState tip)
-        {
-            Camera cam = Camera.main;
-            if (cam == null || !hand.GetJoint(XRHandJointID.IndexProximal).TryGetPose(out Pose knuckle)) return;
-            Transform h = cam.transform;
-            Vector3 flatRight = Vector3.ProjectOnPlane(h.right, Vector3.up).normalized;
-            Vector3 shoulder = h.position + Vector3.down * 0.18f + flatRight * (handedness == Handedness.Left ? -0.16f : 0.16f);
-            Vector3 dir = knuckle.position - shoulder;
-            if (dir.sqrMagnitude < 1e-4f) return;
-            tip.AimValid = true;
-            tip.AimOrigin = knuckle.position;
-            tip.AimDirection = dir.normalized;
-        }
-
-        static void TryMetaAimPinch(Handedness handedness, ref TipState tip, ref bool pinchLatch)
-        {
-            MetaAimHand aim = handedness == Handedness.Left ? MetaAimHand.left : MetaAimHand.right;
-            if (aim == null || !aim.added) return;
-
-            MetaAimFlags aimFlags = (MetaAimFlags)aim.aimFlags.ReadValue();
-            if ((aimFlags & MetaAimFlags.Valid) != 0)
+            if (!tip.AimValid && head != null && hand.GetJoint(XRHandJointID.IndexProximal).TryGetPose(out Pose knuckle))
             {
-                Quaternion r = aim.deviceRotation.ReadValue();
-                tip.AimValid = true;
-                tip.AimOrigin = aim.devicePosition.ReadValue();
-                tip.AimDirection = r * Vector3.forward;
+                Vector3 flatRight = Vector3.ProjectOnPlane(head.right, Vector3.up).normalized;
+                Vector3 shoulder = head.position + Vector3.down * 0.18f + flatRight * (left ? -0.16f : 0.16f);
+                Vector3 dir = knuckle.position - shoulder;
+                tip.AimValid = dir.sqrMagnitude > 1e-4f;
+                tip.AimOrigin = knuckle.position;
+                tip.AimDirection = dir.normalized;
             }
-
-            float indexPinch = aim.pinchStrengthIndex.ReadValue();
-            if (indexPinch > tip.PinchStrength) tip.PinchStrength = indexPinch;
-
-            MetaAimFlags flags = (MetaAimFlags)aim.aimFlags.ReadValue();
-            bool metaPinch = (flags & MetaAimFlags.IndexPinching) != 0 || indexPinch >= 0.9f;
-            if (metaPinch)
-            {
-                pinchLatch = true;
-                tip.Pinching = true;
-            }
+            return sample;
         }
 
-        void SampleController(XRNode node, ref TipState tip, ref bool pinchLatch)
+        static bool TryController(InputDevice device, out PointerSample sample)
         {
-            tip.IsHand = false;
-            tip.AimValid = false;
-            tip.Tracked = false;
-            tip.Pinching = false;
-            tip.PinchStrength = 0f;
-            tip.Thumbstick = Vector2.zero;
+            sample = default;
+            if (!device.isValid) return false;
+            var role = device.characteristics;
+            if ((role & InputDeviceCharacteristics.Controller) == 0 ||
+                (role & InputDeviceCharacteristics.HandTracking) != 0) return false;
+            if (device.TryGetFeatureValue(CommonUsages.isTracked, out bool tracked) && !tracked) return false;
+            const InputTrackingState pose = InputTrackingState.Position | InputTrackingState.Rotation;
+            if (device.TryGetFeatureValue(CommonUsages.trackingState, out InputTrackingState state) &&
+                (state & pose) != pose) return false;
+            if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out Vector3 pos) ||
+                !device.TryGetFeatureValue(CommonUsages.deviceRotation, out Quaternion rot)) return false;
 
-            InputDevice device = InputDevices.GetDeviceAtXRNode(node);
-            if (!device.isValid) return;
-            if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out Vector3 pos)) return;
-            if (!device.TryGetFeatureValue(CommonUsages.deviceRotation, out Quaternion rot)) return;
-
-            // Tip slightly forward of the controller for ergonomic poke / drum strike / grab.
+            ref TipState tip = ref sample.Tip;
             tip.Tracked = true;
             tip.Position = pos + rot * new Vector3(0f, 0f, 0.06f);
             tip.PalmPosition = pos;
@@ -278,30 +187,15 @@ namespace XrMusicViz.App.Hands
             tip.AimValid = true;
             tip.AimOrigin = pos;
             tip.AimDirection = rot * Vector3.forward;
+            device.TryGetFeatureValue(CommonUsages.primary2DAxis, out tip.Thumbstick);
 
-            if (device.TryGetFeatureValue(CommonUsages.primary2DAxis, out Vector2 axis))
-            {
-                tip.Thumbstick = axis;
-            }
-
-            float grip = 0f;
-            float trigger = 0f;
-            if (device.TryGetFeatureValue(CommonUsages.grip, out float g)) grip = g;
-            if (device.TryGetFeatureValue(CommonUsages.trigger, out float t)) trigger = t;
-            bool gripButton = device.TryGetFeatureValue(CommonUsages.gripButton, out bool gb) && gb;
-
-            tip.PinchStrength = Mathf.Max(grip, trigger);
-            bool pressed = gripButton || tip.PinchStrength >= GripThreshold;
-            if (pinchLatch)
-            {
-                pinchLatch = tip.PinchStrength >= GripThreshold * 0.75f || gripButton;
-            }
-            else
-            {
-                pinchLatch = pressed;
-            }
-
-            tip.Pinching = pinchLatch;
+            bool hasGrip = device.TryGetFeatureValue(CommonUsages.grip, out float grip);
+            bool hasTrigger = device.TryGetFeatureValue(CommonUsages.trigger, out float trigger);
+            bool hasGripButton = device.TryGetFeatureValue(CommonUsages.gripButton, out bool gripButton);
+            bool hasTriggerButton = device.TryGetFeatureValue(CommonUsages.triggerButton, out bool triggerButton);
+            if (hasGrip || hasTrigger || hasGripButton || hasTriggerButton)
+                sample.SetControllerPress(Mathf.Max(grip, trigger), gripButton || triggerButton);
+            return true;
         }
     }
 }
