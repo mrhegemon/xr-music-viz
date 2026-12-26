@@ -4,6 +4,18 @@ Updated 26 Dec 2026. Public name for listings: **Vibe Vision**. Do not publish d
 
 The promo site lives in [`docs/`](../index.html). GitHub Pages deploys directly from `main` (`/docs`).
 
+## Website and new media
+
+Use [the landscape film](../media/vision-reel.mp4) for the trailer and [the vertical film](../media/vision-portrait.mp4) for portrait viewing. Both are edits of the simulator captures below with a continuous Arcane Synth soundtrack, assembled at 30 fps using a 112 BPM cut grid. They are not worn-headset or phone recordings.
+
+| Asset | Size | Duration | Contents |
+|---|---|---|---|
+| [Landscape](../media/vision-reel.mp4) · [poster](../media/vision-reel.webp) | 1280 × 720 | 21.43 s | Palm controls, pads, scene changes and a two-hand gesture |
+| [Portrait](../media/vision-portrait.mp4) · [poster](../media/vision-portrait.webp) | 720 × 1280 | 12.87 s | Four vertical shots and four center crops from the landscape showcase |
+| [Share image](../media/vibe-vision.jpg) | 1200 × 630 | Still | Web identity and the Mobius Ridge particle effect |
+
+[Rebuild and verification instructions](../../tools/web/README.md) cover the cuts, thumbnails and share art. The homepage and gallery link directly into the 12 browser scenes. The full 80-scene catalog and native simulator films are separate from the live browser player.
+
 ## Positioning
 
 One line: 80 music-reactive 3D scenes and a playable Eldritch VR synth that stand in your room — on headset, phone, or desktop.
@@ -53,7 +65,7 @@ Claims to hold until a worn-hardware pass:
 
 ## Rendered feature videos (26 Dec 2026)
 
-Captured deterministically at 30 fps in the standalone Meta XR Simulator player (`-promoReel <dir> [-promoClip <mode>] -promoQuit`) with synchronized 48 kHz stereo procedural audio from `ArcaneSynthInput` (no uncleared sample tracks):
+Captured at 30 fps in the standalone Meta XR Simulator player (`-promoReel <dir> [-promoClip <mode>] -promoQuit`) with 48 kHz stereo procedural audio from `ArcaneSynthInput` (no uncleared sample tracks):
 
 | Clip | Mode flag | Format | Length | Web copy (`docs/media/`) | Store master (`Builds/Promo/`) | What it shows |
 |---|---|---|---|---|---|---|
@@ -67,7 +79,14 @@ Do not use `docs/media/quest-3-running.png` (broken stereo spectrogram) or the 5
 
 ## Tutorial scripts
 
-### Desktop, 45 seconds
+### Browser, 30 seconds
+
+1. On the homepage, enable the preview audio. Step from Mobius Ridge to Pulsar Ridge.
+2. Choose Play live, then Start audio. Drag to move around the ridge.
+3. Press S to select another scene, then 1–8 to add percussion and chords.
+4. Press P to change colors. Press H to hide the controls and H again to bring them back.
+
+### Native desktop, 45 seconds
 
 1. Open the window. Phosphor Chandelier is already moving.
 2. Press Tab, pick Pulsar Ridge or Laser Hall, close the browser.

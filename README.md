@@ -1,8 +1,22 @@
-<img src="Assets/XrMusicViz/Icon/icon-1024.png" width="112" alt="Vibe Vision icon">
-
 # Vibe Vision
 
-A music visualizer and spatial VR synthesizer for headsets, phones, desktops, and now the **live browser + WebXR web app** ([`docs/play.html`](docs/play.html) — deployed via GitHub Pages). It listens to a built-in procedural **Arcane Synth** (16-step beat generator, 8 playable sound pads and mid-air harp), a microphone, a bundled track, internet radio streams (in Web), a silent test beat or, on macOS with a virtual audio device such as BlackHole, system audio. It drives **80 scenes** across six groups: spectrum displays, waves (including 6 Pulsr-inspired 3D scenes), light shows, 3D fractals, creatures you can touch, hanging mobiles, and Room Surfaces, which stands spectrum bars on detected floors, tables and walls. On a headset the other scenes hang overhead in passthrough with Doctor Strange–inspired Eldritch hand controls. On a phone in AR they float in front of you. On a desktop or browser you orbit it with the mouse.
+![Vibe Vision — See your sound](docs/media/vibe-vision.jpg)
+
+**[Explore the site](https://mrhegemon.github.io/VibeViz/) · [Play in the browser](https://mrhegemon.github.io/VibeViz/play.html) · [Project review and roadmap](docs/NEXT.md)**
+
+Vibe Vision turns music into 3D visuals and lets you play an instrument inside them. The browser player has 12 scenes, six palettes and a separate immersive WebXR particle view. The native Unity app has 80 scenes in six groups, including Room Surfaces, which places spectrum bars on detected floors, tables and walls.
+
+## Browser quick start
+
+Open the player and choose **Start audio**. Drag to orbit, press **S** to browse scenes and **1–8** to strike the synth pads. Drop an audio file onto the canvas or choose **Sources** for microphone and radio. The browser analyzes local audio on your device. Radio connects directly to the selected station. Some scenes flash. You can enable Calm before starting.
+
+For a local preview run `python3 -m http.server 4317 --bind 127.0.0.1 --directory docs` from the repository root. Visit [localhost](http://127.0.0.1:4317/). See [website setup, checks and media capture](tools/web/README.md) and the [player guide](docs/guide.html).
+
+### New edits
+
+The [landscape trailer](docs/media/vision-reel.mp4) (21.43 s) and [vertical cut](docs/media/vision-portrait.mp4) (12.87 s) use the existing Meta XR Simulator footage and the procedural Arcane Synth soundtrack. The [edit script](tools/media/build_reels.py) contains the shot lists. Neither edit uses the development recordings.
+
+## Native Unity app
 
 ![Doctor Strange Eldritch hand mandalas and braided two-hand scaling tether over Mobius Ridge](docs/assets/arcane-tether.png)
 
@@ -26,7 +40,7 @@ A music visualizer and spatial VR synthesizer for headsets, phones, desktops, an
 
 ![Phone controls](docs/media/ui-phone.jpg)
 
-## Quick start
+## Unity quick start
 
 1. Open the project in Unity **6000.3.14f1** (Unity 6.3). Packages import on first open, which needs network access.
 2. Open `Assets/Scenes/Main.unity` and press **Play**. On the first run the app loops the bundled track Dopamine and shows Phosphor Chandelier. Later runs start with the scene, palette, backdrop, feel, volume, auto-advance setting and audio source you used last. System audio is not restored. The choices live in Unity PlayerPrefs, so **Edit > Clear All PlayerPrefs** gives you the first run again.
@@ -37,6 +51,8 @@ If an OpenXR runtime is active on your machine (the Meta XR Simulator, for examp
 To build a standalone desktop app, use **XR Music Viz > Build Desktop Windowed Player**. On macOS the result is `Builds/Desktop/XRMusicViz.app` (on Windows `Builds/Desktop/XRMusicViz.exe`). A menu build is a development build and contains all seven bundled tracks. A store or release build (`-development 0` or `-storeBuild 1`) leaves those tracks out. Read [Music and licence](#music-and-licence) before you share one.
 
 ## Controls
+
+These controls apply to native builds. The [browser guide](docs/guide.html#shortcuts) covers the web player.
 
 ### Desktop
 
@@ -114,7 +130,7 @@ The headset has no scene browser yet, so **Back**, **Next** and **B** step throu
 
 **Phosphor Chandelier** wraps a crystal fixture in three loops of light. The current waveform leaves fading traces in space. Bass opens the loops and sends a pulse through the drops, while treble adds glints. Walk around it in XR or drag to orbit on a flat screen.
 
-Within a group the scenes are listed in catalog order. The browser and the arrow keys use that order across all five groups, so the groups are mixed.
+Within a group the scenes are listed in catalog order. The browser and the arrow keys use that order across all six groups, so the groups are mixed.
 
 The creature scenes react to a mouse, a finger, hands or controllers. In a headset the stage hangs about 2 m above your head, so you reach up to touch the creature scenes and the higher ones are out of reach. Tónandi Grove is the exception: it stands on the floor around you, in a headset and in phone AR. See the [gap analysis](docs/GAP-ANALYSIS.md). The pages under [docs/tonandi](docs/tonandi/README.md) describe the first version of the Tónandi scenes, and their sizes and ranges are out of date.
 
@@ -199,7 +215,7 @@ To render every scene to images (needs a GPU, so no `-nographics`, and no `-quit
 
 For each scene it writes five images: three stills framed on the scene (`-galleryFrames` sets how many), the app's own flat-screen view and the view of a headset user looking up at it. It also writes one `report.json` with renderer, triangle and particle counts, tick time and allocations. Add `-galleryThumbs Assets/XrMusicViz/Resources/Thumbs` to write the scene browser thumbnails, and `-galleryOnly 0,5,12` to render only some scenes.
 
-To render dynamic 30 fps simulator promo &amp; feature videos with synchronized 48 kHz stereo audio (`soundtrack.wav` + `frame_*.png`) from the standalone macOS Simulator player (`XR Music Viz > Build macOS Simulator Player`):
+To render dynamic 30 fps simulator promo &amp; feature videos with 48 kHz stereo audio (`soundtrack.wav` + `frame_*.png`) from the standalone macOS Simulator player (`XR Music Viz > Build macOS Simulator Player`):
 
 ```bash
 "Builds/Simulator/XRMusicViz.app/Contents/MacOS/Vibe Vision" -promoReel /tmp/vibe-reel -promoClip reel -promoQuit
@@ -236,7 +252,7 @@ docs/
 
 ## Privacy
 
-Microphone and system audio are analysed on the device. The last four seconds sit in a memory buffer that new audio overwrites. The audio is never written to disk or sent anywhere. The app's own code makes no network calls. It does save your choices (scene, palette, backdrop, feel, volume, auto-advance, source and the first-run hint) in Unity PlayerPrefs. Android and Quest declare `RECORD_AUDIO`. The Quest manifest does not declare `CAMERA`. The phone AR manifest does. iOS includes a Privacy Manifest with tracking off and no collected data types. The listing policy, the deletion note, and the age-rating note are in [docs/privacy.md](docs/privacy.md).
+Microphone and system audio are analysed on the device. The last four seconds sit in a memory buffer that new audio overwrites. The captured audio is never written to disk or sent anywhere. Opening a local file on Android can copy that track into the app cache. The browser version fetches the site assets and connects to a station when you choose internet radio. It does save your choices (scene, palette, backdrop, feel, volume, auto-advance, source and the first-run hint) in Unity PlayerPrefs. Android and Quest declare `RECORD_AUDIO`. The Quest manifest does not declare `CAMERA`. The phone AR manifest does. iOS includes a Privacy Manifest with tracking off and no collected data types. The listing policy, the deletion note, and the age-rating note are in [docs/privacy.md](docs/privacy.md).
 
 In phone AR the camera image is drawn behind the scene. The app does not read camera frames in code or send them anywhere, and ARCore and ARKit use the camera for tracking. The screenshot switches (`-uiCapture`, `-captureDir`, an Android intent extra and a `ui-capture.request` file) save screen images to disk, and in AR those include the camera view.
 
@@ -256,7 +272,7 @@ The bundled tracks are other people's recordings. This project does not relicens
 | Te Quiero | Peyruis | all rights reserved |
 | Teddy Bear | Sakura Girl | CC BY |
 
-**Do not share a development build yet.** Editor and development builds include all seven tracks. A store or release player build (`-development 0` or `-storeBuild 1`) leaves them out. The owner described the set as CC0 on 3 Dec 2026, and none of the tags above says CC0. Two tracks are all rights reserved, five need the artist credited, and one of those also bars commercial use. Dopamine, one of the all-rights-reserved tracks, is the first track, so it plays on a first run and on every headset run of a development build. The on-screen controls list each track's title and artist and the headset panel shows only the file name. There is no credits screen. The tracks are committed to the repository, so making the repository public would publish them too. Details: [docs/LICENSING.md](docs/LICENSING.md).
+**Do not share a development build yet.** Editor and development builds include all seven tracks. A store or release player build (`-development 0` or `-storeBuild 1`) leaves them out. The owner described the set as CC0 on 3 Dec 2026, and none of the tags above says CC0. Two tracks are all rights reserved, five need the artist credited, and one of those also bars commercial use. Dopamine, one of the all-rights-reserved tracks, is the first track, so it plays on a first run and on every headset run of a development build. The on-screen controls list each track's title and artist and the headset panel shows only the file name. There is no credits screen. The tracks are already tracked in the public repository. Details: [docs/LICENSING.md](docs/LICENSING.md).
 
 The app code uses the [PolyForm Noncommercial License 1.0.0](LICENSE). The sample tracks in the public repository carry their own terms.
 

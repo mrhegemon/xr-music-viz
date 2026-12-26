@@ -4,7 +4,7 @@ Paste text and the clicks only you can make for one Meta Horizon app. Applicatio
 
 This page does not log in, does not upload a build, and does not submit the app. Button labels are the ones in Meta's publish docs as of 9 Dec 2026.
 
-The [privacy policy](https://github.com/mrhegemon/xr-music-viz/blob/main/docs/privacy.md) is publicly readable.
+The [privacy policy](https://github.com/mrhegemon/VibeViz/blob/main/docs/privacy.md) is publicly readable.
 
 ## Listing copy
 
@@ -116,7 +116,7 @@ Step 16 and step 17 happen only once a build is on the app. This page does not u
 
 It goes in **App Metadata**, on **Details**, in the field labeled **Privacy Policy**.
 
-Paste the [public Vibe Vision privacy policy](https://github.com/mrhegemon/xr-music-viz/blob/main/docs/privacy.md) and verify it opens without signing in.
+Paste the [public Vibe Vision privacy policy](https://github.com/mrhegemon/VibeViz/blob/main/docs/privacy.md) and verify it opens without signing in.
 
 See the [store release guide](store/release.md) for PICO, Google Play and iOS.
 

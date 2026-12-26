@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "capture": "node capture.cjs",
+    "test": "node player.test.mjs && node site.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

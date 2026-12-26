@@ -3,138 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vibe Vision — music visuals for headsets, phones and desktops</title>
-  <meta name="description" content="Vibe Vision turns live sound into 80 music-reactive scenes for Quest, phones and desktops.">
-  <link rel="icon" href="assets/icon.png">
+  <meta name="theme-color" content="#07070a">
+  <title>Vibe Vision — Spatial music visualizer</title>
+  <meta name="description" content="Turn your music into 3D visuals in the browser. Play a live synth, open an audio file or use your microphone. Explore the native XR collection.">
+  <meta property="og:title" content="Vibe Vision — Spatial music visualizer">
+  <meta property="og:description" content="Turn your music into 3D visuals in the browser. Play a live synth, open an audio file or use your microphone. Explore the native XR collection.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://mrhegemon.github.io/VibeViz/media/vibe-vision.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script type="module" src="web/site.js"></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="site">
     <div class="wrap bar">
-      <a class="brand" href="index.html"><img src="assets/icon.png" alt=""> Vibe Vision</a>
-      <nav>
-        <a href="index.html" aria-current="page">Home</a>
-        <a class="nav-play" href="play.html">Play Live</a>
+      <a class="brand" href="index.html"><img src="assets/mark.svg" width="40" height="37" alt="">Vibe Vision</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="index.html" aria-current="page">Overview</a>
         <a href="scenes.html">Scenes</a>
         <a href="guide.html">Guide</a>
-        <a href="compare.html">Compare</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="https://github.com/mrhegemon/VibeViz">GitHub</a>
+        <a href="compare.html">Platforms</a>
       </nav>
+      <div class="head-actions">
+        <a class="github" href="https://github.com/mrhegemon/VibeViz" aria-label="Source on GitHub"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#github"/></svg><span>GitHub</span></a>
+        <a class="btn compact" href="play.html">Launch app <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#up"/></svg></a>
+        <button type="button" class="menu" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#menu"/></svg></button>
+      </div>
     </div>
   </header>
-
-  <main class="wrap">
+  <main id="main">
     <section class="hero">
-      <div>
-        <p class="kicker">Headset · phone · desktop · web + webxr</p>
-        <h1>Music, standing in the room.</h1>
-        <p class="lede">Vibe Vision listens to a built-in Arcane Synth, a microphone, a track, internet radio or a test beat, then drives 80 music-reactive 3D scenes with Eldritch hand controls.</p>
-        <div class="actions">
-          <a class="btn primary" href="play.html">Play Live</a>
-          <a class="btn" href="guide.html">How to use it</a>
-          <a class="btn quiet" href="https://github.com/mrhegemon/VibeViz">Source on GitHub</a>
+      <div class="wrap stage">
+        <div class="intro">
+          <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#wave"/></svg> Real-time music visualizer</p>
+          <h1>See your<br><span>sound.</span></h1>
+          <p class="lead">Turn your music into immersive 3D visuals. Drop in a track, use your mic, or play the synth.</p>
+          <div class="actions">
+            <a class="btn primary" id="launch" href="play.html?scene=mobius&amp;palette=synthwave"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg> Play live</a>
+            <a class="btn" data-film href="media/vision-reel.mp4"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#film"/></svg> Watch trailer</a>
+          </div>
         </div>
-        <div class="pills">
-          <span>80 scenes</span>
-          <span>Arcane VR Synth</span>
-          <span>Eldritch Hand UI</span>
-          <span>6 palettes</span>
-          <span>On-device audio</span>
+        <div class="demo" aria-label="Scene preview" role="group">
+          <div class="art">
+            <img src="media/mobius-hero.webp" width="960" height="652" alt="A twisted ribbon of blue, violet and amber light particles" fetchpriority="high">
+            <canvas aria-hidden="true" width="960" height="652"></canvas>
+          </div>
+          <div class="transport" hidden>
+            <button id="motion" type="button" class="round" aria-label="Pause animation" title="Pause animation"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pause"/></svg></button>
+            <button id="audio" type="button" class="round" aria-label="Unmute synth" title="Unmute synth"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mute"/></svg></button>
+            <a id="preview-title" href="play.html?scene=mobius&amp;palette=synthwave" aria-live="polite">Mobius Ridge</a>
+            <button id="previous" type="button" class="round" aria-label="Previous preview" title="Previous preview"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#prev"/></svg></button>
+            <button id="next" type="button" class="round" aria-label="Next preview" title="Next preview"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#next"/></svg></button>
+          </div>
         </div>
       </div>
-      <figure class="hero-media">
-        <video src="media/quest-sim-reel.mp4" poster="assets/arcane-hands-pads.png" controls loop playsinline></video>
-        <figcaption class="caption">Meta XR Simulator trailer: camera orbit across six scenes with World UI, Eldritch hands, two-hand tether, and playable Sound Pads.</figcaption>
-      </figure>
     </section>
-
-    <section>
-      <h2>Feature Reels</h2>
-      <div class="grid3">
-        <article class="card">
-          <video src="media/arcane-hands-ui.mp4" poster="assets/arcane-tether.png" controls loop playsinline></video>
-          <div class="body">
-            <h3>Arcane Hands &amp; World UI</h3>
-            <p>Raise your left palm to summon the VIBE VISION panel, cast golden rays at buttons, flick-cast scenes, and stretch a two-hand scaling tether.</p>
-          </div>
-        </article>
-        <article class="card">
-          <video src="media/vr-synth-pads.mp4" poster="assets/vr-synth-pads.png" controls loop playsinline></video>
-          <div class="body">
-            <h3>VR Synth, Beats &amp; Sound Pads</h3>
-            <p>Strike drum and chord pads, cycle grooves, or weave the mid-air Arcane Harp over a 16-step beat generator.</p>
-          </div>
-        </article>
-        <article class="card">
-          <video src="media/pulsr-scenes.mp4" poster="assets/mobius-ridge.png" controls loop playsinline></video>
-          <div class="body">
-            <h3>Six Pulsr-Inspired 3D Scenes</h3>
-            <p>Beauty orbit across Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Radar Sweep, Spectral Totem, and Wave Ducks.</p>
-          </div>
-        </article>
+    <section class="wrap section featured">
+      <div class="section-title">
+        <h2>Featured scenes</h2>
+        <a href="scenes.html">All scenes <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></a>
       </div>
-      <article class="card portrait">
-        <video src="media/store-portrait-preview.mp4" poster="assets/store-portrait.png" controls loop playsinline></video>
-        <div class="body">
-          <p class="kicker">Store preview</p>
-          <h3>9:16 portrait cut for phones</h3>
-          <p>Vertical store preview framed for Apple App Store and Google Play across Phosphor Chandelier, Pulsar Ridge, Laser Hall, and Mandelbulb.</p>
-        </div>
-      </article>
-    </section>
-
-    <section>
-      <h2>What it does</h2>
-      <div class="grid3">
-        <article class="card">
-          <img src="assets/chandelier.png" alt="Phosphor Chandelier">
-          <div class="body">
-            <h3>Phosphor Chandelier</h3>
-            <p>The signature centerpiece: a crystal fixture with waveform loops, bass pulses and treble glints.</p>
-          </div>
-        </article>
-        <article class="card">
-          <img src="assets/pulsar-ridge.png" alt="Pulsar Ridge">
-          <div class="body">
-            <h3>Pulsar &amp; Mobius Ridges</h3>
-            <p>Scrolling 3D topographic spectrum ridges, glowing vinyl grooves, and interactive Wave Ducks.</p>
-          </div>
-        </article>
-        <article class="card">
-          <img src="assets/laser-hall.png" alt="Laser Hall">
-          <div class="body">
-            <h3>Room-sized light &amp; Calm mode</h3>
-            <p>80 scenes across 6 groups and 6 palettes (including Okabe-Ito). Calm disables beat bursts and lowers intensity.</p>
-          </div>
-        </article>
+      <div class="tiles">
+        <a class="scene" href="play.html?scene=pulsar&amp;palette=aurora">
+          <img src="media/scenes/pulsar.webp" width="640" height="400" alt="">
+          <div class="caption"><h3>Pulsar Ridge</h3><span>Waves</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#up"/></svg></div>
+        </a>
+        <a class="scene" href="play.html?scene=laser&amp;palette=ocean">
+          <img src="media/scenes/laser.webp" width="640" height="400" alt="">
+          <div class="caption"><h3>Laser Hall</h3><span>Light</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#up"/></svg></div>
+        </a>
+        <a class="scene" href="play.html?scene=totem&amp;palette=ember">
+          <img src="media/scenes/totem.webp" width="640" height="400" alt="">
+          <div class="caption"><h3>Spectral Totem</h3><span>Mobiles</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#up"/></svg></div>
+        </a>
+        <a class="scene" href="play.html?scene=meadow&amp;palette=aurora">
+          <img src="media/scenes/meadow.webp" width="640" height="400" alt="">
+          <div class="caption"><h3>Filament Meadow</h3><span>Creatures</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#up"/></svg></div>
+        </a>
       </div>
     </section>
-
-    <section>
-      <h2>Where it runs</h2>
-      <div class="table-wrap">
-      <table>
-        <thead><tr><th>Surface</th><th>What you do</th><th>State</th></tr></thead>
-        <tbody>
-          <tr><td data-label="Surface">Web &amp; WebXR (<a href="play.html">Play Live</a>)</td><td data-label="What you do">Zero-install browser app: 12 live 3D scenes, Arcane Synth (16-step beats, 8 sound pads, Air Harp), mic, local files, internet radio, EQ/sync &amp; WebXR VR</td><td data-label="State">Live on GitHub Pages (zero build step)</td></tr>
-          <tr><td data-label="Surface">Desktop window</td><td data-label="What you do">Orbit with the mouse, Tab to browse, dock at the bottom</td><td data-label="State">Built and run on macOS</td></tr>
-          <tr><td data-label="Surface">Quest headset</td><td data-label="What you do">Passthrough, world panel, hands or controllers</td><td data-label="State">Earlier tour ran; current scenes need a fresh headset pass</td></tr>
-          <tr><td data-label="Surface">Phone</td><td data-label="What you do">Tap to hide controls; AR places the scene in front of you</td><td data-label="State">Phone AR layout exists; a real-phone run is still open</td></tr>
-          <tr><td data-label="Surface">Pico, Android XR, iOS, visionOS</td><td data-label="What you do">Separate builds</td><td data-label="State">Builds exist; store listings are not live</td></tr>
-        </tbody>
-      </table>
+    <section class="wrap section">
+      <div class="section-title">
+        <h2>In the headset</h2>
+        <a href="guide.html#native">XR controls <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></a>
+      </div>
+      <p class="aside">Explore 80 scenes in the native app. These clips were recorded in Meta XR Simulator and contain flashing light.</p>
+      <div class="films">
+        <a class="film" href="media/vr-synth-pads.mp4" data-film>
+          <div class="still"><img src="media/vr-synth-pads.webp" alt="" loading="lazy" width="640" height="360"><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span></div>
+          <h3>Playing the synth</h3><p>Drum pads, chords and the Air Harp · 14s</p>
+        </a>
+        <a class="film" href="media/arcane-hands-ui.mp4" data-film>
+          <div class="still"><img src="media/arcane-hands-ui.webp" alt="" loading="lazy" width="640" height="360"><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span></div>
+          <h3>Hand controls</h3><p>Summon the panel and stretch a scene · 12s</p>
+        </a>
+        <a class="film" href="media/vision-portrait.mp4" data-film>
+          <div class="still"><img src="media/vision-portrait.webp" alt="" loading="lazy" width="640" height="360"><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span></div>
+          <h3>Scenes in portrait</h3><p>Eight scenes in a vertical cut · 13s</p>
+        </a>
       </div>
     </section>
-
-    <section class="note">
-      <h2>Before a store listing</h2>
-      <p>This repository is a development project. Store builds leave the seven sample tracks out. Development builds still include them, and those recordings keep their own licences. The desktop UI stills in the guide show an earlier 53-scene browser. Code is PolyForm Noncommercial.</p>
+    <section class="wrap strip">
+      <div><h2>Play your first beat</h2><p>Start the synth and press 1–8 to play drums and chords.</p></div>
+      <a class="btn primary" href="play.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg> Launch app</a>
     </section>
+    <dialog id="cinema" aria-labelledby="movie-title">
+      <div class="dialog-head"><h2 id="movie-title">Vibe Vision</h2><button id="close" type="button" class="round" aria-label="Close video" title="Close video"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"/></svg></button></div>
+      <video playsinline controls preload="none" aria-label="Simulator footage accompanied by Arcane Synth music"></video>
+      <p>Meta XR Simulator · Arcane Synth soundtrack · Contains flashing light</p>
+    </dialog>
   </main>
-
-  <footer class="site">
-    <div class="wrap">Vibe Vision · <a href="play.html">Play Live</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/mrhegemon/VibeViz">GitHub</a></div>
+  <footer>
+    <div class="wrap foot">
+      <a class="brand" href="index.html"><img src="assets/mark.svg" width="40" height="37" alt="">Vibe Vision</a>
+      <a href="guide.html">Guide</a>
+      <a href="compare.html">Platforms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/mrhegemon/VibeViz">GitHub <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#up"/></svg></a>
+    </div>
   </footer>
 </body>
 </html>

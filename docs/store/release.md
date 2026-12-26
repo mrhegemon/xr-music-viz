@@ -99,7 +99,7 @@ Fresh 30 fps simulator renders with synchronized stereo procedural audio (render
 
 ## Before review
 
-- Link the public [Vibe Vision privacy policy](https://github.com/mrhegemon/xr-music-viz/blob/main/docs/privacy.md) in each listing. Set the publisher's verified support contact and verify that the policy link opens from each release build.
+- Link the public [Vibe Vision privacy policy](https://github.com/mrhegemon/VibeViz/blob/main/docs/privacy.md) in each listing. Set the publisher's verified support contact and verify that the policy link opens from each release build.
 - Complete each store's privacy and content questionnaires based on the shipped build. The policy describes on-device audio and camera handling. Disclose the flashing visuals when asked.
 - Capture current screenshots from each edition. Use the [in-app icon](../../Assets/XrMusicViz/Icon/icon-1024.png) as the source for platform-specific icon sizes and check media dimensions in each console. Keep headset captures specific to the model and behavior advertised (label simulator renders accurately if used prior to a worn-headset pass). [Quest media](https://developers.meta.com/vr/resources/asset-guidelines/), [PICO media](https://developer.picoxr.com/document/distribute/app-publish-first-version/), [Google Play media](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
 - Confirm publisher, pricing, distribution rights and store terms before review. The [licensing notes](../LICENSING.md) describe which assets ship and the code license. The public repository contains the original sample recordings. Store builds exclude them.

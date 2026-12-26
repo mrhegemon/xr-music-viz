@@ -57,3 +57,4 @@ crashlytics-build.properties
 /play.xml
 /tests.log
 /play.log
+/tools/web/node_modules/

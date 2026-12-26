@@ -3,7 +3,7 @@
 // - Procedural Arcane Synth: 16-step Beat Generator (4 grooves), 8 playable Sound Pads (4 drums + 4 chords),
 //   4 musical scales, stereo ping-pong delay, and continuous Mid-Air Arcane Harp
 // - Multi-source input: Arcane Synth, Microphone (on-device only), Local Audio File, Internet Radio URL
-// - Audiophile 3-band EQ with Bit-Exact bypass and speaker sync delay
+// - 3-band EQ with flat bypass and speaker sync delay
 
 export const GROOVES = [
   { name: 'House',     bpm: 124, kick: 0x1111, snare: 0x1010, hat: 0x4444, bass: 0x9249 },
@@ -30,10 +30,10 @@ export const PAD_META = [
   { id: 7, label: 'OCT',   kind: 'chord', key: '8' },
 ];
 
-// Curated public CORS-friendly listener-supported / independent radio streams
+// Station availability and CORS support depend on each provider.
 export const RADIO_PRESETS = [
   { name: 'SomaFM Groove Salad', url: 'https://ice2.somafm.com/groovesalad-128-mp3', note: 'Ambient / downtempo (MP3 128k)' },
-  { name: 'SomaFM Synthwave',    url: 'https://ice2.somafm.com/deepspaceone-128-mp3', note: 'Deep Space One ambient (MP3 128k)' },
+  { name: 'SomaFM Deep Space One', url: 'https://ice2.somafm.com/deepspaceone-128-mp3', note: 'Ambient (MP3 128k)' },
   { name: 'SomaFM Lush',         url: 'https://ice2.somafm.com/lush-128-mp3', note: 'Sensuous vocals & electronic (MP3 128k)' },
   { name: 'Radio Paradise Main', url: 'https://stream.radioparadise.com/aac-320', note: 'Eclectic ad-free (AAC 320k)' },
 ];
@@ -53,7 +53,7 @@ export class VibeAudioEngine {
     this.eqLow = null;
     this.eqMid = null;
     this.eqHigh = null;
-    this.bitExact = true;
+    this.eqBypassed = true;
     this.eqDb = { low: 0, mid: 0, high: 0 };
     this.syncDelayMs = 0;
 
@@ -70,8 +70,9 @@ export class VibeAudioEngine {
     this.micStream = null;
     this.micNode = null;
     this.mediaEl = null;
-    this.mediaNode = null;
-    this.fileObjectUrl = null;
+    this.releaseMedia = null;
+    this.pendingInput = null;
+    this.onPlaybackChange = null;
     this.nowPlaying = 'Arcane Synth · Synthwave';
     this.radioCorsFallback = false;
 
@@ -136,7 +137,7 @@ export class VibeAudioEngine {
     const data = this.noiseBuffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
-    // EQ chain (bypassed to 0 dB when bitExact is true)
+    // EQ bypass applies zero gain without losing slider values.
     this.eqLow = this.ctx.createBiquadFilter();
     this.eqLow.type = 'lowshelf';
     this.eqLow.frequency.value = 140;
@@ -190,11 +191,12 @@ export class VibeAudioEngine {
     this.delayR.connect(fbR);
     fbR.connect(this.delayL);
 
-    // EQ -> Analyser -> Master -> Destination
+    // The analyser is a terminal branch. Microphone audio must never
+    // reach the speakers, even while the user plays synth pads.
     this.eqLow.connect(this.eqMid);
     this.eqMid.connect(this.eqHigh);
     this.eqHigh.connect(this.analyser);
-    this.analyser.connect(this.masterGain);
+    this.eqHigh.connect(this.masterGain);
     this.masterGain.connect(this.ctx.destination);
 
     // Continuous Arcane Harp voice
@@ -229,29 +231,29 @@ export class VibeAudioEngine {
     }
   }
 
-  setBitExact(on) {
-    this.bitExact = !!on;
+  setEqBypassed(on) {
+    this.eqBypassed = !!on;
     this.applyEq();
   }
 
   setEq(band, db) {
     this.eqDb[band] = Math.max(-12, Math.min(12, db));
-    if (Math.abs(db) > 0.05) this.bitExact = false;
+    this.eqBypassed = false;
     this.applyEq();
   }
 
   applyEq() {
     if (!this.eqLow || !this.ctx) return;
     const t = this.ctx.currentTime;
-    this.eqLow.gain.setTargetAtTime(this.bitExact ? 0 : this.eqDb.low, t, 0.03);
-    this.eqMid.gain.setTargetAtTime(this.bitExact ? 0 : this.eqDb.mid, t, 0.03);
-    this.eqHigh.gain.setTargetAtTime(this.bitExact ? 0 : this.eqDb.high, t, 0.03);
+    this.eqLow.gain.setTargetAtTime(this.eqBypassed ? 0 : this.eqDb.low, t, 0.03);
+    this.eqMid.gain.setTargetAtTime(this.eqBypassed ? 0 : this.eqDb.mid, t, 0.03);
+    this.eqHigh.gain.setTargetAtTime(this.eqBypassed ? 0 : this.eqDb.high, t, 0.03);
   }
 
   setGroove(idx) {
     this.grooveIndex = ((idx % GROOVES.length) + GROOVES.length) % GROOVES.length;
     if (this.sourceMode === 'synth') {
-      this.nowPlaying = `Arcane Synth · ${GROOVES[this.grooveIndex].name} (${GROOVES[this.grooveIndex].bpm} BPM)`;
+      this.nowPlaying = `Arcane Synth · ${GROOVES[this.grooveIndex].name}`;
     }
     this.estimatedBpm = GROOVES[this.grooveIndex].bpm;
   }
@@ -265,116 +267,179 @@ export class VibeAudioEngine {
     if (on) this.ensureContext();
   }
 
+  get playing() {
+    if (this.sourceMode === 'synth') return this.beatEnabled;
+    if (this.sourceMode === 'mic') return !!this.micStream;
+    return !!this.mediaEl && !this.mediaEl.paused && !this.mediaEl.ended;
+  }
+
+  cancelPendingInput() {
+    this.pendingInput?.cancel?.();
+    this.pendingInput = null;
+  }
+
+  stopMic() {
+    this.micNode?.disconnect();
+    this.micStream?.getTracks().forEach(track => track.stop());
+    this.micNode = null;
+    this.micStream = null;
+  }
+
   stopExternalSources() {
-    if (this.micNode) {
-      try { this.micNode.disconnect(); } catch {}
-      this.micNode = null;
+    this.stopMic();
+    if (this.releaseMedia) {
+      this.releaseMedia();
+      this.releaseMedia = null;
+      this.mediaEl = null;
+      this.radioCorsFallback = false;
+      this.updateMediaSession(null);
     }
-    if (this.micStream) {
-      this.micStream.getTracks().forEach(tr => tr.stop());
-      this.micStream = null;
-    }
-    if (this.mediaEl) {
-      try { this.mediaEl.pause(); } catch {}
-    }
-    this.radioCorsFallback = false;
   }
 
   useSynth() {
     this.ensureContext();
+    this.cancelPendingInput();
     this.stopExternalSources();
     this.sourceMode = 'synth';
-    this.nowPlaying = `Arcane Synth · ${GROOVES[this.grooveIndex].name} (${GROOVES[this.grooveIndex].bpm} BPM)`;
-    if (this.masterGain) this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+    this.setGroove(this.grooveIndex);
+    this.setBeatEnabled(true);
   }
 
   async useMic() {
     this.ensureContext();
-    this.stopExternalSources();
-    this.beatEnabled = false;
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-    this.micStream = stream;
-    this.micNode = this.ctx.createMediaStreamSource(stream);
-    // Connect mic directly to analyser ONLY (not speakers — avoids feedback!)
-    this.micNode.connect(this.analyser);
-    this.sourceMode = 'mic';
-    this.nowPlaying = 'Microphone · On-device in-memory only';
-  }
-
-  ensureMediaElement() {
-    if (this.mediaEl) return;
-    this.mediaEl = document.createElement('audio');
-    this.mediaEl.crossOrigin = 'anonymous';
-    this.mediaEl.preload = 'auto';
-    this.mediaEl.loop = false;
-    this.mediaNode = this.ctx.createMediaElementSource(this.mediaEl);
-    this.mediaNode.connect(this.eqLow);
-  }
-
-  async useLocalFile(file) {
-    this.ensureContext();
-    this.stopExternalSources();
-    this.beatEnabled = false;
-    this.ensureMediaElement();
-    if (this.fileObjectUrl) URL.revokeObjectURL(this.fileObjectUrl);
-    this.fileObjectUrl = URL.createObjectURL(file);
-    this.mediaEl.loop = true;
-    this.mediaEl.src = this.fileObjectUrl;
-    await this.mediaEl.play();
-    this.sourceMode = 'file';
-    this.nowPlaying = file.name.replace(/\.[^.]+$/, '');
-    this.updateMediaSession(this.nowPlaying, 'Local Audio · Vibe Vision');
-  }
-
-  async useRadioUrl(url, label) {
-    this.ensureContext();
-    this.stopExternalSources();
-    this.beatEnabled = false;
-    this.ensureMediaElement();
-    this.mediaEl.loop = false;
-    this.mediaEl.crossOrigin = 'anonymous';
-    this.mediaEl.src = url;
+    this.cancelPendingInput();
+    if (this.micStream) return true;
+    const request = this.pendingInput = {};
+    let stream;
     try {
-      await this.mediaEl.play();
-      this.radioCorsFallback = false;
-    } catch (err) {
-      // Fallback without CORS if remote server forbids ACAO headers
-      const plain = document.createElement('audio');
-      plain.src = url;
-      plain.volume = this.volume;
-      await plain.play();
-      this.mediaEl = plain;
-      this.radioCorsFallback = true;
-    }
-    this.sourceMode = 'radio';
-    this.nowPlaying = label ? `Radio · ${label}` : `Radio · ${url}`;
-    this.updateMediaSession(label || 'Internet Radio', 'Vibe Vision Radio');
-  }
-
-  togglePlayPause() {
-    this.ensureContext();
-    if (this.sourceMode === 'synth') {
-      this.beatEnabled = !this.beatEnabled;
-      return this.beatEnabled;
-    }
-    if (this.mediaEl) {
-      if (this.mediaEl.paused) {
-        this.mediaEl.play().catch(() => {});
-        return true;
-      } else {
-        this.mediaEl.pause();
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      // A permission prompt can outlive the user's choice of input.
+      if (request !== this.pendingInput) {
+        stream.getTracks().forEach(track => track.stop());
         return false;
       }
+      const node = this.ctx.createMediaStreamSource(stream);
+      node.connect(this.analyser);
+      this.stopExternalSources();
+      this.micStream = stream;
+      this.micNode = node;
+      this.sourceMode = 'mic';
+      this.beatEnabled = false;
+      this.nowPlaying = 'Microphone';
+      for (const track of stream.getTracks()) {
+        track.onended = () => {
+          if (this.micStream !== stream) return;
+          this.stopMic();
+          this.onPlaybackChange?.();
+        };
+      }
+      return true;
+    } catch (error) {
+      stream?.getTracks().forEach(track => track.stop());
+      if (request !== this.pendingInput) return false;
+      throw error;
+    } finally {
+      if (request === this.pendingInput) this.pendingInput = null;
     }
-    return false;
+  }
+
+  useLocalFile(file) {
+    return this.useMedia('file', file, file.name.replace(/\.[^.]+$/, ''));
+  }
+
+  useRadioUrl(url, label) {
+    const stream = new URL(url);
+    if (!['https:', 'http:'].includes(stream.protocol)) throw new Error('Expected a web stream URL');
+    return this.useMedia('radio', stream.href, label || stream.hostname);
+  }
+
+  async useMedia(mode, source, title) {
+    this.ensureContext();
+    this.cancelPendingInput();
+    // Stop listening immediately, even if loading the replacement takes time.
+    if (this.micStream) {
+      this.stopMic();
+      this.onPlaybackChange?.();
+    }
+
+    const local = mode === 'file';
+    const url = local ? URL.createObjectURL(source) : source;
+    let el, node;
+    const release = () => {
+      node?.disconnect();
+      el.onplay = el.onpause = el.onended = el.onerror = null;
+      el.pause();
+      el.removeAttribute('src');
+      el.load();
+      if (local) URL.revokeObjectURL(url);
+    };
+    const request = this.pendingInput = { cancel: release };
+
+    try {
+      // Prepare the next source separately. A decode or network failure
+      // should leave a playing file, station or synth untouched.
+      el = document.createElement('audio');
+      el.crossOrigin = 'anonymous';
+      el.loop = local;
+      node = this.ctx.createMediaElementSource(el);
+      el.src = url;
+      try {
+        await el.play();
+      } catch (error) {
+        if (request !== this.pendingInput) return false;
+        if (local || error.name === 'NotAllowedError') throw error;
+        // A station without CORS can play directly but cannot feed Web Audio.
+        release();
+        node = null;
+        el = document.createElement('audio');
+        el.volume = this.volume;
+        el.src = url;
+        await el.play();
+      }
+      if (request !== this.pendingInput) return false;
+      node?.connect(this.eqLow);
+      this.stopExternalSources();
+      this.releaseMedia = release;
+      this.mediaEl = el;
+      this.radioCorsFallback = !node;
+      if (!node) el.volume = this.volume;
+      this.beatEnabled = false;
+      this.sourceMode = mode;
+      this.nowPlaying = local ? title : `Radio · ${title}`;
+      el.onplay = el.onpause = el.onended = el.onerror = () => this.onPlaybackChange?.();
+      this.updateMediaSession(title, local ? 'Local Audio · Vibe Vision' : 'Vibe Vision Radio');
+      return true;
+    } catch (error) {
+      if (request !== this.pendingInput) return false;
+      release();
+      throw error;
+    } finally {
+      if (request === this.pendingInput) this.pendingInput = null;
+    }
+  }
+
+  async togglePlayPause() {
+    this.ensureContext();
+    this.cancelPendingInput();
+    if (this.sourceMode === 'synth') {
+      this.setBeatEnabled(!this.beatEnabled);
+    } else if (this.sourceMode === 'mic') {
+      if (this.micStream) this.stopMic();
+      else await this.useMic();
+    } else if (this.playing) {
+      this.mediaEl.pause();
+    } else {
+      await this.mediaEl.play();
+    }
+    return this.playing;
   }
 
   updateMediaSession(title, artist) {
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: 'Vibe Vision Web' });
-      navigator.mediaSession.setActionHandler('play', () => this.mediaEl && this.mediaEl.play());
-      navigator.mediaSession.setActionHandler('pause', () => this.mediaEl && this.mediaEl.pause());
+      navigator.mediaSession.metadata = title ? new MediaMetadata({ title, artist, album: 'Vibe Vision Web' }) : null;
+      navigator.mediaSession.setActionHandler('play', title ? () => this.mediaEl?.play().catch(() => {}) : null);
+      navigator.mediaSession.setActionHandler('pause', title ? () => this.mediaEl?.pause() : null);
     } catch {}
   }
 
@@ -576,7 +641,7 @@ export class VibeAudioEngine {
     }
 
     // 2. Analyze live FFT or synthesize fallback motion before first user gesture
-    const hasAudio = this.started && this.analyser && !this.radioCorsFallback;
+    const hasAudio = this.started && this.analyser && !(this.radioCorsFallback && this.playing);
     if (hasAudio) {
       this.analyser.getByteFrequencyData(this.freqRaw);
       this.analyser.getFloatTimeDomainData(this.waveRaw);

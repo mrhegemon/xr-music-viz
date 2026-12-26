@@ -8,19 +8,27 @@ The microphone, and on Android and Quest the system-audio capture you accept in 
 
 It is not recorded. It is not written to a file. It is not stored. It is not uploaded. There is no analytics identifier.
 
-Closing the app drops the in-memory samples. Denying the microphone leaves the built-in demo signal.
+Closing the app drops the in-memory samples. You can use the built-in synth without a microphone. On Android the native file picker can copy an imported track to the app cache for playback. Clearing that cache removes the copy.
+
+## Website and browser player
+
+The site host receives requests for the pages and media you open. Choosing internet radio connects your browser directly to the selected station, which receives your IP address and handles the request under its own policy. Microphone samples and files you select for local playback stay on your device.
+
+The player saves the scene, palette, intensity, theme and sound pad visibility in local storage. Clear this site's data in your browser to reset them. Pause or switch away from the microphone to stop capture.
+
+## Native inputs
 
 iOS and visionOS use the microphone or the demo signal. If the Android or headset build offers system audio, you can choose another source or stop sharing in the system controls. The app runs without system audio.
 
 ## Camera and tracking
 
-On compatible Android phones and iPhones, the camera provides the augmented reality view and helps the device place visuals. On compatible headsets, the operating system supplies passthrough and tracking. Vibe Vision uses tracking to place visuals and interpret gestures, where supported. The app does not save or transmit camera images or tracking data.
+On compatible Android phones and iPhones, the camera provides the augmented reality view and helps the device place visuals. On compatible headsets, the operating system supplies passthrough and tracking. Vibe Vision uses tracking to place visuals and interpret gestures, where supported. The app does not transmit camera images or tracking data to the developer. The project includes diagnostic tools that can save screenshots with the AR camera view and log headset and hand positions on the device.
 
 On compatible Android phones, the augmented reality view uses Google Play Services for AR (ARCore). Google collects account or device identifiers, AR usage, and performance and diagnostic data to operate and improve ARCore. Google's privacy policy governs how it processes those data. [Google Privacy Policy](https://policies.google.com/privacy) · [ARCore data use](https://developers.google.com/ar/develop/play-safety-label)
 
 ## Deletion requests
 
-Nothing is retained for the developer to delete. To ask about your data or request deletion, use the developer contact on the store listing.
+Nothing is retained by the developer for deletion. Clear site data or the native app’s data to remove local settings. Contact the relevant provider about requests sent to a radio service or site host.
 
 ## Audience and flashing visuals
 
