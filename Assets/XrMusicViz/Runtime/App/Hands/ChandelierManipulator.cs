@@ -24,6 +24,7 @@ namespace XrMusicViz.App.Hands
 
         public bool Pinned => _pinned;
         public bool IsManipulating => _grabbing || _scaling;
+        public bool IsScaling => _scaling;
         public float Scale => _currentScale;
 
         public void Bind(Transform stage)

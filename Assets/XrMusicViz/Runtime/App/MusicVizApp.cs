@@ -72,14 +72,25 @@ namespace XrMusicViz.App
 
         // --- Loopback audio (system capture) region: owned by the loopback stream; keep diffs minimal. ---
         LoopbackInput _loopback;
+        ArcaneSynthInput _arcaneSynth;
 
         #region Hands UX
         readonly HandsPointer _handsPointer = new HandsPointer();
         readonly WorldSpaceHud _worldHud = new WorldSpaceHud();
         readonly ChandelierManipulator _chandelier = new ChandelierManipulator();
+        readonly ArcaneHandsVisual _arcaneMagic = new ArcaneHandsVisual();
+        readonly ArcanePadRig _padRig = new ArcanePadRig();
         bool _menuWasPressed;
         bool _hudStatusDirty = true;
         float _hudRefreshTimer;
+        float _palmSummonHold;
+        bool _palmSummoned;
+        float _stickCooldown;
+        bool _rightFlickWasPinching;
+        float _flickCooldown;
+        bool _airHarpActive;
+        bool _promoReelActive;
+        bool _promoForceTether;
         #endregion
 
         void Start()
@@ -111,7 +122,7 @@ namespace XrMusicViz.App
             // Scripted runs, including a capture started by an intent or a request file, start from the
             // defaults whatever was used last, and leave what the listener saved alone.
             bool uiCaptureLaunched = UiCaptureLaunch.TryConsume(out string uiDir, out bool uiQuit, out float uiHold, out string uiNote);
-            if (uiCaptureLaunched || HasArg("-demoVisual") || HasArg("-demoClip") || HasArg("-demoBackground") || HasArg("-captureDir") || HasArg("-uiCapture") || HasArg("-uiSelfTest"))
+            if (uiCaptureLaunched || HasArg("-demoVisual") || HasArg("-demoClip") || HasArg("-demoBackground") || HasArg("-captureDir") || HasArg("-promoReel") || HasArg("-uiCapture") || HasArg("-uiSelfTest"))
                 UserSettings.Disabled = true;
             _palettes = palettes != null && palettes.Length > 0 ? palettes : Palette.Presets();
 
@@ -145,6 +156,9 @@ namespace XrMusicViz.App
             BuildBackgroundList();
             _sources.Add(new MicrophoneInput());
             _sources.Add(new SyntheticInput(MicrophoneInput.PreferredSampleRate));
+            _arcaneSynth = new ArcaneSynthInput(MicrophoneInput.PreferredSampleRate);
+            _arcaneSynth.AttachAudioOutput(transform);
+            _sources.Add(_arcaneSynth);
             // Loopback is first-class in the [S] cycle when the platform can attempt it (iOS stays hidden).
             _loopback = new LoopbackInput();
             if (_loopback.IsAvailable) _sources.Add(_loopback);
@@ -240,6 +254,8 @@ namespace XrMusicViz.App
             #region Hands UX
             _worldHud.Attach(transform, _context.BarMaterial);
             _worldHud.SetVisible(_surface == DevicePresentation.Surface.Immersive);   // screens use the on-screen controls
+            _arcaneMagic.Attach(transform);
+            _padRig.Attach(transform, _context.BarMaterial);
             _chandelier.Bind(_stage);
             MarkDirty();
             #endregion
@@ -269,6 +285,13 @@ namespace XrMusicViz.App
                 yield break;
             }
 
+            string promoReelDir = GetArg("-promoReel");
+            if (!string.IsNullOrEmpty(promoReelDir))
+            {
+                yield return CaptureDynamicPromoReel(promoReelDir);
+                yield break;
+            }
+
             string captureDir = GetArg("-captureDir");
             if (!string.IsNullOrEmpty(captureDir))
             {
@@ -286,7 +309,7 @@ namespace XrMusicViz.App
 
         void Update()
         {
-            if (!_ready) return;
+            if (!_ready || _promoReelActive) return;
 
             float dt = Mathf.Clamp(Time.unscaledDeltaTime, 1f / 240f, 0.1f);
             HandleInput(dt);
@@ -341,7 +364,7 @@ namespace XrMusicViz.App
         // After Update, so the camera and the controls show this frame's changes.
         void LateUpdate()
         {
-            if (!_ready) return;
+            if (!_ready || _promoReelActive) return;
             float dt = Mathf.Clamp(Time.unscaledDeltaTime, 1f / 240f, 0.1f);
             if (_surface == DevicePresentation.Surface.Flat) UpdateFlatCamera(dt);
             SyncUi(dt);
@@ -350,6 +373,8 @@ namespace XrMusicViz.App
         void OnDestroy()
         {
             _source?.Stop();
+            _arcaneMagic.Release();
+            _padRig.Release();
             _ui?.Dispose();
         }
 
@@ -374,6 +399,22 @@ namespace XrMusicViz.App
                 if (keyboard.tKey.wasPressedThisFrame) TogglePassthrough();
                 if (keyboard.spaceKey.wasPressedThisFrame) PlayPause();
                 if (keyboard.aKey.wasPressedThisFrame) Execute(new UiCommand(UiCommandType.ToggleAuto));
+                if (keyboard.kKey.wasPressedThisFrame) ToggleArcanePadsOverlay();
+                if (keyboard.jKey.wasPressedThisFrame)
+                {
+                    EnsureArcaneSynthSource();
+                    if (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed) _arcaneSynth.CycleGroove();
+                    else _arcaneSynth.ToggleBeat();
+                    MarkDirty();
+                }
+                if (keyboard.digit1Key.wasPressedThisFrame) TriggerDesktopPad(0);
+                if (keyboard.digit2Key.wasPressedThisFrame) TriggerDesktopPad(1);
+                if (keyboard.digit3Key.wasPressedThisFrame) TriggerDesktopPad(2);
+                if (keyboard.digit4Key.wasPressedThisFrame) TriggerDesktopPad(3);
+                if (keyboard.digit5Key.wasPressedThisFrame) TriggerDesktopPad(4);
+                if (keyboard.digit6Key.wasPressedThisFrame) TriggerDesktopPad(5);
+                if (keyboard.digit7Key.wasPressedThisFrame) TriggerDesktopPad(6);
+                if (keyboard.digit8Key.wasPressedThisFrame) TriggerDesktopPad(7);
                 if (_ui != null)
                 {
                     if (keyboard.tabKey.wasPressedThisFrame) _ui.ToggleBrowser();
@@ -444,18 +485,97 @@ namespace XrMusicViz.App
             if (driver != null) driver.enabled = false;
         }
 
+        void EnsureArcaneSynthSource()
+        {
+            if (_arcaneSynth == null || _source == _arcaneSynth) return;
+            int idx = _sources.IndexOf(_arcaneSynth);
+            if (idx >= 0) ChooseSource(idx);
+        }
+
+        void ToggleArcanePadsOverlay()
+        {
+            bool next = !_padRig.Visible;
+            if (next)
+            {
+                EnsureArcaneSynthSource();
+                if (!_worldHud.Visible)
+                {
+                    _worldHud.SetUserHidden(false);
+                    _worldHud.SetVisible(true);
+                    _worldHud.RequestPlace();
+                    _worldHud.TriggerSummonBloom();
+                }
+            }
+
+            _padRig.SetVisible(next);
+            MarkDirty();
+        }
+
+        void TriggerDesktopPad(int padIndex)
+        {
+            EnsureArcaneSynthSource();
+            _padRig.TriggerPadVisual(padIndex, _arcaneSynth, _arcaneMagic, 0.95f);
+        }
+
         void TickHandsUx(Camera head, float dt)
         {
-            _handsPointer.Tick();
+            _handsPointer.Tick(dt);
             _handsLogTimer -= dt;
             if (_handsLogTimer <= 0f)
             {
                 _handsLogTimer = 3f;
                 Debug.Log($"XR Music Viz hands: subsystem={_handsPointer.HandsSubsystemActive} L={_handsPointer.Left.Tracked}/{_handsPointer.Left.IsHand} {_handsPointer.Left.Position} R={_handsPointer.Right.Tracked}/{_handsPointer.Right.IsHand} {_handsPointer.Right.Position} head={(head != null ? head.transform.position.ToString() : "-")} pinch={_handsPointer.Left.Pinching}/{_handsPointer.Right.Pinching} aim={_handsPointer.Left.AimValid}/{_handsPointer.Right.AimValid} depth={_worldHud.NearestDepth:F3} hud={( _worldHud.Root != null ? _worldHud.Root.position.ToString() : "-")}");
             }
+
+            // Dr. Strange Palm-Up Summon: hold left palm facing eyes to conjure/recenter the World HUD.
+            if (_handsPointer.Left.Tracked && _handsPointer.Left.PalmUpToHead && !_chandelier.IsManipulating)
+            {
+                _palmSummonHold += dt;
+                if (_palmSummonHold >= 0.42f && !_palmSummoned)
+                {
+                    _palmSummoned = true;
+                    _worldHud.SetUserHidden(false);
+                    _worldHud.SetVisible(true);
+                    _worldHud.RequestPlace();
+                    _worldHud.TriggerSummonBloom();
+                    _arcaneMagic.EmitBurst(_handsPointer.Left.PalmPosition, 14, 0.65f);
+                    MarkDirty();
+                }
+            }
+            else
+            {
+                _palmSummonHold = 0f;
+                _palmSummoned = false;
+            }
+
+            // Ergonomic controller thumbstick casting (right stick X = scene prev/next, left stick Y = feel).
+            if (_stickCooldown > 0f) _stickCooldown -= dt;
+            if (_stickCooldown <= 0f)
+            {
+                float rx = _handsPointer.Right.Thumbstick.x;
+                float ly = _handsPointer.Left.Thumbstick.y;
+                if (Mathf.Abs(rx) > 0.72f)
+                {
+                    ActivateVisual(_visualIndex + (rx > 0f ? 1 : -1));
+                    _arcaneMagic.EmitBurst(_handsPointer.Right.Position, 10, 0.55f);
+                    _stickCooldown = 0.38f;
+                }
+                else if (Mathf.Abs(ly) > 0.72f)
+                {
+                    CycleFeel(ly > 0f ? 1 : -1);
+                    _arcaneMagic.EmitBurst(_handsPointer.Left.Position, 8, 0.45f);
+                    _stickCooldown = 0.38f;
+                }
+            }
+
             _chandelier.Tick(_handsPointer.Left, _handsPointer.Right, dt);
 
             WorldSpaceHud.Action action = _worldHud.TickPoke(_handsPointer.Left, _handsPointer.Right, dt);
+            if (action != WorldSpaceHud.Action.None)
+            {
+                _arcaneMagic.EmitBurst(_worldHud.LastFiredWorldPos, 10, 0.52f);
+            }
+
             switch (action)
             {
                 case WorldSpaceHud.Action.CycleSource:
@@ -469,6 +589,15 @@ namespace XrMusicViz.App
                     break;
                 case WorldSpaceHud.Action.ToggleHide:
                     _worldHud.SetUserHidden(true);
+                    _padRig.SetVisible(false);
+                    break;
+                case WorldSpaceHud.Action.TogglePads:
+                    ToggleArcanePadsOverlay();
+                    break;
+                case WorldSpaceHud.Action.ToggleBeat:
+                    EnsureArcaneSynthSource();
+                    _arcaneSynth.ToggleBeat();
+                    MarkDirty();
                     break;
                 case WorldSpaceHud.Action.CycleFeel:
                     CycleFeel(1);
@@ -483,6 +612,7 @@ namespace XrMusicViz.App
                     _chandelier.SetPinned(false);
                     PlaceStage();
                     _worldHud.RequestPlace();
+                    _worldHud.TriggerSummonBloom();
                     break;
                 case WorldSpaceHud.Action.TogglePin:
                     _chandelier.TogglePin();
@@ -497,6 +627,60 @@ namespace XrMusicViz.App
             {
                 _worldHud.FollowHead(head, _stage, dt);
             }
+
+            _padRig.FollowHud(_worldHud.Root);
+            Palette activePalette = _palettes != null && _palettes.Length > 0 ? _palettes[_paletteIndex] : null;
+            _padRig.Tick(_handsPointer.Left, _handsPointer.Right, _arcaneSynth, _arcaneMagic, activePalette, dt);
+
+            // Pinch-flick scene cast: brisk horizontal release in open air (away from HUD/pads/stage) conjures next/prev scene.
+            if (_flickCooldown > 0f) _flickCooldown -= dt;
+            bool rightOverUi = _worldHud.RightRayOnPanel || _padRig.RightRayOnPads || _chandelier.IsManipulating;
+            if (_rightFlickWasPinching && !_handsPointer.Right.Pinching && !rightOverUi && _flickCooldown <= 0f && head != null)
+            {
+                float lateralSpeed = Vector3.Dot(_handsPointer.Right.Velocity, head.transform.right);
+                if (Mathf.Abs(lateralSpeed) > 0.95f)
+                {
+                    ActivateVisual(_visualIndex + (lateralSpeed > 0f ? 1 : -1));
+                    _arcaneMagic.EmitBurst(_handsPointer.Right.Position, 16, 0.78f);
+                    _flickCooldown = 0.55f;
+                }
+            }
+            _rightFlickWasPinching = _handsPointer.Right.Pinching;
+
+            // Dr. Strange Air Harp: pinch-hold right hand in open space while Arcane Synth / Pads are active.
+            _airHarpActive = false;
+            if (_arcaneSynth != null && (_source == _arcaneSynth || _padRig.Visible) && _handsPointer.Right.Tracked && _handsPointer.Right.Pinching && !rightOverUi && head != null)
+            {
+                Vector3 rel = _handsPointer.Right.Position - head.transform.position;
+                float pitch01 = Mathf.Clamp01((rel.y + 0.35f) / 0.75f);
+                float filter01 = Mathf.Clamp01(0.5f + Vector3.Dot(rel, head.transform.right) * 1.1f);
+                _arcaneSynth.SetAirHarp(true, pitch01, filter01);
+                _airHarpActive = true;
+            }
+            else
+            {
+                _arcaneSynth?.SetAirHarp(false, 0.5f, 0.5f);
+            }
+
+            // Combine HUD + Pad Rig aim hits for curved golden Dr. Strange casting beams & reticles.
+            Vector3 hudNormal = _worldHud.Root != null ? -_worldHud.Root.forward : Vector3.back;
+            bool leftHit = _worldHud.LeftRayOnPanel || _padRig.LeftRayOnPads;
+            Vector3 leftTarget = _worldHud.LeftRayOnPanel ? _worldHud.LeftRayWorldPos : _padRig.LeftRayTarget;
+            Vector3 leftNormal = _worldHud.LeftRayOnPanel ? hudNormal : _padRig.LeftRayNormal;
+
+            bool rightHit = _worldHud.RightRayOnPanel || _padRig.RightRayOnPads;
+            Vector3 rightTarget = _worldHud.RightRayOnPanel ? _worldHud.RightRayWorldPos : _padRig.RightRayTarget;
+            Vector3 rightNormal = _worldHud.RightRayOnPanel ? hudNormal : _padRig.RightRayNormal;
+
+            _arcaneMagic.Tick(
+                _handsPointer.Left, _handsPointer.Right,
+                leftHit, leftTarget, leftNormal,
+                rightHit, rightTarget, rightNormal,
+                _chandelier.IsScaling || _promoForceTether,
+                _airHarpActive,
+                _analyzer?.Features,
+                activePalette,
+                dt);
 
             _hudRefreshTimer -= dt;
             if (_hudStatusDirty || action != WorldSpaceHud.Action.None || _hudRefreshTimer <= 0f)
@@ -552,6 +736,7 @@ namespace XrMusicViz.App
                 _handsPointer.HandsSubsystemActive,
                 CurrentMusicLine(),
                 MusicReadout.FeelNames[MusicReadout.WrapFeel(_feelIndex)]);
+            _worldHud.SetPadAndBeatState(_padRig.Visible, _arcaneSynth != null && _arcaneSynth.BeatEnabled);
         }
         #endregion
 

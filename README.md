@@ -53,6 +53,9 @@ The dock fades away after 6 seconds without mouse movement and returns when you 
 | `Esc` | Close the open panel |
 | `G` | Pin or unpin the stage (headset and AR) |
 | `T` | Switch between passthrough and the Solid backdrop (headset and AR) |
+| `K` | Show or hide the 3D Arcane Sound Pad deck &amp; World HUD |
+| `J` / `Shift+J` | Toggle the 16-step Beat Generator / cycle groove (`House`, `Synthwave`, `Breakbeat`, `Ambient`) |
+| `1`–`8` | Strike the 8 Arcane Sound Pads (`1–4` drums, `5–8` scale-locked synth chords) |
 
 The scene browser filters by group (All, Spectrum, Waves, Light, Fractals, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 80 scenes.
 
@@ -64,7 +67,7 @@ Tap the scene to hide or show the controls. They also fade away by themselves af
 
 ### Headset
 
-A control panel sits in front of you, a little below eye level: **Back, Next, Palette, Backdrop, Source, Feel, Recenter, Pin, Hide, Privacy**. It also shows the current source, scene, palette and backdrop, and a music line with the feel, bass, mid and treble bars, the tempo and a beat flag. The Feel button shows the current feel, and Pin reads Unpin while the scene is pinned. Poke a button with a fingertip, or point at it and pinch. **Hide** puts the panel away; the Menu button brings it back.
+A world-anchored **VIBE VISION** control panel sits in front of you, a little below eye level: **Back, Next, Palette, Backdrop, Source, Feel, Recenter, Pin, Hide, Pads, Beat, Privacy**. Tracked hands and controllers project counter-rotating Eldritch rune mandalas, curved golden casting rays with spinning reticles, ember spark trails, and a two-hand energy tether when scaling a scene. Turn your left palm toward your eyes (~0.4 s) to summon or recenter the panel; flick a right-hand pinch left/right (or use the right controller thumbstick) to cast previous/next scene. Tap **Pads** to summon the curved 8-pad hexagonal VR Sound Pad deck (4 velocity-sensitive drums + 4 scale-locked harmonic chords + 16-step Beat Generator) and pinch-hold in open space to play the mid-air Arcane Harp. See [`docs/VR-INSTRUMENTS.md`](docs/VR-INSTRUMENTS.md).
 
 The panel stays where it is in the room. It moves back in front of you when you press **Recenter**, when you are more than 1.3 m from it, or when it is more than 75 cm below your eyes. The scene hangs about 1.2 m above your eyes and a little ahead, so you can see it without looking straight up. You can grab the scene with a pinch (hands) or the grip or trigger (controllers) when your fingertip or controller is within about 0.55 m sideways and 0.75 m up or down of its centre, and two hands scale it between 0.45 and 2.4 times. At the default placement the centre is about 1.2 m above your eyes. **Pin** switches grabbing off. **Recenter** unpins the scene and puts it back overhead.
 

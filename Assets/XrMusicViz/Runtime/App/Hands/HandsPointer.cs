@@ -6,10 +6,10 @@ using UnityEngine.XR.Hands;
 namespace XrMusicViz.App.Hands
 {
     /// <summary>
-    /// Tracks left/right interaction tips, pinch/grip state and a far-pointing aim ray from XR Hands
-    /// while the hand subsystem is running, otherwise from controller poses and grip/trigger
-    /// input; both hands switch together. Feeds the world HUD (poke and point-and-pinch),
-    /// chandelier grab and the creature hand points.
+    /// Tracks left/right interaction tips, palm pose, velocity, pinch/grip state, thumbstick, and a
+    /// far-pointing aim ray from XR Hands while the hand subsystem is running, otherwise from controller
+    /// poses and grip/trigger input. Also supports a virtual pose override for simulator promo capture
+    /// and automated tests.
     /// </summary>
     public sealed class HandsPointer
     {
@@ -17,6 +17,10 @@ namespace XrMusicViz.App.Hands
         {
             public bool Tracked;
             public Vector3 Position;
+            public Vector3 PalmPosition;
+            public Vector3 PalmNormal;
+            public bool PalmUpToHead;
+            public Vector3 Velocity;
             public bool Pinching;
             public float PinchStrength;
             public bool IsHand;
@@ -24,11 +28,13 @@ namespace XrMusicViz.App.Hands
             public bool AimValid;
             public Vector3 AimOrigin;
             public Vector3 AimDirection;
+            public Vector2 Thumbstick;
         }
 
         public TipState Left;
         public TipState Right;
         public bool HandsSubsystemActive { get; private set; }
+        public bool VirtualOverrideActive => _virtualOverride;
 
         readonly List<XRHandSubsystem> _handSubsystems = new List<XRHandSubsystem>();
         XRHandSubsystem _hands;
@@ -39,9 +45,43 @@ namespace XrMusicViz.App.Hands
 
         bool _leftPinchLatch;
         bool _rightPinchLatch;
+        Vector3 _prevLeftPos;
+        Vector3 _prevRightPos;
+        bool _hadLeftPos;
+        bool _hadRightPos;
 
-        public void Tick()
+        bool _virtualOverride;
+        TipState _virtualLeft;
+        TipState _virtualRight;
+
+        public void SetVirtualOverride(bool active, in TipState left, in TipState right)
         {
+            _virtualOverride = active;
+            _virtualLeft = left;
+            _virtualRight = right;
+        }
+
+        public void ClearVirtualOverride()
+        {
+            _virtualOverride = false;
+        }
+
+        public void Tick(float dt = 1f / 72f)
+        {
+            float safeDt = Mathf.Max(1f / 240f, dt);
+
+            if (_virtualOverride)
+            {
+                HandsSubsystemActive = _virtualLeft.IsHand || _virtualRight.IsHand;
+                Left = _virtualLeft;
+                Right = _virtualRight;
+                UpdateVelocity(ref Left, ref _prevLeftPos, ref _hadLeftPos, safeDt);
+                UpdateVelocity(ref Right, ref _prevRightPos, ref _hadRightPos, safeDt);
+                EvaluatePalmToHead(ref Left);
+                EvaluatePalmToHead(ref Right);
+                return;
+            }
+
             EnsureHandsSubsystem();
             HandsSubsystemActive = _hands != null && _hands.running;
 
@@ -55,6 +95,47 @@ namespace XrMusicViz.App.Hands
                 SampleController(XRNode.LeftHand, ref Left, ref _leftPinchLatch);
                 SampleController(XRNode.RightHand, ref Right, ref _rightPinchLatch);
             }
+
+            UpdateVelocity(ref Left, ref _prevLeftPos, ref _hadLeftPos, safeDt);
+            UpdateVelocity(ref Right, ref _prevRightPos, ref _hadRightPos, safeDt);
+            EvaluatePalmToHead(ref Left);
+            EvaluatePalmToHead(ref Right);
+        }
+
+        static void UpdateVelocity(ref TipState tip, ref Vector3 prev, ref bool hadPrev, float dt)
+        {
+            if (!tip.Tracked)
+            {
+                tip.Velocity = Vector3.zero;
+                hadPrev = false;
+                return;
+            }
+
+            if (hadPrev)
+            {
+                Vector3 instant = (tip.Position - prev) / dt;
+                // Exponential smoothing suppresses joint jitter while preserving snappy strikes/flicks.
+                tip.Velocity = Vector3.Lerp(tip.Velocity, Vector3.ClampMagnitude(instant, 8f), 1f - Mathf.Exp(-dt * 22f));
+            }
+            else
+            {
+                tip.Velocity = Vector3.zero;
+            }
+
+            prev = tip.Position;
+            hadPrev = true;
+        }
+
+        static void EvaluatePalmToHead(ref TipState tip)
+        {
+            tip.PalmUpToHead = false;
+            if (!tip.Tracked) return;
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            Vector3 toEye = cam.transform.position - tip.PalmPosition;
+            if (toEye.sqrMagnitude < 0.01f) return;
+            float align = Vector3.Dot(tip.PalmNormal.normalized, toEye.normalized);
+            tip.PalmUpToHead = align > 0.62f && !tip.Pinching;
         }
 
         void EnsureHandsSubsystem()
@@ -87,6 +168,7 @@ namespace XrMusicViz.App.Hands
             tip.Pinching = false;
             tip.PinchStrength = 0f;
             tip.AimValid = false;
+            tip.Thumbstick = Vector2.zero;
 
             if (!hand.isTracked) return;
 
@@ -96,6 +178,18 @@ namespace XrMusicViz.App.Hands
 
             tip.Tracked = true;
             tip.Position = indexPose.position;
+
+            if (hand.GetJoint(XRHandJointID.Palm).TryGetPose(out Pose palmPose))
+            {
+                tip.PalmPosition = palmPose.position;
+                // Unity XR Hands Palm joint has -up pointing out of the palm face.
+                tip.PalmNormal = -(palmPose.rotation * Vector3.up);
+            }
+            else
+            {
+                tip.PalmPosition = indexPose.position;
+                tip.PalmNormal = Vector3.up;
+            }
 
             if (thumb.TryGetPose(out Pose thumbPose))
             {
@@ -165,18 +259,26 @@ namespace XrMusicViz.App.Hands
             tip.Tracked = false;
             tip.Pinching = false;
             tip.PinchStrength = 0f;
+            tip.Thumbstick = Vector2.zero;
 
             InputDevice device = InputDevices.GetDeviceAtXRNode(node);
             if (!device.isValid) return;
             if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out Vector3 pos)) return;
             if (!device.TryGetFeatureValue(CommonUsages.deviceRotation, out Quaternion rot)) return;
 
-            // Tip slightly forward of the controller for poke / grab.
+            // Tip slightly forward of the controller for ergonomic poke / drum strike / grab.
             tip.Tracked = true;
             tip.Position = pos + rot * new Vector3(0f, 0f, 0.06f);
+            tip.PalmPosition = pos;
+            tip.PalmNormal = rot * Vector3.up;
             tip.AimValid = true;
             tip.AimOrigin = pos;
             tip.AimDirection = rot * Vector3.forward;
+
+            if (device.TryGetFeatureValue(CommonUsages.primary2DAxis, out Vector2 axis))
+            {
+                tip.Thumbstick = axis;
+            }
 
             float grip = 0f;
             float trigger = 0f;
