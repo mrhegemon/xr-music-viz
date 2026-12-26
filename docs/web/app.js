@@ -139,8 +139,8 @@ function updateHudLabels() {
   const sc = SCENES[renderer.sceneIndex];
   $('sceneName').textContent = sc.name;
   $('sceneGroup').textContent = `${sc.group} · ${renderer.sceneIndex + 1} of ${SCENES.length}`;
-  $('btnPalette').textContent = `Palette: ${PALETTES[renderer.paletteIndex].name}`;
-  $('btnFeel').textContent = `Feel: ${FEELS[feelIndex].name}`;
+  $('btnPalette').innerHTML = `<span class="wide">Palette: ${PALETTES[renderer.paletteIndex].name}</span><span class="narrow">Palette</span>`;
+  $('btnFeel').innerHTML = `<span class="wide">Feel: ${FEELS[feelIndex].name}</span><span class="narrow">Feel</span>`;
   $('btnAuto').classList.toggle('active', autoAdvance);
   $('btnBeat').textContent = audio.beatEnabled ? 'Beat: On' : 'Beat: Off';
   $('btnBeat').classList.toggle('active', audio.beatEnabled && audio.sourceMode === 'synth');
