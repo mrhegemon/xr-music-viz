@@ -24,7 +24,7 @@ Claims to hold until a worn-hardware pass:
 - Real microphone on Quest or phone
 - Phone AR on hardware
 - System audio on Android or Quest
-- Pico, Android XR, visionOS immersive
+- Pico, Android XR, visionOS immersive, Steam desktop store page
 
 ## Listing copy
 
@@ -47,7 +47,8 @@ Claims to hold until a worn-hardware pass:
 | `docs/ui/current.md` | UI inventory | Updated 26 Dec 2026 for 80 scenes, VIBE VISION panel, Pads/Beat & Eldritch hands |
 | `docs/COMPETITORS.md` | Market review | Updated 26 Dec 2026 |
 | `docs/privacy.md` | Store policy | Ready to host; site has `docs/privacy.html` |
-| `docs/store/release.md` | Multi-store submission | Updated 26 Dec 2026 with iOS, Google Play, PICO, Quest copy & full video manifest |
+| `docs/store/release.md` | Multi-store submission | Updated 26 Dec 2026 with Quest, PICO, Play, Android XR, iOS, visionOS, and Steam |
+| `docs/store/listings.md` | Paste-ready store copy | Added 26 Dec 2026 for every store listing |
 | `docs/horizon-submit.md` | Meta Horizon submission | Updated 26 Dec 2026 for 80 scenes, Arcane Synth & Eldritch hands |
 | `docs/index.html` / `scenes.html` / `guide.html` | Public promo site | Updated 26 Dec 2026 with all 5 rendered feature videos & stills; deployed via GitHub Pages `/docs` |
 
@@ -96,7 +97,7 @@ Do not use `docs/media/quest-3-running.png` (broken stereo spectrogram) or the 5
 - Feature graphic: `docs/assets/arcane-tether.png`, `docs/assets/vr-synth-pads.png`, or `docs/assets/pulsar-ridge.png`
 - Landscape trailers: `Builds/Promo/vibe-vision-dynamic-reel.mp4` (+ feature cuts `arcane-hands`, `vr-synth-pads`, `pulsr-scenes`)
 - Vertical mobile preview: `Builds/Promo/vibe-vision-portrait-9x16.mp4`
-- Privacy URL: hosted `docs/privacy.md` / `docs/privacy.html`
+- Privacy URL: [https://lab.liambroza.com/VibeViz/privacy.html](https://lab.liambroza.com/VibeViz/privacy.html)
 
 ## Open items before live store launch
 

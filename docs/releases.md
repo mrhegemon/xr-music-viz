@@ -13,7 +13,9 @@ Application ids are the ones the build applies. The checked-in Android player se
 | Android XR | `XRMusicViz.apk` (`Builds/AndroidXR/XRMusicViz.apk`) | `com.mrhegemon.xrmusicviz.xr` | No. The file is not in this commit. | **XR Music Viz > Build Android XR APK** |
 | Android phone AR | `XRMusicViz.apk` (`Builds/AndroidAR/XRMusicViz.apk`) | `com.mrhegemon.xrmusicviz.phone` | No. The file is not in this commit. | **XR Music Viz > Build Android AR APK** |
 | iOS | Xcode project at `Builds/iOS` (device) or `Builds/iOSSimulator` (simulator). The menu does not write an `.ipa`. | `com.mrhegemon.xrmusicviz` | No. Neither the Xcode project nor an `.ipa` is in this commit. | **XR Music Viz > Build iOS Xcode Project** (device). **XR Music Viz > Build iOS Simulator Xcode Project** (simulator). |
+| visionOS | Xcode project at `Builds/visionOS`. Windowed only. | `com.mrhegemon.xrmusicviz` | No. The Xcode project is not in this commit. | **XR Music Viz > Build visionOS Xcode Project** |
+| Steam / desktop | `Builds/Desktop/XRMusicViz.app` on macOS, `.exe` on Windows | `com.mrhegemon.xrmusicviz` | No. The desktop player is not in this commit. | **XR Music Viz > Build Desktop Windowed Player** |
 
 Store and release player builds pass `-development 0` or `-storeBuild 1` on the batch entry points. Those builds leave the seven sample tracks out. Editor menu builds are development builds and still include the tracks. See [LICENSING.md](LICENSING.md).
 
-Other menus, also with no binary in this commit: **XR Music Viz > Build visionOS Xcode Project** (`Builds/visionOS`), **XR Music Viz > Build macOS Simulator Player** (`Builds/Simulator/XRMusicViz.app`), **XR Music Viz > Build Desktop Windowed Player** (`Builds/Desktop/`).
+Other menus, also with no binary in this commit: **XR Music Viz > Build macOS Simulator Player** (`Builds/Simulator/XRMusicViz.app`). Store listing copy for Quest, PICO, Play, Android XR, iOS, visionOS, and Steam is in [store/listings.md](store/listings.md).

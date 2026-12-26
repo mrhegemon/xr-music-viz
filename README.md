@@ -156,7 +156,7 @@ Setup and platform limits are in [docs/LOOPBACK.md](docs/LOOPBACK.md). That page
 
 All menus are under **XR Music Viz**. Commands for batch builds, the flags they take and the launch steps for a Quest are in [docs/BUILDING.md](docs/BUILDING.md).
 
-For store artifacts and submission steps for Quest, PICO, Google Play and iOS, see the [store release guide](docs/store/release.md).
+For store artifacts and submission steps for Quest, PICO, Google Play, Android XR, iOS, visionOS, and Steam, see the [store release guide](docs/store/release.md) and [store listings](docs/store/listings.md).
 
 - Menu builds are development builds. Batch builds are development builds unless you pass `-development 0` or `-storeBuild 1`. A store or release player build leaves the seven sample tracks out. Phone AR, Android XR, and Pico switch application id for that build only, then restore Quest (`com.mrhegemon.xrmusicviz`, target SDK 34). The Android XR Google Play bundle uses the phone app ID on a dedicated track, while the local Android XR APK keeps its own ID. Nothing here is store-ready: Android APKs are signed with Unity's default debug keystore, and the iOS and visionOS projects use automatic signing with the team set in `ProjectSetup.cs`. The macOS player's ad hoc signature does not survive the build; see BUILDING.md.
 - Android AR, Android XR, and Pico restore the Quest OpenXR profile and the Quest launcher manifest when the build finishes. The Quest batch method also runs Apply Project Setup first.
@@ -269,7 +269,7 @@ The app code uses the [PolyForm Noncommercial License 1.0.0](LICENSE). The sampl
 - [Plan](docs/PLAN.md) and [notes](docs/NOTES.md): original design and history; parts are out of date
 - [References](docs/REFERENCES.md): projects we learned from. No code is copied from them
 - [VR instruments &amp; sound pad design](docs/VR-INSTRUMENTS.md): Arcane Synth architecture, ergonomics benchmark, and roadmap
-- [Store release guide](docs/store/release.md) &amp; [Meta Horizon store listing](docs/horizon-submit.md): store copy, character-checked metadata, trailers, and submission steps
+- [Store release guide](docs/store/release.md), [store listings](docs/store/listings.md) &amp; [Meta Horizon store listing](docs/horizon-submit.md): store copy, character-checked metadata, trailers, and submission steps
 - [Competitor review](docs/COMPETITORS.md), [current UI review](docs/ui/current.md), [launch prep](docs/marketing/LAUNCH.md)
 - Promo site &amp; GitHub Pages sources: [`docs/index.html`](docs/index.html)
 

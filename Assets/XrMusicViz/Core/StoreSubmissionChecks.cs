@@ -166,6 +166,21 @@ namespace XrMusicViz.Core
 
             string readme = File.ReadAllText(Path.Combine(repoRoot, "README.md"));
             Require(readme, "docs/privacy.md", "readme privacy link");
+            Require(readme, "docs/store/listings.md", "readme listings link");
+
+            string listings = File.ReadAllText(Path.Combine(repoRoot, "docs", "store", "listings.md"));
+            Require(listings, "https://lab.liambroza.com/VibeViz/privacy.html", "listings privacy url");
+            Require(listings, "Meta Quest", "listings quest");
+            Require(listings, "PICO", "listings pico");
+            Require(listings, "Android XR", "listings android xr");
+            Require(listings, "iOS", "listings ios");
+            Require(listings, "visionOS", "listings visionos");
+            Require(listings, "Steam", "listings steam");
+
+            string release = File.ReadAllText(Path.Combine(repoRoot, "docs", "store", "release.md"));
+            Require(release, "visionOS", "release visionos");
+            Require(release, "Steam", "release steam");
+            Require(release, "Android XR", "release android xr");
         }
 
         static void Require(string text, string needle, string message)
