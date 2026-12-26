@@ -80,6 +80,8 @@ namespace XrMusicViz.App
                     return new UiSource { Title = HudCopy.TrackTitle(clip.ClipName), Detail = HudCopy.TrackArtist(clip.ClipName), Kind = UiSourceKind.Track };
                 case MicrophoneInput _:
                     return new UiSource { Title = "Microphone", Detail = "Reacts to the room", Kind = UiSourceKind.Microphone };
+                case ArcaneSynthInput synth:
+                    return new UiSource { Title = "Arcane Synth", Detail = "VR beat generator & sound pads (" + synth.GrooveName + ")", Kind = UiSourceKind.TestSignal };
                 case LoopbackInput _:
                     return new UiSource { Title = "System audio", Detail = "Reacts to what this device plays", Kind = UiSourceKind.SystemAudio };
                 default:

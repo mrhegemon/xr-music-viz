@@ -30,7 +30,9 @@ namespace XrMusicViz.App.Hands
             TogglePin,
             CycleFeel,
             ToggleHide,
-            OpenPrivacyPolicy
+            OpenPrivacyPolicy,
+            TogglePads,
+            ToggleBeat
         }
 
         struct Button
@@ -57,13 +59,13 @@ namespace XrMusicViz.App.Hands
         const float Drop = 0.26f;
         const float Tilt = 22f;
 
-        static readonly Color PanelColor = new Color(0.018f, 0.026f, 0.03f, 0.96f);
-        static readonly Color RimColor = new Color(0.5f, 0.85f, 0.8f, 0.75f);
-        static readonly Color BtnColor = new Color(0.09f, 0.2f, 0.21f, 1f);
-        static readonly Color BtnHover = new Color(0.2f, 0.45f, 0.44f, 1f);
-        static readonly Color BtnPress = new Color(0.6f, 0.95f, 0.88f, 1f);
-        static readonly Color LabelDim = new Color(0.5f, 0.62f, 0.63f, 1f);
-        static readonly Color ValueText = new Color(0.92f, 0.97f, 0.96f, 1f);
+        static readonly Color PanelColor = new Color(0.010f, 0.012f, 0.022f, 0.995f);
+        static readonly Color RimColor = new Color(1.0f, 0.64f, 0.16f, 0.92f);
+        static readonly Color BtnColor = new Color(0.07f, 0.11f, 0.17f, 1f);
+        static readonly Color BtnHover = new Color(0.28f, 0.22f, 0.11f, 1f);
+        static readonly Color BtnPress = new Color(1.0f, 0.66f, 0.18f, 1f);
+        static readonly Color LabelDim = new Color(0.58f, 0.66f, 0.74f, 1f);
+        static readonly Color ValueText = new Color(0.96f, 0.97f, 0.98f, 1f);
 
         Transform _root;
         TextMesh[] _values = Array.Empty<TextMesh>();
@@ -84,9 +86,29 @@ namespace XrMusicViz.App.Hands
         bool _userHidden;
         bool _placed;
         bool _surfaceVisible = true;
+        float _bloom = 1f;
 
         public Transform Root => _root;
         public bool Visible => _visible;
+        public bool UseArcaneRays { get; set; } = true;
+        public bool LeftRayOnPanel { get; private set; }
+        public Vector3 LeftRayWorldPos { get; private set; }
+        public bool RightRayOnPanel { get; private set; }
+        public Vector3 RightRayWorldPos { get; private set; }
+        public Vector3 LastFiredWorldPos { get; private set; }
+
+        public void TriggerSummonBloom() => _bloom = 0.25f;
+
+        public Vector3 GetButtonWorldPosition(Action action)
+        {
+            for (int i = 0; i < _buttons.Length; i++)
+            {
+                if (_buttons[i].Action == action && _buttons[i].Root != null)
+                    return _buttons[i].Root.position;
+            }
+
+            return _root != null ? _root.position : Vector3.zero;
+        }
 
         public void Attach(Transform parent, Material barMaterial)
         {
@@ -146,8 +168,10 @@ namespace XrMusicViz.App.Hands
                 MakeButton("Feel", Action.CycleFeel, new Vector3(-0.5f * step, rowB, 0f)),
                 MakeButton("Recenter", Action.Recenter, new Vector3(0.5f * step, rowB, 0f)),
                 MakeButton("Pin", Action.TogglePin, new Vector3(1.5f * step, rowB, 0f)),
-                MakeButton("Hide", Action.ToggleHide, new Vector3(-0.5f * step, rowC, 0f)),
-                MakeButton("Privacy", Action.OpenPrivacyPolicy, new Vector3(0.5f * step, rowC, 0f))
+                MakeButton("Hide", Action.ToggleHide, new Vector3(-1.5f * step, rowC, 0f)),
+                MakeButton("Pads", Action.TogglePads, new Vector3(-0.5f * step, rowC, 0f)),
+                MakeButton("Beat", Action.ToggleBeat, new Vector3(0.5f * step, rowC, 0f)),
+                MakeButton("Privacy", Action.OpenPrivacyPolicy, new Vector3(1.5f * step, rowC, 0f))
             };
 
             _tipMesh = RoundedRect(1f, 1f, 0.5f, Color.white);
@@ -197,6 +221,16 @@ namespace XrMusicViz.App.Hands
 
         public void RequestPlace() => _placed = false;
 
+        public void SetPadAndBeatState(bool padsOpen, bool beatOn)
+        {
+            for (int i = 0; i < _buttons.Length; i++)
+            {
+                if (_buttons[i].Label == null) continue;
+                if (_buttons[i].Action == Action.TogglePads) _buttons[i].Label.text = padsOpen ? "Pads On" : "Pads";
+                else if (_buttons[i].Action == Action.ToggleBeat) _buttons[i].Label.text = beatOn ? "Beat On" : "Beat";
+            }
+        }
+
         public void SetStatus(string mode, string source, string visual, string palette, string background, bool pinned, bool handsActive, string music, string feel)
         {
             if (_values.Length < 4) return;
@@ -244,7 +278,20 @@ namespace XrMusicViz.App.Hands
 
         public Action TickPoke(in HandsPointer.TipState left, in HandsPointer.TipState right, float dt)
         {
+            LeftRayOnPanel = false;
+            RightRayOnPanel = false;
             if (!_visible) return Action.None;
+
+            if (_bloom < 0.999f && _root != null)
+            {
+                _bloom = Mathf.Lerp(_bloom, 1f, 1f - Mathf.Exp(-dt * 12f));
+                _root.localScale = Vector3.one * _bloom;
+            }
+            else if (_root != null)
+            {
+                _root.localScale = Vector3.one;
+            }
+
             if (_noticeLeft > 0f)
             {
                 _noticeLeft -= dt;
@@ -256,8 +303,12 @@ namespace XrMusicViz.App.Hands
             // Far interaction: aim ray onto the panel, pinch to click. A ray only counts when its
             // origin is a few centimetres or more in front of the panel (see RayButton).
             // Pokes are tested below.
-            int rayL = RayButton(left, _leftRay, _leftCursor, out bool nearL);
-            int rayR = RayButton(right, _rightRay, _rightCursor, out bool nearR);
+            int rayL = RayButton(left, _leftRay, _leftCursor, out bool nearL, out Vector3 worldL);
+            int rayR = RayButton(right, _rightRay, _rightCursor, out bool nearR, out Vector3 worldR);
+            LeftRayOnPanel = nearL;
+            LeftRayWorldPos = worldL;
+            RightRayOnPanel = nearR;
+            RightRayWorldPos = worldR;
             bool clickL = left.Pinching && !_leftPinchWas && rayL >= 0;
             bool clickR = right.Pinching && !_rightPinchWas && rayR >= 0;
             _leftPinchWas = left.Pinching;
@@ -281,6 +332,7 @@ namespace XrMusicViz.App.Hands
                 if (click && b.CoolDown <= 0f && fired == Action.None)
                 {
                     fired = b.Action;
+                    LastFiredWorldPos = b.Root.position;
                     b.CoolDown = 0.35f;
                     b.Glow = 1f;
                 }
@@ -315,9 +367,10 @@ namespace XrMusicViz.App.Hands
         Transform _rightCursor;
 
         /// <summary>Index of the button an aim ray hits, or -1. Draws the ray and cursor while on the panel.</summary>
-        int RayButton(in HandsPointer.TipState tip, LineRenderer line, Transform cursor, out bool onPanel)
+        int RayButton(in HandsPointer.TipState tip, LineRenderer line, Transform cursor, out bool onPanel, out Vector3 hitWorld)
         {
             onPanel = false;
+            hitWorld = Vector3.zero;
             int hit = -1;
             if (_root != null && _visible && tip.AimValid)
             {
@@ -338,11 +391,11 @@ namespace XrMusicViz.App.Hands
                             if (Mathf.Abs(bp.x) <= _buttons[i].Half.x + 0.004f && Mathf.Abs(bp.y) <= _buttons[i].Half.y + 0.004f) { hit = i; break; }
                         }
 
-                        Vector3 world = _root.TransformPoint(new Vector3(p.x, p.y, -0.004f));
+                        hitWorld = _root.TransformPoint(new Vector3(p.x, p.y, -0.004f));
                         line.positionCount = 2;
                         line.SetPosition(0, tip.AimOrigin);
-                        line.SetPosition(1, world);
-                        cursor.position = world;
+                        line.SetPosition(1, hitWorld);
+                        cursor.position = hitWorld;
                         cursor.rotation = _root.rotation;
                         float s = tip.Pinching ? 0.007f : 0.011f;
                         cursor.localScale = new Vector3(s, s, s);
@@ -350,8 +403,9 @@ namespace XrMusicViz.App.Hands
                 }
             }
 
-            if (line.gameObject.activeSelf != onPanel) line.gameObject.SetActive(onPanel);
-            if (cursor.gameObject.activeSelf != onPanel) cursor.gameObject.SetActive(onPanel);
+            bool showLegacy = onPanel && !UseArcaneRays;
+            if (line.gameObject.activeSelf != showLegacy) line.gameObject.SetActive(showLegacy);
+            if (cursor.gameObject.activeSelf != showLegacy) cursor.gameObject.SetActive(showLegacy);
             return hit;
         }
 
