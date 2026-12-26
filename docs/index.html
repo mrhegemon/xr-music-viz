@@ -14,7 +14,7 @@
       <a class="brand" href="index.html"><img src="assets/icon.png" alt=""> Vibe Vision</a>
       <nav>
         <a href="index.html" aria-current="page">Home</a>
-        <a href="play.html">Play Live</a>
+        <a class="nav-play" href="play.html">Play Live</a>
         <a href="scenes.html">Scenes</a>
         <a href="guide.html">Guide</a>
         <a href="compare.html">Compare</a>
@@ -29,11 +29,11 @@
       <div>
         <p class="kicker">Headset · phone · desktop · web + webxr</p>
         <h1>Music, standing in the room.</h1>
-        <p class="lede">Vibe Vision listens to a built-in procedural Arcane Synth (16-step beat generator, 8 playable sound pads &amp; mid-air harp), a microphone, a track, internet radio or a test beat and drives 80 music-reactive 3D scenes with Doctor Strange–inspired Eldritch hand controls.</p>
+        <p class="lede">Vibe Vision listens to a built-in Arcane Synth, a microphone, a track, internet radio or a test beat, then drives 80 music-reactive 3D scenes with Eldritch hand controls.</p>
         <div class="actions">
-          <a class="btn primary" href="play.html">Launch Web App (Live + WebXR)</a>
+          <a class="btn primary" href="play.html">Play Live</a>
           <a class="btn" href="guide.html">How to use it</a>
-          <a class="btn" href="https://github.com/mrhegemon/VibeViz">Source on GitHub</a>
+          <a class="btn quiet" href="https://github.com/mrhegemon/VibeViz">Source on GitHub</a>
         </div>
         <div class="pills">
           <span>80 scenes</span>
@@ -45,42 +45,42 @@
       </div>
       <figure class="hero-media">
         <video src="media/quest-sim-reel.mp4" poster="assets/arcane-hands-pads.png" controls loop playsinline></video>
-        <figcaption class="caption">Meta XR Simulator main trailer (22 s, 30 fps, live Arcane Synth audio): natural camera orbit across 6 scenes with live VIBE VISION World UI, Eldritch hand mandalas, two-hand energy tether, and playable 3D Sound Pads.</figcaption>
+        <figcaption class="caption">Meta XR Simulator trailer: camera orbit across six scenes with World UI, Eldritch hands, two-hand tether, and playable Sound Pads.</figcaption>
       </figure>
     </section>
 
     <section>
       <h2>Feature Reels</h2>
-      <div class="grid2">
+      <div class="grid3">
         <article class="card">
           <video src="media/arcane-hands-ui.mp4" poster="assets/arcane-tether.png" controls loop playsinline></video>
           <div class="body">
-            <h3>Doctor Strange Arcane Hands &amp; World UI</h3>
-            <p>Raise your left palm to summon the VIBE VISION panel with Eldritch rune mandalas, cast curved golden rays at buttons, flick-cast scenes, and stretch a braided two-hand scaling energy tether.</p>
+            <h3>Arcane Hands &amp; World UI</h3>
+            <p>Raise your left palm to summon the VIBE VISION panel, cast golden rays at buttons, flick-cast scenes, and stretch a two-hand scaling tether.</p>
           </div>
         </article>
         <article class="card">
           <video src="media/vr-synth-pads.mp4" poster="assets/vr-synth-pads.png" controls loop playsinline></video>
           <div class="body">
-            <h3>VR Synth, 16-Step Beat Generator &amp; Sound Pads</h3>
-            <p>Strike 4 velocity-sensitive drum pads and 4 scale-locked harmonic chords on a curved hexagonal deck, cycle grooves (Synthwave, House, Breakbeat, Ambient), or weave the mid-air Arcane Harp.</p>
+            <h3>VR Synth, Beats &amp; Sound Pads</h3>
+            <p>Strike drum and chord pads, cycle grooves, or weave the mid-air Arcane Harp over a 16-step beat generator.</p>
           </div>
         </article>
         <article class="card">
           <video src="media/pulsr-scenes.mp4" poster="assets/mobius-ridge.png" controls loop playsinline></video>
           <div class="body">
             <h3>Six Pulsr-Inspired 3D Scenes</h3>
-            <p>Clean unobstructed beauty orbit across Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Radar Sweep, Spectral Totem, and interactive Wave Ducks.</p>
-          </div>
-        </article>
-        <article class="card">
-          <video src="media/store-portrait-preview.mp4" poster="assets/store-portrait.png" controls loop playsinline></video>
-          <div class="body">
-            <h3>9:16 Portrait Mobile Store Preview</h3>
-            <p>Vertical store preview framed for Apple App Store &amp; Google Play across Phosphor Chandelier, Pulsar Ridge, Laser Hall, and Mandelbulb.</p>
+            <p>Beauty orbit across Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Radar Sweep, Spectral Totem, and Wave Ducks.</p>
           </div>
         </article>
       </div>
+      <article class="card portrait">
+        <video src="media/store-portrait-preview.mp4" poster="assets/store-portrait.png" controls loop playsinline></video>
+        <div class="body">
+          <h3>9:16 Portrait Mobile Store Preview</h3>
+          <p>Vertical store preview framed for Apple App Store and Google Play across Phosphor Chandelier, Pulsar Ridge, Laser Hall, and Mandelbulb.</p>
+        </div>
+      </article>
     </section>
 
     <section>
@@ -112,16 +112,18 @@
 
     <section>
       <h2>Where it runs</h2>
+      <div class="table-wrap">
       <table>
         <thead><tr><th>Surface</th><th>What you do</th><th>State</th></tr></thead>
         <tbody>
-          <tr><td>Web &amp; WebXR (<a href="play.html">Play Live</a>)</td><td>Zero-install browser app: 12 live 3D scenes, Arcane Synth (16-step beats, 8 sound pads, Air Harp), mic, local files, internet radio, EQ/sync &amp; WebXR VR</td><td>Live on GitHub Pages (zero build step)</td></tr>
-          <tr><td>Desktop window</td><td>Orbit with the mouse, Tab to browse, dock at the bottom</td><td>Built and run on macOS</td></tr>
-          <tr><td>Quest headset</td><td>Passthrough, world panel, hands or controllers</td><td>Earlier tour ran; current scenes need a fresh headset pass</td></tr>
-          <tr><td>Phone</td><td>Tap to hide controls; AR places the scene in front of you</td><td>Phone AR layout exists; a real-phone run is still open</td></tr>
-          <tr><td>Pico, Android XR, iOS, visionOS</td><td>Separate builds</td><td>Builds exist; store listings are not live</td></tr>
+          <tr><td data-label="Surface">Web &amp; WebXR (<a href="play.html">Play Live</a>)</td><td data-label="What you do">Zero-install browser app: 12 live 3D scenes, Arcane Synth (16-step beats, 8 sound pads, Air Harp), mic, local files, internet radio, EQ/sync &amp; WebXR VR</td><td data-label="State">Live on GitHub Pages (zero build step)</td></tr>
+          <tr><td data-label="Surface">Desktop window</td><td data-label="What you do">Orbit with the mouse, Tab to browse, dock at the bottom</td><td data-label="State">Built and run on macOS</td></tr>
+          <tr><td data-label="Surface">Quest headset</td><td data-label="What you do">Passthrough, world panel, hands or controllers</td><td data-label="State">Earlier tour ran; current scenes need a fresh headset pass</td></tr>
+          <tr><td data-label="Surface">Phone</td><td data-label="What you do">Tap to hide controls; AR places the scene in front of you</td><td data-label="State">Phone AR layout exists; a real-phone run is still open</td></tr>
+          <tr><td data-label="Surface">Pico, Android XR, iOS, visionOS</td><td data-label="What you do">Separate builds</td><td data-label="State">Builds exist; store listings are not live</td></tr>
         </tbody>
       </table>
+      </div>
     </section>
 
     <section class="note">
@@ -131,7 +133,7 @@
   </main>
 
   <footer class="site">
-    <div class="wrap">Vibe Vision · mrhegemon · <a href="privacy.html">Privacy</a> · <a href="https://github.com/mrhegemon/xr-music-viz">github.com/mrhegemon/xr-music-viz</a></div>
+    <div class="wrap">Vibe Vision · <a href="play.html">Play Live</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/mrhegemon/VibeViz">GitHub</a></div>
   </footer>
 </body>
 </html>

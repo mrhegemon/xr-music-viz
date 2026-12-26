@@ -13,30 +13,31 @@
       <a class="brand" href="index.html"><img src="assets/icon.png" alt=""> Vibe Vision</a>
       <nav>
         <a href="index.html">Home</a>
-        <a href="play.html">Play Live</a>
+        <a class="nav-play" href="play.html">Play Live</a>
         <a href="scenes.html">Scenes</a>
         <a href="guide.html" aria-current="page">Guide</a>
         <a href="compare.html">Compare</a>
         <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/mrhegemon/VibeViz">GitHub</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
-    <section>
+    <section class="page-intro">
       <p class="kicker">Tutorials</p>
       <h1>Start a show in under a minute.</h1>
       <p class="lede">The first run opens Phosphor Chandelier. Screens remember the last scene, palette, backdrop, feel, volume and source. A headset starts from the same first scene every time.</p>
     </section>
 
     <section class="grid2">
-      <article class="card">
+      <article class="card ui-still">
         <img src="assets/ui-desktop.jpg" alt="Desktop dock">
         <div class="body">
           <h3>Desktop</h3>
           <p>Click the scene chip or press Tab to browse. Drag to orbit, scroll to zoom, H hides the dock. Look holds palette, backdrop, feel, Recentre and Surprise me.</p>
         </div>
       </article>
-      <article class="card">
+      <article class="card ui-still">
         <img src="assets/ui-phone.jpg" alt="Phone controls">
         <div class="body">
           <h3>Phone</h3>
@@ -47,21 +48,23 @@
 
     <section>
       <h2>Desktop keys</h2>
+      <div class="table-wrap">
       <table>
         <thead><tr><th>Key</th><th>Action</th></tr></thead>
         <tbody>
-          <tr><td>Tab</td><td>Scene browser</td></tr>
-          <tr><td>← →</td><td>Previous / next scene</td></tr>
-          <tr><td>Space</td><td>Play or pause a track</td></tr>
-          <tr><td>S / P / B</td><td>Next source / palette / backdrop</td></tr>
-          <tr><td>[ ]</td><td>Calm, Normal, Live</td></tr>
-          <tr><td>A</td><td>Auto-advance scenes</td></tr>
-          <tr><td>H</td><td>Hide or show controls</td></tr>
-          <tr><td>K</td><td>Show or hide the 3D Arcane Sound Pad deck &amp; World HUD</td></tr>
-          <tr><td>J / Shift+J</td><td>Toggle the 16-step Beat Generator / cycle groove (House, Synthwave, Breakbeat, Ambient)</td></tr>
-          <tr><td>1–8</td><td>Strike the 8 Arcane Sound Pads (1–4 drums, 5–8 scale-locked synth chords)</td></tr>
+          <tr><td data-label="Key">Tab</td><td data-label="Action">Scene browser</td></tr>
+          <tr><td data-label="Key">← →</td><td data-label="Action">Previous / next scene</td></tr>
+          <tr><td data-label="Key">Space</td><td data-label="Action">Play or pause a track</td></tr>
+          <tr><td data-label="Key">S / P / B</td><td data-label="Action">Next source / palette / backdrop</td></tr>
+          <tr><td data-label="Key">[ ]</td><td data-label="Action">Calm, Normal, Live</td></tr>
+          <tr><td data-label="Key">A</td><td data-label="Action">Auto-advance scenes</td></tr>
+          <tr><td data-label="Key">H</td><td data-label="Action">Hide or show controls</td></tr>
+          <tr><td data-label="Key">K</td><td data-label="Action">Show or hide the 3D Arcane Sound Pad deck &amp; World HUD</td></tr>
+          <tr><td data-label="Key">J / Shift+J</td><td data-label="Action">Toggle the 16-step Beat Generator / cycle groove (House, Synthwave, Breakbeat, Ambient)</td></tr>
+          <tr><td data-label="Key">1–8</td><td data-label="Action">Strike the 8 Arcane Sound Pads (1–4 drums, 5–8 scale-locked synth chords)</td></tr>
         </tbody>
       </table>
+      </div>
     </section>
 
     <section>
@@ -86,16 +89,18 @@
 
     <section>
       <h2>Audio sources</h2>
+      <div class="table-wrap">
       <table>
         <thead><tr><th>Source</th><th>Use it when</th></tr></thead>
         <tbody>
-          <tr><td>Arcane Synth</td><td>You want instant procedural beats, playable 3D drum/chord pads, and a mid-air harp with zero external audio or microphone required.</td></tr>
-          <tr><td>Test signal</td><td>You want motion with no sound and no microphone.</td></tr>
-          <tr><td>Microphone</td><td>Music is playing in the room. Access must be allowed.</td></tr>
-          <tr><td>Open a file</td><td>Screens can play your own mp3, wav or ogg.</td></tr>
-          <tr><td>System audio</td><td>macOS with a virtual device such as BlackHole. Treat other platforms as unproven.</td></tr>
+          <tr><td data-label="Source">Arcane Synth</td><td data-label="Use it when">You want instant procedural beats, playable 3D drum/chord pads, and a mid-air harp with zero external audio or microphone required.</td></tr>
+          <tr><td data-label="Source">Test signal</td><td data-label="Use it when">You want motion with no sound and no microphone.</td></tr>
+          <tr><td data-label="Source">Microphone</td><td data-label="Use it when">Music is playing in the room. Access must be allowed.</td></tr>
+          <tr><td data-label="Source">Open a file</td><td data-label="Use it when">Screens can play your own mp3, wav or ogg.</td></tr>
+          <tr><td data-label="Source">System audio</td><td data-label="Use it when">macOS with a virtual device such as BlackHole. Treat other platforms as unproven.</td></tr>
         </tbody>
       </table>
+      </div>
     </section>
   </main>
   <footer class="site"><div class="wrap"><a href="https://github.com/mrhegemon/xr-music-viz/blob/main/README.md">Full control list in the README</a></div></footer>

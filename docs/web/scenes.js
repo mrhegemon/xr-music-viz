@@ -129,9 +129,15 @@ export class VibeSceneRenderer {
     if (z2 < 0.25) return null;
     const fov = Math.min(this.width, this.height) * 0.88;
     const scale = fov / z2;
+    const styles = getComputedStyle(document.documentElement);
+    const hudH = Math.max(0, parseFloat(styles.getPropertyValue('--hud-h')) || 0);
+    const hudTop = Math.max(0, parseFloat(styles.getPropertyValue('--hud-top-h')) || 0);
+    const topPad = Math.max(hudTop + 16, Math.min(88, this.height * 0.12));
+    const usable = Math.max(220, this.height - hudH - topPad - 20);
+    const cyScreen = topPad + usable * 0.50;
     return {
       x: this.width * 0.5 + x1 * scale,
-      y: this.height * 0.46 - y2 * scale,
+      y: cyScreen - y2 * scale,
       scale,
       z: z2,
     };

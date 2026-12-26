@@ -21,10 +21,10 @@
       <span class="sub">WEB + WEBXR</span>
     </a>
     <div class="top-actions">
-      <button id="btnVr" class="chip" type="button">WebXR VR</button>
+      <button id="btnVr" class="chip" type="button"><span class="wide">WebXR VR</span><span class="narrow">VR</span></button>
       <button id="btnTheme" class="chip" type="button" title="Switch Dark / Light atmosphere">Light</button>
-      <button id="btnFullscreen" class="chip" type="button" title="Fullscreen (F)">Fullscreen</button>
-      <button id="btnHide" class="chip" type="button" title="Hide UI (H)">Hide UI</button>
+      <button id="btnFullscreen" class="chip" type="button" title="Fullscreen (F)"><span class="wide">Fullscreen</span><span class="narrow">Full</span></button>
+      <button id="btnHide" class="chip" type="button" title="Hide UI (H)"><span class="wide">Hide UI</span><span class="narrow">Hide</span></button>
     </div>
   </header>
 
@@ -59,7 +59,7 @@
       <button id="srcFile" class="chip" type="button">Open Audio File (or drop on canvas)</button>
       <input id="fileInput" type="file" accept="audio/*" hidden>
     </div>
-    <p style="margin: 0 0 8px; color: var(--muted); font-size: 12.5px;">Listener-supported &amp; independent internet radio streams (browser connects directly — no server proxy):</p>
+    <p class="drawer-note">Listener-supported and independent internet radio streams. The browser connects directly, with no server proxy.</p>
     <div id="radioList" class="radio-list"></div>
     <div class="url-row">
       <input id="radioUrlInput" type="url" placeholder="Paste any direct MP3 / AAC / OGG / FLAC stream URL…" aria-label="Custom internet radio stream URL">
@@ -71,7 +71,7 @@
   <section id="drawerAudio" class="drawer" aria-label="EQ and speaker sync">
     <div class="drawer-head">
       <h3>EQ, Bit-Exact Bypass &amp; Speaker Sync</h3>
-      <div style="display:flex; gap:8px;">
+      <div class="drawer-actions">
         <button id="btnBitExact" class="chip active" type="button">Bit-Exact: On</button>
         <button class="chip" type="button" data-close>Close</button>
       </div>

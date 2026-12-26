@@ -22,6 +22,22 @@ let activeDrawer = null;
 let toastTimer = null;
 
 // Restore saved user look from localStorage
+function syncHudMetrics() {
+  const top = document.querySelector('.hud-top');
+  const topH = top ? Math.ceil(top.getBoundingClientRect().height) : 56;
+  document.documentElement.style.setProperty('--hud-top-h', `${topH}px`);
+
+  const hidden = document.body.classList.contains('ui-hidden')
+    || !document.body.classList.contains('started');
+  if (hidden) {
+    document.documentElement.style.setProperty('--hud-h', '0px');
+    return;
+  }
+  const hud = document.querySelector('.hud-bottom');
+  const h = hud ? Math.ceil(hud.getBoundingClientRect().height) : 220;
+  document.documentElement.style.setProperty('--hud-h', `${h}px`);
+}
+
 function loadPrefs() {
   try {
     const saved = JSON.parse(localStorage.getItem('vibevision.web.prefs') || '{}');
@@ -29,7 +45,11 @@ function loadPrefs() {
     if (typeof saved.palette === 'number' && PALETTES[saved.palette]) renderer.paletteIndex = saved.palette;
     if (typeof saved.feel === 'number' && FEELS[saved.feel]) feelIndex = saved.feel;
     if (typeof saved.light === 'boolean') setTheme(saved.light, false);
-    if (typeof saved.padsOpen === 'boolean') $('padDeck').classList.toggle('collapsed', !saved.padsOpen);
+    if (typeof saved.padsOpen === 'boolean') {
+      $('padDeck').classList.toggle('collapsed', !saved.padsOpen);
+    } else if (window.innerWidth <= 720) {
+      $('padDeck').classList.add('collapsed');
+    }
   } catch {}
 }
 
@@ -62,10 +82,12 @@ function setTheme(light, persist = true) {
 
 function unlockAndStart() {
   audio.ensureContext();
+  document.body.classList.add('started');
   $('startOverlay').classList.add('hidden');
   renderer.emitBurst(renderer.width * 0.5, renderer.height * 0.5, 28, '#ffc46a');
   renderer.emitShockwave(renderer.width * 0.5, renderer.height * 0.5, '#7ee7e0');
   updateHudLabels();
+  syncHudMetrics();
 }
 
 function setScene(index, burst = true) {
@@ -105,6 +127,12 @@ function toggleDrawer(name) {
   $('btnBrowse').classList.toggle('active', next === 'drawerScenes');
   $('btnSources').classList.toggle('active', next === 'drawerSources');
   $('btnAudio').classList.toggle('active', next === 'drawerAudio');
+  if (next && window.innerWidth <= 720 && !$('padDeck').classList.contains('collapsed')) {
+    $('padDeck').classList.add('collapsed');
+    updateHudLabels();
+    savePrefs();
+  }
+  syncHudMetrics();
 }
 
 function updateHudLabels() {
@@ -120,6 +148,7 @@ function updateHudLabels() {
   $('btnScale').textContent = `Scale: ${SCALES[audio.scaleIndex].name}`;
   $('btnHarp').classList.toggle('active', harpMode);
   $('btnPadsToggle').classList.toggle('active', !$('padDeck').classList.contains('collapsed'));
+  syncHudMetrics();
   $('btnBitExact').classList.toggle('active', audio.bitExact);
   $('btnBitExact').textContent = audio.bitExact ? 'Bit-Exact: On' : 'Bit-Exact: Off';
   $('npTitle').textContent = audio.nowPlaying;
@@ -200,7 +229,7 @@ function renderRadioPresets() {
     item.className = 'radio-item';
     item.innerHTML = `<strong>${st.name}</strong><small>${st.note}</small>`;
     item.addEventListener('click', async () => {
-      $('startOverlay').classList.add('hidden');
+      unlockAndStart();
       showToast(`Connecting to ${st.name}…`);
       try {
         await audio.useRadioUrl(st.url, st.name);
@@ -281,7 +310,7 @@ window.addEventListener('drop', async (ev) => {
   ev.preventDefault();
   const file = ev.dataTransfer?.files?.[0];
   if (!file) return;
-  $('startOverlay').classList.add('hidden');
+  unlockAndStart();
   try {
     await audio.useLocalFile(file);
     updateHudLabels();
@@ -308,8 +337,14 @@ $('btnAuto').addEventListener('click', () => {
   showToast(autoAdvance ? 'Auto-advance: On (every 28 s)' : 'Auto-advance: Off');
 });
 $('btnTheme').addEventListener('click', () => setTheme(!renderer.lightTheme));
-$('btnHide').addEventListener('click', () => document.body.classList.add('ui-hidden'));
-$('btnShowUi').addEventListener('click', () => document.body.classList.remove('ui-hidden'));
+$('btnHide').addEventListener('click', () => {
+  document.body.classList.add('ui-hidden');
+  syncHudMetrics();
+});
+$('btnShowUi').addEventListener('click', () => {
+  document.body.classList.remove('ui-hidden');
+  syncHudMetrics();
+});
 $('btnFullscreen').addEventListener('click', () => {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
   else document.exitFullscreen?.();
@@ -330,6 +365,7 @@ $('btnPadsToggle').addEventListener('click', () => {
   $('padDeck').classList.toggle('collapsed');
   updateHudLabels();
   savePrefs();
+  syncHudMetrics();
 });
 
 $('btnBeat').addEventListener('click', () => {
@@ -366,7 +402,7 @@ document.querySelectorAll('[data-close]').forEach((el) => {
 
 // Audio Source Controls
 $('srcSynth').addEventListener('click', () => {
-  $('startOverlay').classList.add('hidden');
+  unlockAndStart();
   audio.useSynth();
   audio.setBeatEnabled(true);
   updateHudLabels();
@@ -375,7 +411,7 @@ $('srcSynth').addEventListener('click', () => {
 });
 
 $('srcMic').addEventListener('click', async () => {
-  $('startOverlay').classList.add('hidden');
+  unlockAndStart();
   try {
     await audio.useMic();
     updateHudLabels();
@@ -390,7 +426,7 @@ $('srcFile').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', async (ev) => {
   const file = ev.target.files?.[0];
   if (!file) return;
-  $('startOverlay').classList.add('hidden');
+  unlockAndStart();
   try {
     await audio.useLocalFile(file);
     updateHudLabels();
@@ -404,7 +440,7 @@ $('fileInput').addEventListener('change', async (ev) => {
 $('btnPlayRadioUrl').addEventListener('click', async () => {
   const url = $('radioUrlInput').value.trim();
   if (!url) return;
-  $('startOverlay').classList.add('hidden');
+  unlockAndStart();
   showToast('Connecting to custom stream…');
   try {
     await audio.useRadioUrl(url, 'Custom Stream');
@@ -450,8 +486,11 @@ window.addEventListener('keydown', (ev) => {
   else if (ev.key === '[') setFeel(feelIndex - 1);
   else if (ev.key === ']') setFeel(feelIndex + 1);
   else if (ev.key === 'a' || ev.key === 'A') { autoAdvance = !autoAdvance; updateHudLabels(); }
-  else if (ev.key === 'h' || ev.key === 'H') document.body.classList.toggle('ui-hidden');
-  else if (ev.key === 'k' || ev.key === 'K') { $('padDeck').classList.toggle('collapsed'); updateHudLabels(); savePrefs(); }
+  else if (ev.key === 'h' || ev.key === 'H') {
+    document.body.classList.toggle('ui-hidden');
+    syncHudMetrics();
+  }
+  else if (ev.key === 'k' || ev.key === 'K') { $('padDeck').classList.toggle('collapsed'); updateHudLabels(); savePrefs(); syncHudMetrics(); }
   else if (ev.key === 'j') { $('btnBeat').click(); }
   else if (ev.key === 'J') { $('btnGroove').click(); }
   else if (ev.key === ' ') { ev.preventDefault(); $('btnPlayPause').click(); }
@@ -475,7 +514,7 @@ async function checkWebXr() {
     xrSupported = await navigator.xr.isSessionSupported('immersive-vr');
     if (xrSupported) {
       btn.classList.add('vr-ready');
-      btn.textContent = 'Enter VR (WebXR)';
+      btn.innerHTML = '<span class="wide">Enter VR</span><span class="narrow">VR</span>';
       btn.title = 'Launch immersive stereoscopic WebXR mode right in your headset browser';
     }
   } catch {}
@@ -621,7 +660,10 @@ function loop(now) {
   }
 }
 
-window.addEventListener('resize', () => renderer.resize());
+window.addEventListener('resize', () => {
+  renderer.resize();
+  syncHudMetrics();
+});
 
 // Initialize
 loadPrefs();
@@ -629,5 +671,6 @@ buildPadDeck();
 renderSceneGrid();
 renderRadioPresets();
 updateHudLabels();
+syncHudMetrics();
 checkWebXr();
 requestAnimationFrame(loop);
