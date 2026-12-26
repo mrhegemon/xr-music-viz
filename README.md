@@ -1,8 +1,22 @@
-<img src="Assets/XrMusicViz/Icon/icon-1024.png" width="112" alt="XR Music Viz icon">
+<img src="Assets/XrMusicViz/Icon/icon-1024.png" width="112" alt="Vibe Vision icon">
 
-# Vibe Viz
+# Vibe Vision
 
-A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 80 scenes: spectrum displays, waves, light shows, 3D fractals, creatures you can touch, hanging mobiles, and Room Surfaces, which stands spectrum bars on detected floors, tables and walls. On a headset the other scenes hang overhead in passthrough. On a phone in AR they float in front of you. On a desktop you orbit it with the mouse.
+A music visualizer and spatial VR synthesizer for headsets, phones, desktops, and now the **live browser + WebXR web app** ([`docs/play.html`](docs/play.html) — deployed via GitHub Pages). It listens to a built-in procedural **Arcane Synth** (16-step beat generator, 8 playable sound pads and mid-air harp), a microphone, a bundled track, internet radio streams (in Web), a silent test beat or, on macOS with a virtual audio device such as BlackHole, system audio. It drives **80 scenes** across six groups: spectrum displays, waves (including 6 Pulsr-inspired 3D scenes), light shows, 3D fractals, creatures you can touch, hanging mobiles, and Room Surfaces, which stands spectrum bars on detected floors, tables and walls. On a headset the other scenes hang overhead in passthrough with Doctor Strange–inspired Eldritch hand controls. On a phone in AR they float in front of you. On a desktop or browser you orbit it with the mouse.
+
+![Doctor Strange Eldritch hand mandalas and braided two-hand scaling tether over Mobius Ridge](docs/assets/arcane-tether.png)
+
+![Playable 8-pad curved hexagonal VR Sound Pad deck and 16-step Beat Generator](docs/assets/vr-synth-pads.png)
+
+### Feature Videos (Meta XR Simulator, 30 fps with live Arcane Synth audio)
+
+| Video | Format | Highlights |
+|---|---|---|
+| [Main Dynamic Trailer](docs/media/quest-sim-reel.mp4) (`22 s`) | 16:9 `1280×720` | Natural camera orbit across 6 scenes, World HUD pokes, Eldritch hand mandalas, Sound Pads, two-hand tether & Air Harp |
+| [Doctor Strange Arcane Hands & World UI](docs/media/arcane-hands-ui.mp4) (`12 s`) | 16:9 `1280×720` | Left palm-up HUD summon bloom, curved golden casting rays, pinch-flick scene cast & braided two-hand scaling tether |
+| [VR Synth, Beat Generator & 8-Pad Deck](docs/media/vr-synth-pads.mp4) (`14 s`) | 16:9 `1280×720` | Curved 8-pad hexagonal drum & scale-locked chord deck, 16-step sequencer (`Synthwave`/`House`/`Breakbeat`) & mid-air Arcane Harp |
+| [Pulsr-Inspired 3D Scenes Showcase](docs/media/pulsr-scenes.mp4) (`15 s`) | 16:9 `1280×720` | Full-bleed beauty orbit of all 6 Pulsr scenes (`Pulsar Ridge`, `Mobius Ridge`, `Vinyl Grooves`, `Radar Sweep`, `Spectral Totem`, `Wave Ducks`) |
+| [Portrait Mobile Store Preview](docs/media/store-portrait-preview.mp4) (`12 s`) | 9:16 `720×1280` | Vertical Apple App Store & Google Play preview across 4 scenes |
 
 ![Scenes](docs/media/scenes.jpg)
 
@@ -71,8 +85,14 @@ A world-anchored **VIBE VISION** control panel sits in front of you, a little be
 
 The panel stays where it is in the room. It moves back in front of you when you press **Recenter**, when you are more than 1.3 m from it, or when it is more than 75 cm below your eyes. The scene hangs about 1.2 m above your eyes and a little ahead, so you can see it without looking straight up. You can grab the scene with a pinch (hands) or the grip or trigger (controllers) when your fingertip or controller is within about 0.55 m sideways and 0.75 m up or down of its centre, and two hands scale it between 0.45 and 2.4 times. At the default placement the centre is about 1.2 m above your eyes. **Pin** switches grabbing off. **Recenter** unpins the scene and puts it back overhead.
 
-| Controller | Action |
+| Controller / Hand | Action |
 |---|---|
+| Left palm facing eyes (~0.4 s) | Summon or recenter the VIBE VISION World HUD with an Eldritch bloom |
+| Right pinch-flick (left / right) | Cast previous / next scene |
+| Right pinch-hold (open air) | Play the scale-quantized mid-air Arcane Harp (pitch Y, filter X) |
+| Two-hand pinch-grab | Stretch a braided energy tether to scale &amp; move the 3D scene |
+| Right thumbstick (left / right) | Previous / next scene |
+| Left thumbstick (up / down) | Cycle feel (`Calm`, `Normal`, `Live`) |
 | Right A / B | Next source / next scene |
 | Left X / Y | Next palette / next backdrop |
 | Menu (left controller) | Bring the panel back if it is hidden, otherwise put the scene back overhead. The scene does not move while it is pinned |
@@ -106,7 +126,8 @@ Desktop, phone and windowed visionOS remember your last scene, palette, backdrop
 
 | Source | Where it works |
 |---|---|
-| Bundled tracks (seven) | Everywhere. They loop, and volume only affects tracks |
+| **Arcane Synth** (built-in procedural VR instrument) | Everywhere (including store builds — zero external audio files). Real-time stereo 48 kHz 16-step Beat Generator (`House`, `Synthwave`, `Breakbeat`, `Ambient`), 8 playable Sound Pads (`KICK`, `SNARE`, `HAT`, `CLAP` + scale-locked chords `ROOT`, `3RD`, `5TH`, `OCT` across 4 scales), and mid-air Arcane Harp. Feeds the 48-band analyzer directly |
+| Bundled tracks (seven) | Development builds everywhere. They loop, and volume only affects tracks. Excluded from store builds |
 | Test signal | Everywhere. A built-in 120 bpm beat that makes no sound |
 | Microphone | Wherever there is an input device and access is allowed. No run with a real microphone is recorded. Android phones ask when you pick it in the source list. macOS and iOS ask on first use (the usage text is set, but nobody has recorded the prompt). The headset panel never asks, and its Source button skips the microphone until access has been granted |
 | System audio (loopback) | macOS through a virtual device such as BlackHole. It is read through the microphone API, so macOS microphone access applies. In the macOS editor it feeds the analyzer a simulated 220 Hz tone, with no sound, unless such a device is present. Other editors always use the tone. Unproven on Android and Quest (a Quest 3 reached the permission prompt and nothing after it is recorded), although the source is still offered there. Not offered on iOS, visionOS, Windows or Linux |
@@ -150,7 +171,7 @@ Engine-free checks need the .NET 8 SDK:
 dotnet run --project tools/EngineFreeChecks
 ```
 
-They check the 74-scene catalog against `MusicVizApp.cs`, HUD wording, screen layout and stage placement rules, device classification, Android launch manifests, the creature and flock simulations, the music readout and the seven bundled tracks.
+They check the 80-scene catalog against `MusicVizApp.cs`, HUD wording, screen layout and stage placement rules, device classification, Android launch manifests, the creature and flock simulations, the music readout and the seven bundled tracks.
 
 The Unity tests cover the FFT, the spectrum analyzer, the beat detector, the audio inputs, loopback, shader compilation and the creature simulations. The PlayMode tests run the real app on the test signal, as a headset and as a flat screen, and tick every scene. Do not add `-quit`, or the runner never starts. Unity cannot open a project that another Editor has open:
 
@@ -177,6 +198,14 @@ To render every scene to images (needs a GPU, so no `-nographics`, and no `-quit
 ```
 
 For each scene it writes five images: three stills framed on the scene (`-galleryFrames` sets how many), the app's own flat-screen view and the view of a headset user looking up at it. It also writes one `report.json` with renderer, triangle and particle counts, tick time and allocations. Add `-galleryThumbs Assets/XrMusicViz/Resources/Thumbs` to write the scene browser thumbnails, and `-galleryOnly 0,5,12` to render only some scenes.
+
+To render dynamic 30 fps simulator promo &amp; feature videos with synchronized 48 kHz stereo audio (`soundtrack.wav` + `frame_*.png`) from the standalone macOS Simulator player (`XR Music Viz > Build macOS Simulator Player`):
+
+```bash
+"Builds/Simulator/XRMusicViz.app/Contents/MacOS/Vibe Vision" -promoReel /tmp/vibe-reel -promoClip reel -promoQuit
+```
+
+Available `-promoClip` modes: `reel` (22 s overview across 6 scenes), `arcane-hands` (12 s Eldritch hand UI &amp; two-hand tether), `vr-synth` (14 s 8-pad Sound Deck, 16-step Beat Generator &amp; Air Harp), `pulsr-scenes` (15 s beauty showcase of all 6 Pulsr scenes), and `portrait-store` (12 s 720×1280 9:16 mobile store preview).
 
 To redraw the app icon: `python3 tools/icon/make_icon.py Assets/XrMusicViz/Icon` (needs Pillow and numpy). It writes six PNGs: icon-1024, icon-android-legacy, icon-adaptive-background, icon-adaptive-foreground, icon-round and icon-macos.
 
@@ -239,6 +268,8 @@ The app code uses the [PolyForm Noncommercial License 1.0.0](LICENSE). The sampl
 - [UI screen audit](docs/ui/index.md): notes for seven devices, with screenshots from 5 Dec 2026 for desktop, iOS and visionOS (editor and simulator frames), taken before the current controls
 - [Plan](docs/PLAN.md) and [notes](docs/NOTES.md): original design and history; parts are out of date
 - [References](docs/REFERENCES.md): projects we learned from. No code is copied from them
+- [VR instruments &amp; sound pad design](docs/VR-INSTRUMENTS.md): Arcane Synth architecture, ergonomics benchmark, and roadmap
+- [Store release guide](docs/store/release.md) &amp; [Meta Horizon store listing](docs/horizon-submit.md): store copy, character-checked metadata, trailers, and submission steps
 - [Competitor review](docs/COMPETITORS.md), [current UI review](docs/ui/current.md), [launch prep](docs/marketing/LAUNCH.md)
-- Promo site sources: [`site/`](site/index.html)
+- Promo site &amp; GitHub Pages sources: [`docs/index.html`](docs/index.html)
 

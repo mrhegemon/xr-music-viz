@@ -13,20 +13,28 @@
       <a class="brand" href="index.html"><img src="assets/icon.png" alt=""> Vibe Vision</a>
       <nav>
         <a href="index.html">Home</a>
+        <a class="nav-play" href="play.html">Play Live</a>
         <a href="scenes.html" aria-current="page">Scenes</a>
         <a href="guide.html">Guide</a>
         <a href="compare.html">Compare</a>
         <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/mrhegemon/VibeViz">GitHub</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
-    <section>
+    <section class="page-intro">
       <p class="kicker">80 scenes</p>
       <h1>Six groups, one analyzer.</h1>
       <p class="lede">Every scene reads 48 log bands, bass/mid/treble beats and a loudness envelope. Palettes and backdrops apply across the catalog.</p>
     </section>
     <section class="grid2">
+      <article class="card"><video src="media/pulsr-scenes.mp4" poster="assets/mobius-ridge.png" controls loop playsinline></video><div class="body"><h3>Six Pulsr-Inspired 3D Scenes (Reel)</h3><p>Full-bleed beauty orbit of Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Radar Sweep, Spectral Totem, and Wave Ducks with live Arcane Synth audio.</p></div></article>
+      <article class="card"><video src="media/vr-synth-pads.mp4" poster="assets/vr-synth-pads.png" controls loop playsinline></video><div class="body"><h3>Arcane Synth &amp; 8-Pad Sound Deck</h3><p>Playable curved hexagonal drum &amp; chord pads, 16-step beat generator, and mid-air Arcane Harp driving live scenes.</p></div></article>
+      <article class="card"><img src="assets/pulsar-ridge.png" alt="Pulsar Ridge"><div class="body"><h3>Pulsar Ridge</h3><p>Waves group. Scrolling 3D spectrum mountain range.</p></div></article>
+      <article class="card"><img src="assets/vinyl-grooves.png" alt="Vinyl Grooves"><div class="body"><h3>Vinyl Grooves</h3><p>Spectrum group. Spinning 3D audio-reactive vinyl disc and tonearm.</p></div></article>
+      <article class="card"><img src="assets/spectral-totem.png" alt="Spectral Totem"><div class="body"><h3>Spectral Totem</h3><p>Mobiles group. Stacked harmonic neon contour sculpture.</p></div></article>
+      <article class="card"><img src="assets/wave-ducks.png" alt="Wave Ducks"><div class="body"><h3>Wave Ducks</h3><p>Creatures group. Rubber ducks surfing live waveform ridges — touch them with your hand.</p></div></article>
       <article class="card"><video src="media/crown.mp4" poster="assets/crown-bars.png" controls muted loop playsinline></video><div class="body"><h3>Crown Bars</h3><p>Spectrum group. A hanging crown of bars.</p></div></article>
       <article class="card"><video src="media/laser-hall.mp4" poster="assets/laser-hall.png" controls muted loop playsinline></video><div class="body"><h3>Laser Hall</h3><p>Light group. Beams through a dark hall.</p></div></article>
       <article class="card"><video src="media/ink-marble.mp4" poster="assets/ink-marble.png" controls muted loop playsinline></video><div class="body"><h3>Ink Marble</h3><p>Waves group. A marbled disc of colour.</p></div></article>
@@ -36,19 +44,46 @@
     </section>
     <section>
       <h2>Catalog</h2>
-      <table>
-        <thead><tr><th>Group</th><th>Scenes</th></tr></thead>
-        <tbody>
-          <tr><td>Spectrum</td><td>Crown Bars, Multi-Ring Spectrum, Spectrogram Canopy, Pillar Field, Synthwave Canopy, Hard-Cut Burst, Radial Bars, Spectrogram Panel, Kaleidoscope Fan, Skyline Equalizer, Crystal Garden, Room Surfaces, Light EQ, Vinyl Grooves, Radar Sweep</td></tr>
-          <tr><td>Waves</td><td>Ripple Terrain, Dual-Hub Wave Bridge, Jagged Neon Ribbons, Spiral Ribbons, Tiered Halos, Circular Wave Halo, Sphere Wave Cage, Aurora Ribbon Bloom, Wave Curtain, Aurora Veil, Ripple Pool, Silk Waves, Phosphor Scope, Halftone Pulse, Ink Marble, Rotating Corridor, Morph Wire, Flow Warp, Pulsar Ridge, Mobius Ridge</td></tr>
-          <tr><td>Light</td><td>Orbital Particle Orb, Pulse Starburst, Bloom Nova, Stem Band Layers, Feedback Trail Vortex, Particle Cascade Canopy, Spiral Galaxy, Resonance Orb, Portal Rings, Mandala, Beat Fireworks, Laser Hall, Flow Storm, Electric Star, Cosmic Gate, Tesla Magi, Flashlights</td></tr>
-          <tr><td>Fractals</td><td>Aestrethra, Mandelbulb, Mandelbox, Julia Orb</td></tr>
-          <tr><td>Creatures</td><td>Filament Meadow, Crimson Branch, Tendril Quartet, Lumen Trail, Wire Terrain, Neural Veil, Tónandi Grove, Spore Flock, Lantern School, Kite Swarm, Firefly Drift, Wave Ducks</td></tr>
-          <tr><td>Mobiles</td><td>Crystal Drops, Helix Lanterns, Pendulum Crown, Arc Lattice, Lotus Canopy, Comet Halo, Rain Veil, Gyro Gimbal, Constellation Mobile, Chroma Flower, Phosphor Chandelier, Spectral Totem</td></tr>
-        </tbody>
-      </table>
+      <div class="catalog">
+        <article class="catalog-group">
+          <h3>Spectrum <span>15 scenes</span></h3>
+          <ul class="scene-chips">
+            <li>Crown Bars</li><li>Multi-Ring Spectrum</li><li>Spectrogram Canopy</li><li>Pillar Field</li><li>Synthwave Canopy</li><li>Hard-Cut Burst</li><li>Radial Bars</li><li>Spectrogram Panel</li><li>Kaleidoscope Fan</li><li>Skyline Equalizer</li><li>Crystal Garden</li><li>Room Surfaces</li><li>Light EQ</li><li>Vinyl Grooves</li><li>Radar Sweep</li>
+          </ul>
+        </article>
+        <article class="catalog-group">
+          <h3>Waves <span>20 scenes</span></h3>
+          <ul class="scene-chips">
+            <li>Ripple Terrain</li><li>Dual-Hub Wave Bridge</li><li>Jagged Neon Ribbons</li><li>Spiral Ribbons</li><li>Tiered Halos</li><li>Circular Wave Halo</li><li>Sphere Wave Cage</li><li>Aurora Ribbon Bloom</li><li>Wave Curtain</li><li>Aurora Veil</li><li>Ripple Pool</li><li>Silk Waves</li><li>Phosphor Scope</li><li>Halftone Pulse</li><li>Ink Marble</li><li>Rotating Corridor</li><li>Morph Wire</li><li>Flow Warp</li><li>Pulsar Ridge</li><li>Mobius Ridge</li>
+          </ul>
+        </article>
+        <article class="catalog-group">
+          <h3>Light <span>17 scenes</span></h3>
+          <ul class="scene-chips">
+            <li>Orbital Particle Orb</li><li>Pulse Starburst</li><li>Bloom Nova</li><li>Stem Band Layers</li><li>Feedback Trail Vortex</li><li>Particle Cascade Canopy</li><li>Spiral Galaxy</li><li>Resonance Orb</li><li>Portal Rings</li><li>Mandala</li><li>Beat Fireworks</li><li>Laser Hall</li><li>Flow Storm</li><li>Electric Star</li><li>Cosmic Gate</li><li>Tesla Magi</li><li>Flashlights</li>
+          </ul>
+        </article>
+        <article class="catalog-group">
+          <h3>Fractals <span>4 scenes</span></h3>
+          <ul class="scene-chips">
+            <li>Aestrethra</li><li>Mandelbulb</li><li>Mandelbox</li><li>Julia Orb</li>
+          </ul>
+        </article>
+        <article class="catalog-group">
+          <h3>Creatures <span>12 scenes</span></h3>
+          <ul class="scene-chips">
+            <li>Filament Meadow</li><li>Crimson Branch</li><li>Tendril Quartet</li><li>Lumen Trail</li><li>Wire Terrain</li><li>Neural Veil</li><li>Tónandi Grove</li><li>Spore Flock</li><li>Lantern School</li><li>Kite Swarm</li><li>Firefly Drift</li><li>Wave Ducks</li>
+          </ul>
+        </article>
+        <article class="catalog-group">
+          <h3>Mobiles <span>12 scenes</span></h3>
+          <ul class="scene-chips">
+            <li>Crystal Drops</li><li>Helix Lanterns</li><li>Pendulum Crown</li><li>Arc Lattice</li><li>Lotus Canopy</li><li>Comet Halo</li><li>Rain Veil</li><li>Gyro Gimbal</li><li>Constellation Mobile</li><li>Chroma Flower</li><li>Phosphor Chandelier</li><li>Spectral Totem</li>
+          </ul>
+        </article>
+      </div>
     </section>
   </main>
-  <footer class="site"><div class="wrap">Simulator stills from 24 Dec 2026. Some scenes still need a stronger first frame in marketing cuts.</div></footer>
+  <footer class="site"><div class="wrap">Updated 26 Dec 2026 with Meta XR Simulator feature videos and stills rendered with live Arcane Synth procedural audio.</div></footer>
 </body>
 </html>

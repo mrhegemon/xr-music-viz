@@ -49,25 +49,57 @@ For a matched Google Play release, use an Android version code greater than the 
 
 Vibe Vision
 
-### Short description
+### Short description (80 chars max — Google Play / PICO / universal)
 
-Music-reactive chandeliers, phosphor trails and a built-in demo beat.
+80 music-reactive XR scenes, built-in VR synth, 16-step beat maker & sound pads.
 
-### Headset description
+### Apple App Store (iOS)
 
-Walk around a crystal chandelier as it spins waveforms into fading loops of light. Explore 74 scenes, pick a color palette and adjust how strongly the scene reacts. Use your microphone for live sound or start with the built-in demo beat. Some scenes contain rhythmic flashes and bright pulses.
+- **App Name (<=30):** `Vibe Vision: Music Visualizer`
+- **Subtitle (<=30):** `80 XR Scenes, Synth & Beats`
+- **Promotional Text (<=170):** `Now with 80 music-reactive 3D scenes, 6 Pulsr-inspired terrain & vinyl sculptures, and the built-in Arcane Synth with 16-step beats and playable 8-pad sound deck.`
+- **Keywords (<=100):** `music visualizer,audio reactive,ar,synth,beat maker,drum pads,3d visuals,fractal,edm,ambient`
+- **What's New:**
+  - Added 6 new Pulsr-inspired 3D scenes (80 total): Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Radar Sweep, Spectral Totem, and Wave Ducks.
+  - Added the built-in Arcane Synth: 16-step Beat Generator (House, Synthwave, Breakbeat, Ambient), 8 playable Sound Pads (4 drums + 4 scale-locked synth chords), and mid-air Arcane Harp.
+  - Updated Calm / Normal / Live reactivity controls and refreshed visuals across all 6 palettes.
 
-### Phone description
+### Headset description (Meta Quest / PICO / Android XR)
 
-Turn live sound into a chandelier of crystal and light. Explore 74 scenes, pick a palette and adjust the intensity. On compatible devices, use the camera to place visuals in your room. The built-in demo beat works without microphone access. Some scenes contain rhythmic flashes and bright pulses.
+Walk around a crystal chandelier as it spins live sound into fading loops of light, or perform your own grooves inside 80 music-reactive 3D scenes across six groups: Spectrum, Waves, Light, Fractals, Creatures, and Mobiles — including Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Radar Sweep, Spectral Totem, Wave Ducks, Laser Hall, Mandelbulb, and Room Surfaces.
+
+Summon the world-anchored VIBE VISION control panel with a Doctor Strange–inspired left palm-up gesture, project counter-rotating Eldritch rune mandalas and curved golden casting rays from your hands or controllers, flick-cast between scenes, and stretch a two-hand energy tether to scale 3D sculptures in passthrough or virtual backdrops.
+
+Tap **Pads** or **Beat** to conjure the built-in **Arcane Synth** — a real-time procedural VR instrument with a 16-step Beat Generator (House, Synthwave, Breakbeat, Ambient), a curved 8-pad hexagonal 3D Sound Pad deck (4 velocity-sensitive drums + 4 scale-locked harmonic synth chords), and a mid-air Arcane Harp. Play immediately with zero external tracks or microphone required, or switch to your live microphone or the silent built-in demo signal.
+
+Six palettes (including color-blind-friendly Okabe-Ito) and Calm / Normal / Live comfort modes apply to every scene. Audio is analyzed strictly in memory on the device — never recorded, stored, or uploaded, with no accounts or servers. Some scenes contain rhythmic flashes and bright pulses; select Calm to disable beat-triggered bursts and lower intensity.
+
+### Phone description (iOS / Android AR)
+
+Turn live sound — or your own beats — into 80 music-reactive 3D scenes, from Phosphor Chandelier and Laser Hall to Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Mandelbulb, and interactive Creatures you can touch. Pick from six palettes (including Okabe-Ito), choose Calm, Normal, or Live reactivity, and tap to hide the controls for a clean full-screen show.
+
+On compatible devices, use the camera in AR to place 3D music sculptures directly in your room and walk around them. Start right away with the built-in Arcane Synth (16-step Beat Generator + 8 playable Sound Pads) or the silent demo beat with no microphone access required, open your own local audio files, or switch to the microphone for live room sound. Audio is analyzed on-device in memory only — no accounts, no cloud uploads. Some scenes contain rhythmic flashes and bright pulses; choose Calm to tone down flashes.
 
 ### Reviewer notes
 
-Launch the app with the built-in demo signal to verify the visuals without granting microphone access. Choose Microphone in the source controls to test the microphone permission and live response. On the phone, try the camera-based AR experience on a supported device. Open Look → Privacy Policy on a phone or the Privacy button on the headset panel. The app has no user accounts or reviewer login.
+Launch the app with the built-in **Arcane Synth** (tap **Pads** or **Beat** on the headset panel, or press `K` / `J` / `1–8` on desktop) or the silent **Test signal / Demo signal** to verify all 80 visuals and interactive audio reactivity without granting microphone access. Choose **Microphone** in the source controls to test the microphone permission and live response. On the phone, try the camera-based AR experience on a supported device. Open **Look → Privacy Policy** on a phone/desktop or the **Privacy** button on the headset panel. The app has no user accounts, no ads, and no reviewer login.
+
+## Store media & trailers
+
+Fresh 30 fps simulator renders with synchronized stereo procedural audio (rendered 26 Dec 2026 — zero uncleared sample tracks):
+
+| Asset | Aspect / Resolution | Length | Web copy (repo) | High-bitrate store master (local) | Use |
+| --- | --- | --- | --- | --- | --- |
+| Main dynamic trailer | 16:9 (`1280×720`) | 22 s | [`docs/media/quest-sim-reel.mp4`](../media/quest-sim-reel.mp4) | `Builds/Promo/vibe-vision-dynamic-reel.mp4` | Horizon / PICO / Play landscape trailer, hero reel |
+| Doctor Strange Arcane Hands & World UI | 16:9 (`1280×720`) | 12 s | [`docs/media/arcane-hands-ui.mp4`](../media/arcane-hands-ui.mp4) | `Builds/Promo/vibe-vision-arcane-hands.mp4` | XR UX feature clip (palm-up summon, rays, two-hand tether) |
+| VR Synth, 16-Step Beat Maker & 8-Pad Deck | 16:9 (`1280×720`) | 14 s | [`docs/media/vr-synth-pads.mp4`](../media/vr-synth-pads.mp4) | `Builds/Promo/vibe-vision-vr-synth-pads.mp4` | VR instrument feature clip (drums, chords, grooves, Air Harp) |
+| Pulsr-Inspired 3D Scenes Beauty Reel | 16:9 (`1280×720`) | 15 s | [`docs/media/pulsr-scenes.mp4`](../media/pulsr-scenes.mp4) | `Builds/Promo/vibe-vision-pulsr-scenes.mp4` | Clean unobstructed 3D beauty clip (all 6 Pulsr scenes) |
+| Portrait mobile preview | 9:16 (`720×1280`) | 12 s | [`docs/media/store-portrait-preview.mp4`](../media/store-portrait-preview.mp4) | `Builds/Promo/vibe-vision-portrait-9x16.mp4` | Apple App Store & Google Play vertical preview |
+| Hero stills | 16:9 & 9:16 PNG | — | `docs/assets/arcane-hands-pads.png`, `arcane-tether.png`, `vr-synth-pads.png`, `pulsar-ridge.png`, `mobius-ridge.png`, `vinyl-grooves.png`, `spectral-totem.png`, `wave-ducks.png`, `store-portrait.png` | Same | Store screenshots & feature graphics |
 
 ## Before review
 
 - Link the public [Vibe Vision privacy policy](https://github.com/mrhegemon/xr-music-viz/blob/main/docs/privacy.md) in each listing. Set the publisher's verified support contact and verify that the policy link opens from each release build.
 - Complete each store's privacy and content questionnaires based on the shipped build. The policy describes on-device audio and camera handling. Disclose the flashing visuals when asked.
-- Capture current screenshots from each edition. Use the [in-app icon](../../Assets/XrMusicViz/Icon/icon-1024.png) as the source for platform-specific icon sizes and check media dimensions in each console. Keep headset captures specific to the model and behavior advertised. [Quest media](https://developers.meta.com/vr/resources/asset-guidelines/), [PICO media](https://developer.picoxr.com/document/distribute/app-publish-first-version/), [Google Play media](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
+- Capture current screenshots from each edition. Use the [in-app icon](../../Assets/XrMusicViz/Icon/icon-1024.png) as the source for platform-specific icon sizes and check media dimensions in each console. Keep headset captures specific to the model and behavior advertised (label simulator renders accurately if used prior to a worn-headset pass). [Quest media](https://developers.meta.com/vr/resources/asset-guidelines/), [PICO media](https://developer.picoxr.com/document/distribute/app-publish-first-version/), [Google Play media](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
 - Confirm publisher, pricing, distribution rights and store terms before review. The [licensing notes](../LICENSING.md) describe which assets ship and the code license. The public repository contains the original sample recordings. Store builds exclude them.

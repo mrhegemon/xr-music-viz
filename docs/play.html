@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vibe Vision Web — Live 3D Music Visualizer, VR Synth &amp; WebXR</title>
+  <meta name="description" content="Play Vibe Vision right in your browser or WebXR headset: 12 interactive 3D scenes, built-in Arcane Synth (16-step beat generator, 8 playable sound pads, mid-air harp), microphone, local files, and internet radio.">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="web/play.css">
+</head>
+<body>
+  <canvas id="stage" aria-label="Vibe Vision live 3D visualizer canvas"></canvas>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Top minimal bar -->
+  <header class="hud-top">
+    <a class="brand-pill" href="index.html" title="Back to Vibe Vision overview">
+      <img src="assets/icon.png" alt="">
+      <span>VIBE VISION</span>
+      <span class="sub">WEB + WEBXR</span>
+    </a>
+    <div class="top-actions">
+      <button id="btnVr" class="chip" type="button"><span class="wide">WebXR VR</span><span class="narrow">VR</span></button>
+      <button id="btnTheme" class="chip" type="button" title="Switch Dark / Light atmosphere">Light</button>
+      <button id="btnFullscreen" class="chip" type="button" title="Fullscreen (F)"><span class="wide">Fullscreen</span><span class="narrow">Full</span></button>
+      <button id="btnHide" class="chip" type="button" title="Hide UI (H)"><span class="wide">Hide UI</span><span class="narrow">Hide</span></button>
+    </div>
+  </header>
+
+  <button id="btnShowUi" class="chip show-ui-btn" type="button">Show Controls (H)</button>
+
+  <!-- First-visit audio unlock overlay -->
+  <div id="startOverlay" class="start-overlay">
+    <h1>Vibe Vision Web</h1>
+    <p>12 interactive 3D scenes, playable Arcane Synth (16-step beat maker, 8 sound pads &amp; mid-air harp), live mic, local files, internet radio &amp; WebXR.</p>
+    <button id="btnStart" class="start-cta" type="button">Launch Live Audio &amp; Visuals</button>
+    <p class="start-note">Drag to orbit · Scroll to zoom · Keys 1–8 strike pads · Calm mode reduces flashes · Audio stays strictly on-device</p>
+  </div>
+
+  <!-- Scene Browser Drawer -->
+  <section id="drawerScenes" class="drawer" aria-label="Scene browser">
+    <div class="drawer-head">
+      <h3>Scenes (12 Web Showcase · 80 in Native XR App)</h3>
+      <button class="chip" type="button" data-close>Close</button>
+    </div>
+    <div id="sceneGrid" class="scene-grid"></div>
+  </section>
+
+  <!-- Sources & Internet Radio Drawer -->
+  <section id="drawerSources" class="drawer" aria-label="Audio sources and internet radio">
+    <div class="drawer-head">
+      <h3>Audio Sources &amp; Internet Radio</h3>
+      <button class="chip" type="button" data-close>Close</button>
+    </div>
+    <div class="source-tabs">
+      <button id="srcSynth" class="chip active" type="button">Arcane Synth (Built-in)</button>
+      <button id="srcMic" class="chip" type="button">Live Microphone</button>
+      <button id="srcFile" class="chip" type="button">Open Audio File (or drop on canvas)</button>
+      <input id="fileInput" type="file" accept="audio/*" hidden>
+    </div>
+    <p class="drawer-note">Listener-supported and independent internet radio streams. The browser connects directly, with no server proxy.</p>
+    <div id="radioList" class="radio-list"></div>
+    <div class="url-row">
+      <input id="radioUrlInput" type="url" placeholder="Paste any direct MP3 / AAC / OGG / FLAC stream URL…" aria-label="Custom internet radio stream URL">
+      <button id="btnPlayRadioUrl" class="chip active" type="button">Play URL</button>
+    </div>
+  </section>
+
+  <!-- Audio EQ & Speaker Sync Drawer -->
+  <section id="drawerAudio" class="drawer" aria-label="EQ and speaker sync">
+    <div class="drawer-head">
+      <h3>EQ, Bit-Exact Bypass &amp; Speaker Sync</h3>
+      <div class="drawer-actions">
+        <button id="btnBitExact" class="chip active" type="button">Bit-Exact: On</button>
+        <button class="chip" type="button" data-close>Close</button>
+      </div>
+    </div>
+    <div class="eq-grid">
+      <div class="eq-col">
+        <label><span>Bass (140 Hz)</span><span id="eqLowVal">0 dB</span></label>
+        <input id="eqLow" type="range" min="-12" max="12" step="1" value="0">
+      </div>
+      <div class="eq-col">
+        <label><span>Mid (1.1 kHz)</span><span id="eqMidVal">0 dB</span></label>
+        <input id="eqMid" type="range" min="-12" max="12" step="1" value="0">
+      </div>
+      <div class="eq-col">
+        <label><span>Treble (5.5 kHz)</span><span id="eqHighVal">0 dB</span></label>
+        <input id="eqHigh" type="range" min="-12" max="12" step="1" value="0">
+      </div>
+      <div class="eq-col">
+        <label><span>Bluetooth Sync</span><span id="syncVal">0 ms</span></label>
+        <input id="syncDelay" type="range" min="0" max="300" step="10" value="0">
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Floating HUD + Playable 8-Pad Arcane Deck -->
+  <div class="hud-bottom">
+    <section id="padDeck" class="pad-deck" aria-label="Arcane Sound Pad Deck">
+      <div class="seq-header">
+        <div class="seq-controls">
+          <button id="btnBeat" class="chip active" type="button" title="Toggle 16-step beat generator (J)">Beat: On</button>
+          <button id="btnGroove" class="chip" type="button" title="Cycle groove (Shift+J)">Groove: Synthwave</button>
+          <button id="btnScale" class="chip" type="button">Scale: A Min Pent</button>
+          <button id="btnHarp" class="chip" type="button" title="Drag on canvas (or hold Shift) to weave scale-quantized Arcane Harp">Air Harp</button>
+        </div>
+        <div id="stepBar" class="step-bar" aria-label="16-step sequencer"></div>
+      </div>
+      <div id="padGrid" class="pad-grid"></div>
+    </section>
+
+    <section class="dock" aria-label="Visualizer controls">
+      <div class="dock-row">
+        <div class="scene-nav">
+          <button id="btnPrev" class="chip" type="button" title="Previous scene (←)">←</button>
+          <div id="sceneLabel" class="scene-label" role="button" tabindex="0" title="Browse scenes (Tab)">
+            <strong id="sceneName">Phosphor Chandelier</strong>
+            <small id="sceneGroup">Mobiles · 1 of 12</small>
+          </div>
+          <button id="btnNext" class="chip" type="button" title="Next scene (→)">→</button>
+          <button id="btnAuto" class="chip" type="button" title="Auto-advance (A)">Auto</button>
+        </div>
+
+        <div class="now-playing">
+          <button id="btnPlayPause" class="chip" type="button" title="Play / Pause (Space)">Pause</button>
+          <div class="np-meta">
+            <div id="npTitle" class="title">Arcane Synth · Synthwave</div>
+            <div id="npSub" class="sub">112 BPM · Normal</div>
+          </div>
+          <div class="meters" aria-hidden="true">
+            <div id="meterB" class="meter-bar b"></div>
+            <div id="meterM" class="meter-bar m"></div>
+            <div id="meterT" class="meter-bar t"></div>
+          </div>
+          <input id="volSlider" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Master volume">
+        </div>
+      </div>
+
+      <div class="dock-row dock-tools">
+        <div class="controls-group">
+          <button id="btnBrowse" class="chip" type="button"><span class="wide">Scenes (Tab)</span><span class="narrow">Scenes</span></button>
+          <button id="btnSources" class="chip" type="button"><span class="wide">Sources &amp; Radio</span><span class="narrow">Sources</span></button>
+          <button id="btnAudio" class="chip" type="button"><span class="wide">EQ &amp; Sync</span><span class="narrow">EQ</span></button>
+          <button id="btnPadsToggle" class="chip active" type="button" title="Toggle Sound Pads (K)"><span class="wide">Sound Pads (K)</span><span class="narrow">Pads</span></button>
+          <button id="btnPalette" class="chip" type="button" title="Cycle palette (P)"><span class="wide">Palette: Synthwave</span><span class="narrow">Palette</span></button>
+          <button id="btnFeel" class="chip" type="button" title="Cycle feel ([ / ])"><span class="wide">Feel: Normal</span><span class="narrow">Feel</span></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="web/app.js"></script>
+</body>
+</html>

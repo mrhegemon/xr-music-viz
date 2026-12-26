@@ -19,23 +19,21 @@ Vibe Vision
 ### Short description
 
 ```
-Overhead visuals for Quest that react to the microphone or a built-in demo tone. Audio is analysed in memory on the headset. It is not recorded, stored, or uploaded. Hearing other apps is optional.
+80 music-reactive 3D visuals for Quest with Eldritch hand controls and a built-in VR synth (16-step beat generator, 8 playable sound pads, and mid-air harp). Reacts to the synth, microphone, or silent demo tone. Audio is analysed in memory on the headset — never recorded, stored, or uploaded.
 ```
 
 ### Long description
 
 ```
-Vibe Vision is a music visualizer for Meta Quest. Scenes hang in the room, and Room Surfaces stands spectrum bars on the floor, tables and walls. You can stand in passthrough or in a simple virtual room.
+Vibe Vision is a music visualizer and spatial VR synth for Meta Quest. Eighty scenes across six groups (Spectrum, Waves, Light, Fractals, Creatures, Mobiles) hang in your room — including Phosphor Chandelier, Pulsar Ridge, Mobius Ridge, Vinyl Grooves, Wave Ducks, Laser Hall, Mandelbulb, and Room Surfaces, which puts spectrum bars on detected floors, tables, and walls.
 
-The microphone is analysed in memory on the headset. It is not recorded. It is not written to a file. It is not stored. It is not uploaded. There is no account and no server. Closing the app drops the samples. If you deny the microphone, a built-in demo tone keeps the visuals moving.
+Tracked hands and controllers project counter-rotating Eldritch rune mandalas, curved golden casting rays, and a two-hand scaling tether. Raise your left palm to summon or recenter the VIBE VISION panel, flick-cast or use thumbsticks to browse scenes, and grab or pin sculptures in passthrough or virtual backdrops.
 
-Hearing other apps is optional. Skip the system prompt and the app still runs, on the microphone or the demo tone.
+Tap Pads or Beat to play the built-in Arcane Synth: a 16-step beat generator (House, Synthwave, Breakbeat, Ambient), a curved 8-pad hexagonal 3D drum and chord deck, and a mid-air Arcane Harp. Everything runs procedurally on-device with no tracks or microphone required.
 
-This store build starts on that demo tone and the microphone. Hands can poke and pinch the panel. Controllers can aim at it. You can pin the panel and recenter it.
+Microphone audio is analysed in memory on the headset — never recorded, saved, or uploaded. No account and no server. If you deny the microphone, the Arcane Synth and silent demo tone still run. Hearing other apps via loopback is optional.
 
-Some visuals flash on the beat, including hard cuts and bloom. This build has no flash limiter.
-
-Seventy-four visuals and six palettes. Backgrounds are a solid void, a gradient dome, a synthwave horizon, and passthrough. Passthrough uses OpenXR. The app does not declare the Android camera permission.
+Some visuals flash on the beat (Hard Cut Burst, Bloom Nova). Calm disables beat bursts and lowers intensity, though not every flash is removed. Six palettes including Okabe-Ito. Passthrough uses OpenXR; CAMERA is not declared.
 ```
 
 ### Category
@@ -67,15 +65,25 @@ Do not select **Comfortable**. No worn session is on record, so do not claim a l
 Paste this if the form asks why `RECORD_AUDIO` is in the manifest, and paste it again into **Notes for the Reviewer**.
 
 ```
-RECORD_AUDIO lets the visuals react to the microphone. Audio is analysed in memory on the device. It is not recorded, stored, or uploaded. If the microphone is denied, a built-in demo tone still runs. Loopback, which hears other apps after the system prompt, is optional and is not required to install or to use the app. CAMERA is not declared. If the form also lists MODIFY_AUDIO_SETTINGS, the app does not change the system volume.
+RECORD_AUDIO lets the visuals react to the microphone. Audio is analysed in memory on the device. It is not recorded, stored, or uploaded. If the microphone is denied, the built-in procedural Arcane Synth (16-step beat generator, 8 playable sound pads via the Pads/Beat buttons) and the silent demo tone still run with zero external files. Loopback, which hears other apps after the system prompt, is optional and is not required to install or to use the app. CAMERA is not declared. If the form also lists MODIFY_AUDIO_SETTINGS, the app does not change the system volume.
 ```
 
 ### Leave these out of every field
 
-- Do not claim there is no flashing, and do not answer a questionnaire that way. Hard Cut Burst and Bloom Nova flash with the beat. A flash limiter is not in this build.
-- Do not claim the sample tracks are included, and do not claim they are CC0. A store build leaves them out and starts on the demo tone. The tags are in [LICENSING.md](LICENSING.md).
+- Do not claim there is no flashing, and do not answer a questionnaire that way. Hard Cut Burst and Bloom Nova flash with the beat. Calm lowers intensity and disables beat bursts, but does not eliminate all flashing.
+- Do not claim the sample tracks are included, and do not claim they are CC0. A store build leaves them out and starts on the demo tone / procedural Arcane Synth. The tags are in [LICENSING.md](LICENSING.md).
 - Loopback is optional. Do not claim the app needs other apps' audio.
 - Audio is analysed in memory. Do not claim it is recorded, stored, or uploaded.
+
+### Store trailers & feature clips (26 Dec 2026)
+
+All clips below were rendered with the built-in procedural **Arcane Synth** (zero uncleared sample audio):
+
+- Main landscape trailer (22 s, `1280×720`): `docs/media/quest-sim-reel.mp4` (master: `Builds/Promo/vibe-vision-dynamic-reel.mp4`)
+- Eldritch Hand UI & Two-Hand Tether (12 s, `1280×720`): `docs/media/arcane-hands-ui.mp4`
+- VR Synth, Beat Generator & 8-Pad Sound Deck (14 s, `1280×720`): `docs/media/vr-synth-pads.mp4`
+- Pulsr-Inspired 3D Scenes Showcase (15 s, `1280×720`): `docs/media/pulsr-scenes.mp4`
+- Note: these are Meta XR Simulator renders; replace or supplement with a worn Quest 3 passthrough capture before claiming live passthrough footage in store trailers.
 
 ## Clicks
 
