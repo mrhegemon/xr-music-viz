@@ -102,7 +102,7 @@ def make_reel(name, shots, poster_frame, portrait=False):
 def feature_posters():
     # Small web stills keep the original high-resolution captures out of the
     # page request. These timecodes show the HUD, the pads and the open ridge.
-    for source, seconds in [(HANDS, 9.1), (PADS, 4.2), (SCENES, .8), (SOUND, 2)]:
+    for source, seconds in [("hand-controls", 3), (HANDS, 9.1), (PADS, 4.2), (SCENES, .8), (SOUND, 2)]:
         ffmpeg("-ss", str(seconds), "-i", MEDIA / f"{source}.mp4",
                "-frames:v", "1", "-vf", "scale=760:-2:flags=lanczos",
                "-c:v", "libwebp", "-quality", "84", MEDIA / f"{source}.webp")

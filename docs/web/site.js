@@ -30,6 +30,7 @@ if (cinema) {
       e.preventDefault();
       cinema.classList.toggle('vertical', link.href.endsWith('vision-portrait.mp4'));
       $('#movie-title').textContent = link.querySelector('h3')?.textContent || 'Vibe Vision trailer';
+      $('#movie-source').textContent = link.dataset.film || 'Meta XR Simulator';
       cinema.showModal();
       movie.poster = link.querySelector('img')?.src || 'media/vision-reel.webp';
       movie.src = link.href;

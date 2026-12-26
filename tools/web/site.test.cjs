@@ -77,7 +77,15 @@ function silence() {
     }
     await page.click('#previous');
     assert.equal(await text('preview-title'),'Ink Marble');
+    await page.click('a[href="media/hand-controls.mp4"]');
+    await page.waitForSelector('#cinema[open]');
+    assert.equal(await text('movie-source'),'Scripted Unity preview');
+    assert.equal(await page.getAttribute('#cinema video','src'),base+'media/hand-controls.mp4');
+    assert.equal(await page.getAttribute('#cinema video','poster'),base+'media/hand-controls.webp');
+    await key('Escape');
+    await page.waitForSelector('#cinema[open]',{state:'hidden'});
     await page.click('.intro [data-film]');
+    assert.equal(await text('movie-source'),'Meta XR Simulator');
     await page.waitForSelector('#cinema[open]');
     assert.match(await page.locator('#cinema video').getAttribute('src'),/vision-reel.mp4$/);
     await key('Escape');

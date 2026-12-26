@@ -16,6 +16,8 @@ For a local preview run `python3 -m http.server 4317 --bind 127.0.0.1 --director
 
 ### New edits
 
+The [12-second hand controls demo](docs/media/hand-controls.mp4) shows the current panel, scene selection and two-handed scaling with scripted Unity input.
+
 The [landscape trailer](docs/media/vision-reel.mp4) (21.43 s) and [vertical cut](docs/media/vision-portrait.mp4) (12.87 s) use the existing Meta XR Simulator footage and the procedural Arcane Synth soundtrack. The [edit script](tools/media/build_reels.py) contains the shot lists. Neither edit uses the development recordings.
 
 ## Native Unity app

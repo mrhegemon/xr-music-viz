@@ -10,6 +10,7 @@ Use [the landscape film](../media/vision-reel.mp4) for the trailer and [the vert
 
 | Asset | Size | Duration | Contents |
 |---|---|---|---|
+| [Hand controls](../media/hand-controls.mp4) · [poster](../media/hand-controls.webp) | 1280 × 720 | 12 s | Scripted Unity preview of the updated panel, scene changes and two-handed scaling with Arcane Synth |
 | [Landscape](../media/vision-reel.mp4) · [poster](../media/vision-reel.webp) | 1280 × 720 | 21.43 s | Palm controls, pads, scene changes and a two-hand gesture |
 | [Portrait](../media/vision-portrait.mp4) · [poster](../media/vision-portrait.webp) | 720 × 1280 | 12.87 s | Four vertical shots and four center crops from the landscape showcase |
 | [Share image](../media/vibe-vision.jpg) | 1200 × 630 | Still | Web identity and the Mobius Ridge particle effect |

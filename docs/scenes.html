@@ -93,8 +93,8 @@
     </section>
     <dialog id="cinema" aria-labelledby="movie-title">
       <div class="dialog-head"><h2 id="movie-title">Vibe Vision</h2><button id="close" type="button" class="round" aria-label="Close video" title="Close video"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"/></svg></button></div>
-      <video playsinline controls preload="none" aria-label="Simulator footage accompanied by Arcane Synth music"></video>
-      <p>Meta XR Simulator · Arcane Synth soundtrack · Contains flashing light</p>
+      <video playsinline controls preload="none" aria-labelledby="movie-title" aria-describedby="movie-notes"></video>
+      <p id="movie-notes"><span id="movie-source">Meta XR Simulator</span> · Arcane Synth soundtrack · Contains flashing light</p>
     </dialog>
   </main>
   <footer>

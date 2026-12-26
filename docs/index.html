@@ -90,15 +90,15 @@
         <h2>In the headset</h2>
         <a href="guide.html#native">XR controls <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></a>
       </div>
-      <p class="aside">Explore 80 scenes in the native app. These clips were recorded in Meta XR Simulator and contain flashing light.</p>
+      <p class="aside">Explore 80 scenes in the native app. These Unity and Meta XR Simulator previews contain flashing light.</p>
       <div class="films">
         <a class="film" href="media/vr-synth-pads.mp4" data-film>
           <div class="still"><img src="media/vr-synth-pads.webp" alt="" loading="lazy" width="640" height="360"><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span></div>
           <h3>Playing the synth</h3><p>Drum pads, chords and the Air Harp · 14s</p>
         </a>
-        <a class="film" href="media/arcane-hands-ui.mp4" data-film>
-          <div class="still"><img src="media/arcane-hands-ui.webp" alt="" loading="lazy" width="640" height="360"><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span></div>
-          <h3>Hand controls</h3><p>Summon the panel and stretch a scene · 12s</p>
+        <a class="film" href="media/hand-controls.mp4" data-film="Scripted Unity preview">
+          <div class="still"><img src="media/hand-controls.webp" alt="" loading="lazy" width="640" height="360"><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span></div>
+          <h3>Hand controls</h3><p>Scripted Unity preview · 12s</p>
         </a>
         <a class="film" href="media/vision-portrait.mp4" data-film>
           <div class="still"><img src="media/vision-portrait.webp" alt="" loading="lazy" width="640" height="360"><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span></div>
@@ -112,8 +112,8 @@
     </section>
     <dialog id="cinema" aria-labelledby="movie-title">
       <div class="dialog-head"><h2 id="movie-title">Vibe Vision</h2><button id="close" type="button" class="round" aria-label="Close video" title="Close video"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"/></svg></button></div>
-      <video playsinline controls preload="none" aria-label="Simulator footage accompanied by Arcane Synth music"></video>
-      <p>Meta XR Simulator · Arcane Synth soundtrack · Contains flashing light</p>
+      <video playsinline controls preload="none" aria-labelledby="movie-title" aria-describedby="movie-notes"></video>
+      <p id="movie-notes"><span id="movie-source">Meta XR Simulator</span> · Arcane Synth soundtrack · Contains flashing light</p>
     </dialog>
   </main>
   <footer>
