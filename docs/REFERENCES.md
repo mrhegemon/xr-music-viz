@@ -39,6 +39,7 @@ The Asset Store pages were read from their listing data only: title, publisher, 
 | 10 | [OfficialIncubo/BeatDrop-Music-Visualizer](https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer) | MilkDrop2 standalone (C++) | BSD-3-Clause (engine) | n/a | active | Hard cuts / waveforms ideas only |
 | 11 | Audio Visualizer, Asset Store 47866 | Asset Store package | Asset Store EULA | n/a | n/a | Multi-range beats + waveform shape benchmark |
 | 12 | Magic Leap Tónandi (articles only) | AR music organisms | n/a (press, not code) | n/a | n/a | Inspiration for six original chandelier organisms |
+| 13 | [1337raspberry/pulsrweb](https://github.com/1337raspberry/pulsrweb) (Pulsr) | Web / Three.js + AudioWorklet (JS) | MIT | 30 | 2026-12 | Logarithmic IIR filter bank benchmark; scrolling ridge-of-lines & diorama inspiration for six original 3D scenes |
 
 ## Per-reference review
 
@@ -150,3 +151,13 @@ Public writing about Sigur Rós / Magic Leap *Tónandi*: [Mike Tucker](https://m
 
 - **Take:** the idea of a few distinct organisms — a filament field, a branching body with a beat ring, a set of radial creatures, a hand-drawn light trail, a wire sheet you can push, and a hovering membrane.
 - **Avoid:** footage, stills as textures, and any reconstruction of their scene code. None of that was copied. Filament Meadow, Crimson Branch, Tendril Quartet, Lumen Trail, Wire Terrain, and Neural Veil are original Built-in-pipeline visuals on the existing analyzer and hands pointer.
+
+### 13. Pulsr (`1337raspberry/pulsrweb`, [pulsrviz.app](https://pulsrviz.app/))
+
+Reviewed 26 Dec 2026 from [r/creativecoding](https://www.reddit.com/r/creativecoding/comments/1yqwp3v/a_music_visualiser_i_have_enjoyed_making_and/) and its public MIT repository (`1337raspberry/pulsrweb`, 30 stars, actively maintained).
+
+- **What it is:** a free, open-source Three.js music visualiser built around a scrolling Joy Division (*Unknown Pleasures* / CP 1919) ridgeline combined via composable look slots: **24 shapes** (`flat`, `mobius`, `vinyl`, `radar`, `totem`, `wormhole`, `canyon`, `smallworld`, `marble`, etc.), **43 line materials**, **24 colour tints**, **27 backdrops**, **53 post filters**, and **16 themed 3D diorama scenes** (`sea`, `snare`, `dunes`, `moon`, `vapor`, `fionnsway`, `natatorium`, etc.) with audio-reactive drop-in props (notably floating rubber ducks in `bathtime`).
+- **Audio DSP stand-out:** instead of a single linear FFT window, its AudioWorklet (`public/audio/filter-bank.js`) runs a **64-band stereo f64 biquad band-pass IIR filter bank** (50 Hz–16 kHz, 20 Hz low-pass power envelope, sampled at 240 Hz). Because each band's response scales with frequency, individual bass notes visibly wobble and decay while highs stay crisp — a worthwhile future DSP option for Vibe Vision alongside our 2048-sample 48-band FFT.
+- **UX stand-outs:** 10-slot look bank (`Shift+1..0`), randomizer with undo (`R` / `Shift+R`), shareable look URLs, blackout (`X`), freeze (`Z`), tap tempo (`M`), Splitclock 4-pane mosaic, MIDI/OSC, and Syphon/Spout desktop capture.
+- **Take (ideas only, zero copied code):** inspired six original Unity 3D XR visuals built on our existing `WaveNeonMesh` and `XrMusicViz/Solid` shaders (`Assets/XrMusicViz/Runtime/Visuals/PulsrInspiredVisuals.cs`): **Pulsar Ridge** (occluded scrolling pulsar ridges), **Mobius Ridge** (single-sided twisted spectrum band), **Vinyl Grooves** (spinning concentric groove platter with tonearm & strobe), **Radar Sweep** (P7-phosphor polar sonar spectrum dish), **Spectral Totem** (rising vertical stacked-ring sculpture), and **Wave Ducks** (interactive buoyant rubber ducks riding a luminous wave sea).
+- **Avoid:** copying JS/Three.js code or shaders, desktop-only VJ plumbing (Syphon/Spout/MIDI/OSC), and heavy full-screen 2D post-processing filters that hurt stereoscopic XR comfort and Quest frame budgets.

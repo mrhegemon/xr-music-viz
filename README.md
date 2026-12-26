@@ -2,7 +2,7 @@
 
 # Vibe Viz
 
-A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 74 scenes: spectrum displays, waves, light shows, 3D fractals, creatures you can touch, hanging mobiles, and Room Surfaces, which stands spectrum bars on detected floors, tables and walls. On a headset the other scenes hang overhead in passthrough. On a phone in AR they float in front of you. On a desktop you orbit it with the mouse.
+A music visualizer for headsets, phones and desktops. It listens to a microphone, a bundled track, a test signal or, on macOS with a virtual audio device such as BlackHole, system audio. It drives 80 scenes: spectrum displays, waves, light shows, 3D fractals, creatures you can touch, hanging mobiles, and Room Surfaces, which stands spectrum bars on detected floors, tables and walls. On a headset the other scenes hang overhead in passthrough. On a phone in AR they float in front of you. On a desktop you orbit it with the mouse.
 
 ![Scenes](docs/media/scenes.jpg)
 
@@ -54,7 +54,7 @@ The dock fades away after 6 seconds without mouse movement and returns when you 
 | `G` | Pin or unpin the stage (headset and AR) |
 | `T` | Switch between passthrough and the Solid backdrop (headset and AR) |
 
-The scene browser filters by group (All, Spectrum, Waves, Light, Fractals, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 74 scenes.
+The scene browser filters by group (All, Spectrum, Waves, Light, Fractals, Creatures, Mobiles) and has a shuffle button. The arrow keys ignore the filter and step through all 80 scenes.
 
 Calm, Normal and Live scale how strongly the scenes react. Calm switches off the beat-triggered bursts and cuts and drops every other reaction to 45%, so pick it if flashing lights bother you. It tones the flashing down but does not remove all of it. The first-run hint says so.
 
@@ -82,11 +82,12 @@ The headset has no scene browser yet, so **Back**, **Next** and **B** step throu
 
 | Group | Scenes |
 |---|---|
-| **Spectrum** | Crown Bars, Multi-Ring Spectrum, Spectrogram Canopy, Pillar Field, Synthwave Canopy, Hard-Cut Burst, Radial Bars, Spectrogram Panel, Kaleidoscope Fan, Skyline Equalizer, Crystal Garden, Room Surfaces, Light EQ |
-| **Waves** | Ripple Terrain, Dual-Hub Wave Bridge, Jagged Neon Ribbons, Spiral Ribbons, Tiered Halos, Circular Wave Halo, Sphere Wave Cage, Aurora Ribbon Bloom, Wave Curtain, Aurora Veil, Ripple Pool, Silk Waves, Phosphor Scope, Halftone Pulse, Ink Marble, Rotating Corridor, Morph Wire, Flow Warp |
+| **Spectrum** | Crown Bars, Multi-Ring Spectrum, Spectrogram Canopy, Pillar Field, Synthwave Canopy, Hard-Cut Burst, Radial Bars, Spectrogram Panel, Kaleidoscope Fan, Skyline Equalizer, Crystal Garden, Room Surfaces, Light EQ, Vinyl Grooves, Radar Sweep |
+| **Waves** | Ripple Terrain, Dual-Hub Wave Bridge, Jagged Neon Ribbons, Spiral Ribbons, Tiered Halos, Circular Wave Halo, Sphere Wave Cage, Aurora Ribbon Bloom, Wave Curtain, Aurora Veil, Ripple Pool, Silk Waves, Phosphor Scope, Halftone Pulse, Ink Marble, Rotating Corridor, Morph Wire, Flow Warp, Pulsar Ridge, Mobius Ridge |
 | **Light** | Orbital Particle Orb, Pulse Starburst, Bloom Nova, Stem Band Layers, Feedback Trail Vortex, Particle Cascade Canopy, Spiral Galaxy, Resonance Orb, Portal Rings, Mandala, Beat Fireworks, Laser Hall, Flow Storm, Electric Star, Cosmic Gate, Tesla Magi, Flashlights |
-| **Creatures** | Filament Meadow, Crimson Branch, Tendril Quartet, Lumen Trail, Wire Terrain, Neural Veil, Tónandi Grove, Spore Flock, Lantern School, Kite Swarm, Firefly Drift |
-| **Mobiles** | Crystal Drops, Helix Lanterns, Pendulum Crown, Arc Lattice, Lotus Canopy, Comet Halo, Rain Veil, Gyro Gimbal, Constellation Mobile, Chroma Flower, Phosphor Chandelier |
+| **Fractals** | Aestrethra, Mandelbulb, Mandelbox, Julia Orb |
+| **Creatures** | Filament Meadow, Crimson Branch, Tendril Quartet, Lumen Trail, Wire Terrain, Neural Veil, Tónandi Grove, Spore Flock, Lantern School, Kite Swarm, Firefly Drift, Wave Ducks |
+| **Mobiles** | Crystal Drops, Helix Lanterns, Pendulum Crown, Arc Lattice, Lotus Canopy, Comet Halo, Rain Veil, Gyro Gimbal, Constellation Mobile, Chroma Flower, Phosphor Chandelier, Spectral Totem |
 
 **Phosphor Chandelier** wraps a crystal fixture in three loops of light. The current waveform leaves fading traces in space. Bass opens the loops and sends a pulse through the drops, while treble adds glints. Walk around it in XR or drag to orbit on a flat screen.
 

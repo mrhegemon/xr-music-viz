@@ -101,7 +101,13 @@ namespace XrMusicViz.Core
             new Entry("AestrethraVisual", "Aestrethra"),
             new Entry("MandelbulbVisual", "Mandelbulb"),
             new Entry("MandelboxVisual", "Mandelbox"),
-            new Entry("JuliaOrbVisual", "Julia Orb")
+            new Entry("JuliaOrbVisual", "Julia Orb"),
+            new Entry("PulsarRidgeVisual", "Pulsar Ridge"),
+            new Entry("MobiusRidgeVisual", "Mobius Ridge"),
+            new Entry("VinylGroovesVisual", "Vinyl Grooves"),
+            new Entry("RadarSweepVisual", "Radar Sweep"),
+            new Entry("SpectralTotemVisual", "Spectral Totem"),
+            new Entry("WaveDucksVisual", "Wave Ducks")
         };
 
         public const int FilamentMeadow = 22;
@@ -159,6 +165,12 @@ namespace XrMusicViz.Core
         public const int Mandelbulb = 71;
         public const int Mandelbox = 72;
         public const int JuliaOrb = 73;
+        public const int PulsarRidge = 74;
+        public const int MobiusRidge = 75;
+        public const int VinylGrooves = 76;
+        public const int RadarSweep = 77;
+        public const int SpectralTotem = 78;
+        public const int WaveDucks = 79;
 
         public static int Count => Entries.Length;
 
@@ -169,9 +181,9 @@ namespace XrMusicViz.Core
 
         public static void Validate()
         {
-            if (Entries.Length != JuliaOrb + 1)
+            if (Entries.Length != WaveDucks + 1)
             {
-                throw new InvalidOperationException("catalog length " + Entries.Length + " != " + (JuliaOrb + 1));
+                throw new InvalidOperationException("catalog length " + Entries.Length + " != " + (WaveDucks + 1));
             }
 
             var seen = new HashSet<string>();
@@ -245,7 +257,13 @@ namespace XrMusicViz.Core
             Expect(Entries[Mandelbulb].DisplayName == "Mandelbulb", "mandelbulb");
             Expect(Entries[Mandelbox].DisplayName == "Mandelbox", "mandelbox");
             Expect(Entries[JuliaOrb].DisplayName == "Julia Orb", "julia orb");
-            Expect(JuliaOrb == Entries.Length - 1, "julia orb is last");
+            Expect(Entries[PulsarRidge].DisplayName == "Pulsar Ridge", "pulsar ridge");
+            Expect(Entries[MobiusRidge].DisplayName == "Mobius Ridge", "mobius ridge");
+            Expect(Entries[VinylGrooves].DisplayName == "Vinyl Grooves", "vinyl grooves");
+            Expect(Entries[RadarSweep].DisplayName == "Radar Sweep", "radar sweep");
+            Expect(Entries[SpectralTotem].DisplayName == "Spectral Totem", "spectral totem");
+            Expect(Entries[WaveDucks].DisplayName == "Wave Ducks", "wave ducks");
+            Expect(WaveDucks == Entries.Length - 1, "wave ducks is last");
         }
 
         internal static void Expect(bool ok, string message)

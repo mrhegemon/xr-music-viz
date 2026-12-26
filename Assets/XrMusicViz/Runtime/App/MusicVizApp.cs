@@ -786,7 +786,13 @@ namespace XrMusicViz.App
                 new AestrethraVisual(),
                 new MandelbulbVisual(),
                 new MandelboxVisual(),
-                new JuliaOrbVisual()
+                new JuliaOrbVisual(),
+                new PulsarRidgeVisual(),
+                new MobiusRidgeVisual(),
+                new VinylGroovesVisual(),
+                new RadarSweepVisual(),
+                new SpectralTotemVisual(),
+                new WaveDucksVisual()
             };
         }
 
